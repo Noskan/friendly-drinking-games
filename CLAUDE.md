@@ -152,6 +152,7 @@ Neo-brutalismo claro e colorido: blocos de cor chapada, bordas pretas grossas e 
 | `--ink-soft` | `#4D4D4D` | texto secundário, só sobre `--bg`/`--white` (placeholder, dicas, desabilitado) |
 | `--white` | `#FFFFFF` | cards e botões neutros, inputs |
 | `--pink` / `--yellow` / `--blue` / `--teal` / `--orange` | `#FF90E8` / `#FFC900` / `#90A8ED` / `#23A094` / `#FF7051` | cores de destaque |
+| `--lime` / `--tan` / `--cyan` / `--lilac` | `#B8F28B` / `#E3C08D` / `#7FDBEA` / `#C4A1FF` | cores extras de superfície (etiquetas de categoria, cards); não usar como cor de jogo nem de botão |
 | `--border` / `--border-thin` | `3px` / `2px solid var(--ink)` | contorno de tudo / chips e detalhes pequenos |
 | `--radius-sm` / `--radius` / `--radius-pill` | `4px` / `8px` / `999px` | badges / cards e botões / chips |
 | `--shadow-sm` / `--shadow-md` / `--shadow` / `--shadow-lg` | `2px` / `3px` / `4px` / `6px` deslocados, `0` de desfoque | botões / hover de botão / cards / destaque |
@@ -193,7 +194,7 @@ Significado fixo das cores: `--teal` = acerto, `--orange` = erro/aviso, `--yello
 <Card as="li" color={entry.rank === 1 ? 'yellow' : 'white'} padding="md">…</Card>
 ```
 
-- `color`: `white` (padrão) ou uma cor de destaque. `padding`: `md` (linhas de lista), `lg` (padrão), `xl` (hero e telas cheias). `as`: tag HTML
+- `color`: `white` (padrão), uma cor de destaque ou uma cor extra (`lime | tan | cyan | lilac`). `padding`: `md` (linhas de lista), `lg` (padrão), `xl` (hero e telas cheias). `as`: tag HTML
 - O card é uma coluna flex com `gap`. Para outro layout, envolva o conteúdo num elemento seu dentro do card (estilos com escopo do pai não alcançam o elemento raiz do Card)
 - Cor cheia para telas de impacto (passar o celular, resultado de resposta); branco para conteúdo neutro (pergunta, linhas do placar)
 

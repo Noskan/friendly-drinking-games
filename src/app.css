@@ -16,6 +16,11 @@
 	--blue: #90A8ED;
 	--teal: #23A094;
 	--orange: #FF7051;
+	/* Cores extras de superfície: só etiquetas e cards (ex.: categorias). Não são cor de jogo nem de botão. */
+	--lime: #B8F28B;
+	--tan: #E3C08D;
+	--cyan: #7FDBEA;
+	--lilac: #C4A1FF;
 
 	/* Bordas, raios e sombras (sempre sólidas, deslocadas, sem desfoque) */
 	--border: 3px solid var(--ink);

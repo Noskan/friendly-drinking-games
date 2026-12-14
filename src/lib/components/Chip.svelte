@@ -54,4 +54,20 @@
 	.orange {
 		--chip-bg: var(--orange);
 	}
+
+	.lime {
+		--chip-bg: var(--lime);
+	}
+
+	.tan {
+		--chip-bg: var(--tan);
+	}
+
+	.cyan {
+		--chip-bg: var(--cyan);
+	}
+
+	.lilac {
+		--chip-bg: var(--lilac);
+	}
 </style>

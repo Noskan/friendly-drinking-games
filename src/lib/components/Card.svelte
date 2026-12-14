@@ -83,4 +83,20 @@
 	.orange {
 		--card-bg: var(--orange);
 	}
+
+	.lime {
+		--card-bg: var(--lime);
+	}
+
+	.tan {
+		--card-bg: var(--tan);
+	}
+
+	.cyan {
+		--card-bg: var(--cyan);
+	}
+
+	.lilac {
+		--card-bg: var(--lilac);
+	}
 </style>
