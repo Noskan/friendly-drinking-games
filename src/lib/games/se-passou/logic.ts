@@ -73,6 +73,10 @@ export function validateSePassouData(data: SePassouRawData): SePassouData {
 		if (!categoryIds.has(q.category)) throw new Error(`${where} tem categoria "${q.category}" que não existe.`);
 		if (q.question.trim() === '') throw new Error(`${where} está vazia.`);
 		if (!Number.isFinite(q.answer)) throw new Error(`${where} tem "answer" que não é um número.`);
+		// A tela mostra no máximo 2 casas: mais que isso exibiria uma resposta diferente do dado.
+		if (Number(q.answer.toFixed(2)) !== q.answer) {
+			throw new Error(`${where} tem "answer" com mais de 2 casas decimais (mude a unidade).`);
+		}
 		if (seenTexts.has(q.question)) throw new Error(`${where} está repetida.`);
 		if (q.asOf !== undefined && !isIsoDate(q.asOf)) {
 			throw new Error(`${where} tem "asOf" inválido (use AAAA-MM-DD).`);

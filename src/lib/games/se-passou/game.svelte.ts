@@ -11,7 +11,7 @@ import {
 	serializeHistory,
 	serializeMatch,
 	writeItem,
-	type KeyValueStorage
+	type StorageGetter
 } from './storage.ts';
 import type {
 	SePassouCategory,
@@ -24,9 +24,9 @@ import type {
 export interface SePassouGameOptions {
 	data?: SePassouData;
 	/** Onde fica o histórico de perguntas (localStorage). Sem ele, nada é salvo. */
-	local?: () => KeyValueStorage | undefined;
+	local?: StorageGetter;
 	/** Onde fica a partida em andamento (sessionStorage). Sem ele, nada é salvo. */
-	session?: () => KeyValueStorage | undefined;
+	session?: StorageGetter;
 	rng?: Rng;
 }
 
@@ -67,8 +67,8 @@ export class SePassouGame {
 
 	readonly #data: SePassouData;
 	readonly #categories: ReadonlyMap<string, SePassouCategory>;
-	readonly #local: () => KeyValueStorage | undefined;
-	readonly #session: () => KeyValueStorage | undefined;
+	readonly #local: StorageGetter;
+	readonly #session: StorageGetter;
 	readonly #rng: Rng;
 
 	/** Categoria da pergunta na tela. */
@@ -93,9 +93,9 @@ export class SePassouGame {
 	/** Lê histórico e partida salvos. Chamar uma vez, no cliente (ex.: onMount). */
 	load() {
 		const ids = new Set(this.#data.questions.map((q) => q.id));
-		this.#history = parseHistory(readItem(this.#local(), HISTORY_KEY), ids);
+		this.#history = parseHistory(readItem(this.#local, HISTORY_KEY), ids);
 
-		const match = parseMatch(readItem(this.#session(), MATCH_KEY), STARTING_LIVES);
+		const match = parseMatch(readItem(this.#session, MATCH_KEY), STARTING_LIVES);
 		if (match) {
 			this.players = match.players;
 			this.round = match.round;
@@ -176,18 +176,18 @@ export class SePassouGame {
 
 	changePlayers() {
 		this.phase = 'setup';
-		removeItem(this.#session(), MATCH_KEY);
+		removeItem(this.#session, MATCH_KEY);
 	}
 
 	/** Saiu do jogo pelo "←": a partida salva é descartada. */
 	leave() {
-		removeItem(this.#session(), MATCH_KEY);
+		removeItem(this.#session, MATCH_KEY);
 	}
 
 	/** Esquece as perguntas que já saíram. */
 	resetHistory() {
 		this.#history = emptyHistory();
-		writeItem(this.#local(), HISTORY_KEY, serializeHistory(this.#history));
+		writeItem(this.#local, HISTORY_KEY, serializeHistory(this.#history));
 	}
 
 	#categoryOf(question: SePassouQuestion): SePassouCategory | undefined {
@@ -199,7 +199,7 @@ export class SePassouGame {
 		const result = drawQuestion(this.#data.questions, this.#history, this.#rng);
 		this.#history = result.history;
 		this.restarted = result.restarted;
-		writeItem(this.#local(), HISTORY_KEY, serializeHistory(result.history));
+		writeItem(this.#local, HISTORY_KEY, serializeHistory(result.history));
 		return result.question;
 	}
 
@@ -208,7 +208,7 @@ export class SePassouGame {
 		const questionId = this.question?.id;
 		if (questionId === undefined) return;
 		writeItem(
-			this.#session(),
+			this.#session,
 			MATCH_KEY,
 			serializeMatch({
 				phase: this.phase,

@@ -665,7 +665,7 @@
 			"id": "beija-flor-coracao",
 			"category": "natureza",
 			"question": "Quantas vezes por minuto o coração de um beija-flor pode bater?",
-			"answer": 1200,
+			"answer": 1260,
 			"unit": "vezes"
 		},
 		{
@@ -902,9 +902,9 @@
 		{
 			"id": "taca-copa-peso",
 			"category": "esporte",
-			"question": "Quantos quilos pesa a taça da Copa do Mundo?",
-			"answer": 6.175,
-			"unit": "kg"
+			"question": "Quantos gramas pesa a taça da Copa do Mundo?",
+			"answer": 6175,
+			"unit": "g"
 		},
 		{
 			"id": "senna-vitorias",
@@ -1061,7 +1061,7 @@
 		{
 			"id": "litoral-brasil",
 			"category": "geografia",
-			"question": "Segundo o IBGE, quantos quilômetros tem o litoral brasileiro?",
+			"question": "Medido em linha reta, sem contar as reentrâncias, quantos quilômetros tem o litoral brasileiro?",
 			"answer": 7367,
 			"unit": "km"
 		},
