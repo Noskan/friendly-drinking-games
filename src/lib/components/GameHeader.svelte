@@ -12,6 +12,8 @@
 		confirmLeave?: boolean;
 		/** Texto da confirmação de saída (o padrão fala do placar). */
 		leaveMessage?: string;
+		/** Chamado quando a saída acontece (confirmada, ou sem precisar confirmar). Cancelar não chama. */
+		onleave?: () => void;
 		/** Conteúdo opcional à direita (ex.: <Chip> com a rodada). */
 		children?: Snippet;
 	}
@@ -21,13 +23,16 @@
 		color,
 		confirmLeave = false,
 		leaveMessage = 'Vai sair mesmo? O placar dessa partida se perde.',
+		onleave,
 		children
 	}: Props = $props();
 
 	function handleBack(event: MouseEvent) {
 		if (confirmLeave && !confirm(leaveMessage)) {
 			event.preventDefault();
+			return;
 		}
+		onleave?.();
 	}
 </script>
 

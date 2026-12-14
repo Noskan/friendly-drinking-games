@@ -9,12 +9,7 @@
 	import PlayerSetup from '#lib/components/PlayerSetup.svelte';
 	import { getGame } from '#lib/games/index.ts';
 	import { SePassouGame } from '#lib/games/se-passou/game.svelte.ts';
-	import {
-		STARTING_LIVES,
-		formatAnswer,
-		formatAsOf,
-		getCategory
-	} from '#lib/games/se-passou/logic.ts';
+	import { STARTING_LIVES, formatAnswer, formatAsOf } from '#lib/games/se-passou/logic.ts';
 	import type { SePassouPlayer } from '#lib/games/se-passou/types.ts';
 	import { roster } from '#lib/players.svelte.ts';
 	import { pageTitle } from '#lib/site.ts';
@@ -22,10 +17,26 @@
 	import { ms, screenIn, screenOut } from '#lib/utils/motion.ts';
 
 	const info = getGame('se-passou');
-	const game = new SePassouGame();
+	// Os getters só são chamados no cliente (load e ações), nunca no prerender.
+	const game = new SePassouGame({ local: () => localStorage, session: () => sessionStorage });
 
-	// A lista global só existe no navegador: o setup aparece depois de carregá-la.
-	onMount(() => roster.load());
+	// Jogadores, histórico e partida salvos só existem no navegador: o palco aparece depois de lê-los.
+	onMount(() => {
+		roster.load();
+		game.load();
+	});
+
+	const ready = $derived(roster.loaded && game.loaded);
+
+	function resetHistory() {
+		if (confirm('Zerar o histórico? As perguntas que já saíram podem voltar.')) game.resetHistory();
+	}
+
+	const usedText = $derived(
+		game.usedCount === 1
+			? `Já saiu 1 de ${game.totalCount} perguntas.`
+			: `Já saíram ${game.usedCount} de ${game.totalCount} perguntas.`
+	);
 
 	function start(names: string[]) {
 		roster.save(names);
@@ -67,17 +78,23 @@
 	<title>{pageTitle(info.name)}</title>
 </svelte:head>
 
-<GameHeader title={info.name} color={info.color} confirmLeave={inProgress}>
+<GameHeader
+	title={info.name}
+	color={info.color}
+	confirmLeave={inProgress}
+	onleave={() => game.leave()}
+>
 	{#if inProgress}
 		<Chip>Rodada {game.round}</Chip>
 	{/if}
 </GameHeader>
 
 <div class="stage">
-	{#key screen}
-		<div class="screen" in:screenIn out:screenOut>
-			{#if game.phase === 'setup'}
-				{#if roster.loaded}
+	<!-- Transições do Svelte 5 são locais: o {#key} que nasce junto com o {#if} entra sem animação. -->
+	{#if ready}
+		{#key screen}
+			<div class="screen" in:screenIn out:screenOut>
+				{#if game.phase === 'setup'}
 					<PlayerSetup
 						minPlayers={info.minPlayers}
 						maxPlayers={info.maxPlayers}
@@ -85,115 +102,134 @@
 						startLabel="Bora"
 						onstart={start}
 					/>
-				{/if}
-			{:else if game.phase === 'end'}
-				<FinalScoreboard
-					entries={finalEntries}
-					formatScore={scoreText}
-					onplayagain={() => game.playAgain()}
-					onchangeplayers={() => game.changePlayers()}
-				/>
-			{:else if game.question}
-				{@const question = game.question}
-				{@const category = getCategory(question.category)}
-				<section class="round">
-					<Card>
-						<div class="meta">
-							<Chip color={category.color}>{category.name}</Chip>
-							{#if question.asOf}
-								<Chip>atualizado em {formatAsOf(question.asOf)}</Chip>
-							{/if}
+					{#if game.usedCount > 0}
+						<div class="history">
+							<p>{usedText}</p>
+							<Button variant="white" onclick={resetHistory}>Zerar</Button>
 						</div>
-						<h2 class="question">{question.question}</h2>
-					</Card>
-
-					<Card color="blue">
-						{#if revealed}
-							<p class="answer-label">Resposta</p>
-							<p class="answer-value" in:fly={{ y: 12, duration: ms(200) }}>
-								{formatAnswer(question)}
-							</p>
-						{:else}
-							<p class="answer-label">Resposta</p>
-							<p class="answer-hidden" aria-hidden="true">● ● ● ●</p>
-							<p class="visually-hidden">Escondida até alguém falar "se passou".</p>
-							<Button block variant="white" onclick={() => game.reveal()}>Revelar resposta</Button>
-						{/if}
-					</Card>
-
-					{#if game.phase === 'question'}
-						<Button block variant="white" onclick={() => game.skip()}>Pular pergunta</Button>
 					{/if}
+				{:else if game.phase === 'end'}
+					<FinalScoreboard
+						entries={finalEntries}
+						formatScore={scoreText}
+						onplayagain={() => game.playAgain()}
+						onchangeplayers={() => game.changePlayers()}
+					/>
+				{:else if game.question}
+					{@const question = game.question}
+					<section class="round">
+						<Card>
+							<div class="meta">
+								{#if game.category}
+									<Chip color={game.category.color}>{game.category.name}</Chip>
+								{/if}
+								{#if question.asOf}
+									<Chip>atualizado em {formatAsOf(question.asOf)}</Chip>
+								{/if}
+								{#if game.restarted}
+									<Chip color="orange">Recomeçou do zero</Chip>
+								{/if}
+							</div>
+							<h2 class="question">{question.question}</h2>
+						</Card>
 
-					<section class="lives" aria-labelledby="lives-title">
-						<h3 id="lives-title">{game.phase === 'revealed' ? 'Quem perde 1 vida?' : 'Vidas'}</h3>
-						<ul class="lives-list">
-							{#each game.players as player (player.name)}
-								{@const isOut = player.lives === 0}
-								<li>
-									{#if game.phase === 'revealed' && !isOut}
-										<button
-											type="button"
-											class="player pickable"
-											class:selected={game.selected === player.name}
-											aria-pressed={game.selected === player.name}
-											onclick={() => game.select(player.name)}
-										>
-											<span class="player-name">{player.name}</span>
-											<span class="hearts" role="img" aria-label={livesLabel(player.lives)}>
-												{hearts(player)}
-											</span>
-										</button>
-									{:else}
-										<div class="player" class:out={isOut}>
-											<span class="player-name">{player.name}</span>
-											{#if isOut}
-												<span class="status">fora</span>
-											{:else}
+						<Card color="blue">
+							{#if revealed}
+								<p class="answer-label">Resposta</p>
+								<p class="answer-value" in:fly={{ y: 12, duration: ms(200) }}>
+									{formatAnswer(question)}
+								</p>
+							{:else}
+								<p class="answer-label">Resposta</p>
+								<p class="answer-hidden" aria-hidden="true">● ● ● ●</p>
+								<p class="visually-hidden">Escondida até alguém falar "se passou".</p>
+								<Button block variant="white" onclick={() => game.reveal()}>Revelar resposta</Button>
+							{/if}
+						</Card>
+
+						{#if game.phase === 'question'}
+							<Button block variant="white" onclick={() => game.skip()}>Pular pergunta</Button>
+						{/if}
+
+						<section class="lives" aria-labelledby="lives-title">
+							<h3 id="lives-title">{game.phase === 'revealed' ? 'Quem perde 1 vida?' : 'Vidas'}</h3>
+							<ul class="lives-list">
+								{#each game.players as player (player.name)}
+									{@const isOut = player.lives === 0}
+									<li>
+										{#if game.phase === 'revealed' && !isOut}
+											<button
+												type="button"
+												class="player pickable"
+												class:selected={game.selected === player.name}
+												aria-pressed={game.selected === player.name}
+												onclick={() => game.select(player.name)}
+											>
+												<span class="player-name">{player.name}</span>
 												<span class="hearts" role="img" aria-label={livesLabel(player.lives)}>
 													{hearts(player)}
 												</span>
-											{/if}
-										</div>
-									{/if}
-								</li>
-							{/each}
-						</ul>
-					</section>
+											</button>
+										{:else}
+											<div class="player" class:out={isOut}>
+												<span class="player-name">{player.name}</span>
+												{#if isOut}
+													<span class="status">fora</span>
+												{:else}
+													<span class="hearts" role="img" aria-label={livesLabel(player.lives)}>
+														{hearts(player)}
+													</span>
+												{/if}
+											</div>
+										{/if}
+									</li>
+								{/each}
+							</ul>
+						</section>
 
-					{#if game.phase === 'revealed' && game.selected}
-						<div class="footer" in:fly={{ y: 16, duration: ms(200) }}>
-							<Button block onclick={() => game.confirmLoss()}>
-								Tirar 1 vida de {game.selected}
-							</Button>
-						</div>
-					{:else if game.phase === 'result' && game.lastLoser}
-						{@const loser = game.lastLoser}
-						<div class="footer" role="status" in:fly={{ y: 16, duration: ms(200) }}>
-							<Card color={loser.lives === 0 ? 'orange' : 'yellow'}>
-								{#if loser.lives === 0}
-									<p class="verdict">{loser.name} tá fora!</p>
-								{:else}
-									<p class="verdict">
-										{loser.name} perdeu 1 vida. {loser.lives === 1 ? 'Resta 1.' : `Restam ${loser.lives}.`}
-									</p>
-								{/if}
-								<Button block variant="white" onclick={() => game.next()}>
-									{game.isOver ? 'Ver quem ganhou' : 'Próxima pergunta'}
+						{#if game.phase === 'revealed' && game.selected}
+							<div class="footer" in:fly={{ y: 16, duration: ms(200) }}>
+								<Button block onclick={() => game.confirmLoss()}>
+									Tirar 1 vida de {game.selected}
 								</Button>
-							</Card>
-						</div>
-					{/if}
-				</section>
-			{/if}
-		</div>
-	{/key}
+							</div>
+						{:else if game.phase === 'result' && game.lastLoser}
+							{@const loser = game.lastLoser}
+							<div class="footer" role="status" in:fly={{ y: 16, duration: ms(200) }}>
+								<Card color={loser.lives === 0 ? 'orange' : 'yellow'}>
+									{#if loser.lives === 0}
+										<p class="verdict">{loser.name} tá fora!</p>
+									{:else}
+										<p class="verdict">
+											{loser.name} perdeu 1 vida. {loser.lives === 1 ? 'Resta 1.' : `Restam ${loser.lives}.`}
+										</p>
+									{/if}
+									<Button block variant="white" onclick={() => game.next()}>
+										{game.isOver ? 'Ver quem ganhou' : 'Próxima pergunta'}
+									</Button>
+								</Card>
+							</div>
+						{/if}
+					</section>
+				{/if}
+			</div>
+		{/key}
+	{/if}
 </div>
 
 <style>
 	.screen {
 		display: flex;
 		flex-direction: column;
+	}
+
+	.history {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		margin-top: var(--space-5);
 	}
 
 	.round {
