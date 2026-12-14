@@ -9,7 +9,12 @@
 	import PlayerSetup from '#lib/components/PlayerSetup.svelte';
 	import { getGame } from '#lib/games/index.ts';
 	import { SePassouGame } from '#lib/games/se-passou/game.svelte.ts';
-	import { STARTING_LIVES, formatAnswer, formatAsOf } from '#lib/games/se-passou/logic.ts';
+	import {
+		STARTING_LIVES,
+		formatAnswer,
+		formatAsOf,
+		getCategory
+	} from '#lib/games/se-passou/logic.ts';
 	import type { SePassouPlayer } from '#lib/games/se-passou/types.ts';
 	import { roster } from '#lib/players.svelte.ts';
 	import { pageTitle } from '#lib/site.ts';
@@ -90,13 +95,15 @@
 				/>
 			{:else if game.question}
 				{@const question = game.question}
+				{@const category = getCategory(question.category)}
 				<section class="round">
 					<Card>
-						{#if question.asOf}
-							<div class="meta">
-								<Chip color="blue">atualizado em {formatAsOf(question.asOf)}</Chip>
-							</div>
-						{/if}
+						<div class="meta">
+							<Chip color={category.color}>{category.name}</Chip>
+							{#if question.asOf}
+								<Chip>atualizado em {formatAsOf(question.asOf)}</Chip>
+							{/if}
+						</div>
 						<h2 class="question">{question.question}</h2>
 					</Card>
 
@@ -197,6 +204,8 @@
 
 	.meta {
 		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
 	}
 
 	.question {

@@ -1,239 +1,381 @@
 {
+	"categories": [
+		{
+			"id": "cotidiano",
+			"name": "Cotidiano",
+			"color": "yellow"
+		},
+		{
+			"id": "corpo",
+			"name": "Corpo humano",
+			"color": "pink"
+		},
+		{
+			"id": "natureza",
+			"name": "Animais e natureza",
+			"color": "lime"
+		},
+		{
+			"id": "geografia",
+			"name": "Geografia",
+			"color": "teal"
+		},
+		{
+			"id": "historia",
+			"name": "História",
+			"color": "tan"
+		},
+		{
+			"id": "esporte",
+			"name": "Esporte",
+			"color": "cyan"
+		},
+		{
+			"id": "ciencia",
+			"name": "Ciência e espaço",
+			"color": "blue"
+		},
+		{
+			"id": "cultura",
+			"name": "Cultura pop e tecnologia",
+			"color": "lilac"
+		}
+	],
 	"questions": [
 		{
+			"id": "galgo-velocidade",
+			"category": "natureza",
 			"question": "Qual a velocidade máxima de um galgo correndo, em km/h?",
 			"answer": 72,
 			"unit": "km/h"
 		},
 		{
+			"id": "cristo-altura",
+			"category": "geografia",
 			"question": "Qual a altura do Cristo Redentor, contando o pedestal, em metros?",
 			"answer": 38,
 			"unit": "m"
 		},
 		{
+			"id": "everest-altitude",
+			"category": "geografia",
 			"question": "Qual a altitude do Monte Everest, em metros?",
 			"answer": 8849,
 			"unit": "m"
 		},
 		{
+			"id": "burj-khalifa-altura",
+			"category": "geografia",
 			"question": "Qual a altura do Burj Khalifa, o prédio mais alto do mundo, em metros?",
 			"answer": 828,
 			"unit": "m"
 		},
 		{
+			"id": "pao-de-acucar-altura",
+			"category": "geografia",
 			"question": "Qual a altura do Pão de Açúcar, em metros?",
 			"answer": 396,
 			"unit": "m"
 		},
 		{
+			"id": "estatua-liberdade-altura",
+			"category": "geografia",
 			"question": "Qual a altura da Estátua da Liberdade, do chão até a ponta da tocha, em metros?",
 			"answer": 93,
 			"unit": "m"
 		},
 		{
+			"id": "piano-teclas",
+			"category": "cultura",
 			"question": "Quantas teclas tem um piano padrão?",
 			"answer": 88,
 			"unit": "teclas"
 		},
 		{
+			"id": "piano-teclas-pretas",
+			"category": "cultura",
 			"question": "Quantas teclas pretas tem um piano padrão?",
 			"answer": 36,
 			"unit": "teclas"
 		},
 		{
+			"id": "harpa-cordas",
+			"category": "cultura",
 			"question": "Quantas cordas tem uma harpa de concerto?",
 			"answer": 47,
 			"unit": "cordas"
 		},
 		{
+			"id": "mao-ossos",
+			"category": "corpo",
 			"question": "Quantos ossos tem uma mão humana, contando o punho?",
 			"answer": 27,
 			"unit": "ossos"
 		},
 		{
+			"id": "corpo-ossos",
+			"category": "corpo",
 			"question": "Quantos ossos tem o corpo humano adulto?",
 			"answer": 206,
 			"unit": "ossos"
 		},
 		{
+			"id": "guerra-cem-anos-duracao",
+			"category": "historia",
 			"question": "Quantos anos durou a Guerra dos Cem Anos?",
 			"answer": 116,
 			"unit": "anos"
 		},
 		{
+			"id": "terra-lua-distancia",
+			"category": "ciencia",
 			"question": "Qual a distância média da Terra até a Lua, em quilômetros?",
 			"answer": 384400,
 			"unit": "km"
 		},
 		{
+			"id": "som-velocidade",
+			"category": "ciencia",
 			"question": "Qual a velocidade do som no ar a 20 °C, em metros por segundo?",
 			"answer": 343,
 			"unit": "m/s"
 		},
 		{
+			"id": "luz-velocidade",
+			"category": "ciencia",
 			"question": "Qual a velocidade da luz no vácuo, em quilômetros por segundo?",
 			"answer": 299792,
 			"unit": "km/s"
 		},
 		{
+			"id": "ponte-rio-niteroi-comprimento",
+			"category": "geografia",
 			"question": "Qual o comprimento da Ponte Rio-Niterói, em quilômetros?",
 			"answer": 13.29,
 			"unit": "km"
 		},
 		{
+			"id": "muralha-china-comprimento",
+			"category": "geografia",
 			"question": "Somando todos os trechos, quantos quilômetros tem a Muralha da China (levantamento oficial de 2012)?",
 			"answer": 21196,
 			"unit": "km"
 		},
 		{
+			"id": "onu-paises",
+			"category": "geografia",
 			"question": "Quantos países são membros da ONU?",
 			"answer": 193,
 			"unit": "países"
 		},
 		{
+			"id": "bandeira-brasil-estrelas",
+			"category": "geografia",
 			"question": "Quantas estrelas tem a bandeira do Brasil?",
 			"answer": 27,
 			"unit": "estrelas"
 		},
 		{
+			"id": "bandeira-eua-listras",
+			"category": "geografia",
 			"question": "Quantas listras tem a bandeira dos Estados Unidos?",
 			"answer": 13,
 			"unit": "listras"
 		},
 		{
+			"id": "lua-pessoas",
+			"category": "ciencia",
 			"question": "Quantas pessoas já pisaram na Lua?",
 			"answer": 12,
 			"unit": "pessoas"
 		},
 		{
+			"id": "friends-episodios",
+			"category": "cultura",
 			"question": "Quantos episódios tem Friends, somando todas as temporadas?",
 			"answer": 236,
 			"unit": "episódios"
 		},
 		{
+			"id": "titanic-filme-duracao",
+			"category": "cultura",
 			"question": "Quantos minutos dura o filme Titanic, de 1997?",
 			"answer": 194,
 			"unit": "minutos"
 		},
 		{
+			"id": "sao-paulo-fundacao",
+			"category": "historia",
 			"question": "Em que ano a cidade de São Paulo foi fundada?",
 			"answer": 1554
 		},
 		{
+			"id": "lei-aurea-ano",
+			"category": "historia",
 			"question": "Em que ano foi assinada a Lei Áurea?",
 			"answer": 1888
 		},
 		{
+			"id": "cristo-inauguracao",
+			"category": "historia",
 			"question": "Em que ano o Cristo Redentor foi inaugurado?",
 			"answer": 1931
 		},
 		{
+			"id": "titanic-naufragio-ano",
+			"category": "historia",
 			"question": "Em que ano o Titanic afundou?",
 			"answer": 1912
 		},
 		{
+			"id": "primeira-copa-ano",
+			"category": "esporte",
 			"question": "Em que ano aconteceu a primeira Copa do Mundo de futebol?",
 			"answer": 1930
 		},
 		{
+			"id": "muro-berlim-queda",
+			"category": "historia",
 			"question": "Em que ano caiu o Muro de Berlim?",
 			"answer": 1989
 		},
 		{
+			"id": "iphone-lancamento",
+			"category": "cultura",
 			"question": "Em que ano foi lançado o primeiro iPhone?",
 			"answer": 2007
 		},
 		{
+			"id": "tweet-caracteres",
+			"category": "cultura",
 			"question": "Quantos caracteres cabiam num tweet quando o Twitter foi lançado?",
 			"answer": 140,
 			"unit": "caracteres"
 		},
 		{
+			"id": "domino-pecas",
+			"category": "cotidiano",
 			"question": "Quantas peças tem um jogo de dominó padrão?",
 			"answer": 28,
 			"unit": "peças"
 		},
 		{
+			"id": "polvo-coracoes",
+			"category": "natureza",
 			"question": "Quantos corações tem um polvo?",
 			"answer": 3,
 			"unit": "corações"
 		},
 		{
+			"id": "falcao-peregrino-velocidade",
+			"category": "natureza",
 			"question": "Qual a velocidade recorde de um falcão-peregrino mergulhando, em km/h?",
 			"answer": 389,
 			"unit": "km/h"
 		},
 		{
+			"id": "elizabeth-ii-reinado",
+			"category": "historia",
 			"question": "Por quantos anos Elizabeth II foi rainha do Reino Unido?",
 			"answer": 70,
 			"unit": "anos"
 		},
 		{
+			"id": "terra-circunferencia",
+			"category": "ciencia",
 			"question": "Qual a circunferência da Terra na linha do Equador, em quilômetros?",
 			"answer": 40075,
 			"unit": "km"
 		},
 		{
+			"id": "brasil-fronteiras",
+			"category": "geografia",
 			"question": "Com quantos países o Brasil faz fronteira?",
 			"answer": 10,
 			"unit": "países"
 		},
 		{
+			"id": "brasil-populacao",
+			"category": "geografia",
 			"question": "Segundo o Censo 2022, quantos milhões de pessoas vivem no Brasil?",
 			"answer": 203,
 			"unit": "milhões"
 		},
 		{
+			"id": "nba-tempo-jogo",
+			"category": "esporte",
 			"question": "Quantos minutos dura o tempo regulamentar de um jogo da NBA?",
 			"answer": 48,
 			"unit": "minutos"
 		},
 		{
+			"id": "pele-idade-1958",
+			"category": "esporte",
 			"question": "Quantos anos tinha o Pelé quando ganhou a Copa de 1958?",
 			"answer": 17,
 			"unit": "anos"
 		},
 		{
+			"id": "africa-paises-onu",
+			"category": "geografia",
 			"question": "Quantos países da África são membros da ONU?",
 			"answer": 54,
 			"unit": "países"
 		},
 		{
+			"id": "google-fundacao",
+			"category": "cultura",
 			"question": "Em que ano o Google foi fundado?",
 			"answer": 1998
 		},
 		{
+			"id": "toy-story-lancamento",
+			"category": "cultura",
 			"question": "Em que ano foi lançado o primeiro Toy Story?",
 			"answer": 1995
 		},
 		{
+			"id": "maracana-inauguracao",
+			"category": "esporte",
 			"question": "Em que ano o Maracanã foi inaugurado?",
 			"answer": 1950
 		},
 		{
+			"id": "apple-fundacao",
+			"category": "cultura",
 			"question": "Em que ano a Apple foi fundada?",
 			"answer": 1976
 		},
 		{
+			"id": "14-bis-voo",
+			"category": "historia",
 			"question": "Em que ano o 14-Bis de Santos Dumont fez seu primeiro voo?",
 			"answer": 1906
 		},
 		{
+			"id": "copa-2022-jogos",
+			"category": "esporte",
 			"question": "Quantos jogos teve a Copa do Mundo de 2022, no Catar?",
 			"answer": 64,
 			"unit": "jogos"
 		},
 		{
+			"id": "copa-2022-gols",
+			"category": "esporte",
 			"question": "Quantos gols foram marcados na Copa do Mundo de 2022, no Catar?",
 			"answer": 172,
 			"unit": "gols"
 		},
 		{
+			"id": "girafa-vertebras-pescoco",
+			"category": "natureza",
 			"question": "Quantas vértebras tem o pescoço de uma girafa?",
 			"answer": 7,
 			"unit": "vértebras"
 		},
 		{
+			"id": "barril-petroleo-litros",
+			"category": "cotidiano",
 			"question": "Quantos litros cabem num barril de petróleo, arredondando?",
 			"answer": 159,
 			"unit": "litros"
