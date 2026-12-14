@@ -379,6 +379,719 @@
 			"question": "Quantos litros cabem num barril de petróleo, arredondando?",
 			"answer": 159,
 			"unit": "litros"
+		},
+		{
+			"id": "pao-frances-calorias",
+			"category": "cotidiano",
+			"question": "Quantas calorias tem um pão francês de 50 g?",
+			"answer": 150,
+			"unit": "kcal"
+		},
+		{
+			"id": "resma-folhas",
+			"category": "cotidiano",
+			"question": "Quantas folhas vêm numa resma de papel A4?",
+			"answer": 500,
+			"unit": "folhas"
+		},
+		{
+			"id": "banho-ducha-litros",
+			"category": "cotidiano",
+			"question": "Quantos litros de água gasta, em média, um banho de ducha de 15 minutos sem fechar o registro?",
+			"answer": 135,
+			"unit": "litros"
+		},
+		{
+			"id": "escovar-dentes-litros",
+			"category": "cotidiano",
+			"question": "Quantos litros de água vão embora escovando os dentes por 5 minutos com a torneira aberta?",
+			"answer": 12,
+			"unit": "litros"
+		},
+		{
+			"id": "feijao-graos-kg",
+			"category": "cotidiano",
+			"question": "Quantos grãos de feijão carioca tem num pacote de 1 kg, mais ou menos?",
+			"answer": 4000,
+			"unit": "grãos"
+		},
+		{
+			"id": "coca-cola-acucar",
+			"category": "cotidiano",
+			"question": "Quantos gramas de açúcar tem uma lata de 350 ml de Coca-Cola?",
+			"answer": 37,
+			"unit": "g"
+		},
+		{
+			"id": "lixo-por-pessoa",
+			"category": "cotidiano",
+			"question": "Quantos quilos de lixo cada brasileiro gerou em 2024, em média?",
+			"answer": 384,
+			"unit": "kg"
+		},
+		{
+			"id": "nota-100-comprimento",
+			"category": "cotidiano",
+			"question": "Qual o comprimento de uma nota de R$ 100, em milímetros?",
+			"answer": 156,
+			"unit": "mm"
+		},
+		{
+			"id": "folha-a4-altura",
+			"category": "cotidiano",
+			"question": "Qual a altura de uma folha A4, em milímetros?",
+			"answer": 297,
+			"unit": "mm"
+		},
+		{
+			"id": "cafe-xicaras-ano",
+			"category": "cotidiano",
+			"question": "Quantas xícaras de café cada brasileiro bebeu em 2025, em média?",
+			"answer": 1400,
+			"unit": "xícaras"
+		},
+		{
+			"id": "cerveja-litros-ano",
+			"category": "cotidiano",
+			"question": "Quantos litros de cerveja cada brasileiro bebeu em 2024, em média?",
+			"answer": 69,
+			"unit": "litros"
+		},
+		{
+			"id": "codigo-barras-digitos",
+			"category": "cotidiano",
+			"question": "Quantos dígitos tem o código de barras de um produto de mercado?",
+			"answer": 13,
+			"unit": "dígitos"
+		},
+		{
+			"id": "colher-sopa-ml",
+			"category": "cotidiano",
+			"question": "Quantos mililitros cabem numa colher de sopa (medida de receita)?",
+			"answer": 15,
+			"unit": "ml"
+		},
+		{
+			"id": "cpf-digitos",
+			"category": "cotidiano",
+			"question": "Quantos dígitos tem um CPF, contando os verificadores?",
+			"answer": 11,
+			"unit": "dígitos"
+		},
+		{
+			"id": "agua-carne-kg",
+			"category": "cotidiano",
+			"question": "Quantos litros de água são gastos, em média, para produzir 1 kg de carne bovina?",
+			"answer": 15415,
+			"unit": "litros"
+		},
+		{
+			"id": "morango-sementes",
+			"category": "cotidiano",
+			"question": "Quantas sementinhas tem um morango, em média?",
+			"answer": 200,
+			"unit": "sementes"
+		},
+		{
+			"id": "copo-americano-ml",
+			"category": "cotidiano",
+			"question": "Quantos mililitros cabem num copo americano?",
+			"answer": 190,
+			"unit": "ml"
+		},
+		{
+			"id": "coracao-batidas-dia",
+			"category": "corpo",
+			"question": "Quantas vezes o coração de um adulto bate por dia, mais ou menos?",
+			"answer": 100000,
+			"unit": "vezes"
+		},
+		{
+			"id": "sangue-litros",
+			"category": "corpo",
+			"question": "Quantos litros de sangue tem o corpo de um adulto, em média?",
+			"answer": 5,
+			"unit": "litros"
+		},
+		{
+			"id": "dentes-adulto",
+			"category": "corpo",
+			"question": "Quantos dentes tem um adulto, contando os sisos?",
+			"answer": 32,
+			"unit": "dentes"
+		},
+		{
+			"id": "cabelo-fios",
+			"category": "corpo",
+			"question": "Quantos fios de cabelo tem uma cabeça, em média?",
+			"answer": 100000,
+			"unit": "fios"
+		},
+		{
+			"id": "dna-comprimento",
+			"category": "corpo",
+			"question": "Se esticar o DNA de uma única célula humana, quantos metros ele mede, mais ou menos?",
+			"answer": 2,
+			"unit": "m"
+		},
+		{
+			"id": "cranio-ossos",
+			"category": "corpo",
+			"question": "Quantos ossos formam o crânio humano, contando os da face?",
+			"answer": 22,
+			"unit": "ossos"
+		},
+		{
+			"id": "pe-ossos",
+			"category": "corpo",
+			"question": "Quantos ossos tem um pé humano?",
+			"answer": 26,
+			"unit": "ossos"
+		},
+		{
+			"id": "vasos-sanguineos-km",
+			"category": "corpo",
+			"question": "Se enfileirar todos os vasos sanguíneos de um adulto, quantos quilômetros dá, mais ou menos?",
+			"answer": 100000,
+			"unit": "km"
+		},
+		{
+			"id": "cerebro-peso",
+			"category": "corpo",
+			"question": "Quantos gramas pesa o cérebro de um adulto, em média?",
+			"answer": 1400,
+			"unit": "g"
+		},
+		{
+			"id": "costelas",
+			"category": "corpo",
+			"question": "Quantas costelas tem o corpo humano?",
+			"answer": 24,
+			"unit": "costelas"
+		},
+		{
+			"id": "celulas-corpo",
+			"category": "corpo",
+			"question": "Quantas células tem o corpo humano, em trilhões, segundo a estimativa mais aceita?",
+			"answer": 37,
+			"unit": "trilhões"
+		},
+		{
+			"id": "cabelo-crescimento",
+			"category": "corpo",
+			"question": "Quantos centímetros o cabelo cresce por ano, em média?",
+			"answer": 15,
+			"unit": "cm"
+		},
+		{
+			"id": "unha-crescimento",
+			"category": "corpo",
+			"question": "Quantos centímetros uma unha da mão cresce por ano, mais ou menos?",
+			"answer": 4,
+			"unit": "cm"
+		},
+		{
+			"id": "dentes-de-leite",
+			"category": "corpo",
+			"question": "Quantos dentes de leite tem uma criança?",
+			"answer": 20,
+			"unit": "dentes"
+		},
+		{
+			"id": "altura-homem-brasileiro",
+			"category": "corpo",
+			"question": "Qual a altura média do homem brasileiro adulto, em centímetros?",
+			"answer": 173,
+			"unit": "cm"
+		},
+		{
+			"id": "expectativa-vida-2024",
+			"category": "corpo",
+			"question": "Segundo o IBGE, qual era a expectativa de vida ao nascer no Brasil em 2024?",
+			"answer": 76.6,
+			"unit": "anos"
+		},
+		{
+			"id": "doacao-sangue-ml",
+			"category": "corpo",
+			"question": "Quantos mililitros de sangue são tirados numa doação, mais ou menos?",
+			"answer": 450,
+			"unit": "ml"
+		},
+		{
+			"id": "elefanta-gestacao",
+			"category": "natureza",
+			"question": "Quantos meses dura a gestação de uma elefanta?",
+			"answer": 22,
+			"unit": "meses"
+		},
+		{
+			"id": "aranha-olhos",
+			"category": "natureza",
+			"question": "Quantos olhos tem uma aranha, na maioria das espécies?",
+			"answer": 8,
+			"unit": "olhos"
+		},
+		{
+			"id": "lagosta-patas",
+			"category": "natureza",
+			"question": "Quantas patas tem uma lagosta, contando as das garras?",
+			"answer": 10,
+			"unit": "patas"
+		},
+		{
+			"id": "hyperion-altura",
+			"category": "natureza",
+			"question": "Quantos metros de altura tem a Hyperion, a árvore mais alta do mundo?",
+			"answer": 116,
+			"unit": "m"
+		},
+		{
+			"id": "matusalem-idade",
+			"category": "natureza",
+			"question": "Quantos anos tem o Matusalém, pinheiro da Califórnia que é a árvore mais velha com idade conhecida?",
+			"answer": 4858,
+			"unit": "anos",
+			"asOf": "2026-12-14"
+		},
+		{
+			"id": "aves-brasil",
+			"category": "natureza",
+			"question": "Segundo a lista oficial de 2021, quantas espécies de aves vivem no Brasil?",
+			"answer": 1971,
+			"unit": "espécies"
+		},
+		{
+			"id": "beija-flor-coracao",
+			"category": "natureza",
+			"question": "Quantas vezes por minuto o coração de um beija-flor pode bater?",
+			"answer": 1200,
+			"unit": "vezes"
+		},
+		{
+			"id": "baleia-azul-comprimento",
+			"category": "natureza",
+			"question": "Quantos metros media a maior baleia-azul já registrada, mais ou menos?",
+			"answer": 30,
+			"unit": "m"
+		},
+		{
+			"id": "baleia-azul-coracao",
+			"category": "natureza",
+			"question": "Quantos quilos pesa o coração de uma baleia-azul, mais ou menos?",
+			"answer": 180,
+			"unit": "kg"
+		},
+		{
+			"id": "tartaruga-ovos",
+			"category": "natureza",
+			"question": "Quantos ovos uma tartaruga-marinha bota por ninho, em média?",
+			"answer": 120,
+			"unit": "ovos"
+		},
+		{
+			"id": "tubarao-groenlandia-idade",
+			"category": "natureza",
+			"question": "Quantos anos pode viver um tubarão-da-groenlândia, segundo a melhor estimativa?",
+			"answer": 400,
+			"unit": "anos"
+		},
+		{
+			"id": "ovo-avestruz-peso",
+			"category": "natureza",
+			"question": "Quantos gramas pesa um ovo de avestruz, em média?",
+			"answer": 1400,
+			"unit": "g"
+		},
+		{
+			"id": "vaca-gestacao",
+			"category": "natureza",
+			"question": "Quantos dias dura a gestação de uma vaca, em média?",
+			"answer": 283,
+			"unit": "dias"
+		},
+		{
+			"id": "leao-sono",
+			"category": "natureza",
+			"question": "Quantas horas por dia um leão pode passar dormindo ou descansando?",
+			"answer": 20,
+			"unit": "horas"
+		},
+		{
+			"id": "elefante-peso",
+			"category": "natureza",
+			"question": "Quantos quilos pesa um elefante-africano macho adulto, em média?",
+			"answer": 6000,
+			"unit": "kg"
+		},
+		{
+			"id": "sol-temperatura",
+			"category": "ciencia",
+			"question": "Qual a temperatura da superfície do Sol, em °C, mais ou menos?",
+			"answer": 5500,
+			"unit": "°C"
+		},
+		{
+			"id": "luz-sol-minutos",
+			"category": "ciencia",
+			"question": "Quantos minutos a luz do Sol leva para chegar à Terra?",
+			"answer": 8.3,
+			"unit": "minutos"
+		},
+		{
+			"id": "terra-sol-distancia",
+			"category": "ciencia",
+			"question": "Qual a distância média da Terra até o Sol, em milhões de quilômetros?",
+			"answer": 149.6,
+			"unit": "milhões de km"
+		},
+		{
+			"id": "marte-ano",
+			"category": "ciencia",
+			"question": "Quantos dias da Terra dura um ano em Marte?",
+			"answer": 687,
+			"unit": "dias"
+		},
+		{
+			"id": "jupiter-dia",
+			"category": "ciencia",
+			"question": "Quantas horas dura um dia em Júpiter?",
+			"answer": 9.9,
+			"unit": "horas"
+		},
+		{
+			"id": "everest-ebulicao",
+			"category": "ciencia",
+			"question": "A que temperatura a água ferve no topo do Everest, em °C, mais ou menos?",
+			"answer": 70,
+			"unit": "°C"
+		},
+		{
+			"id": "tabela-periodica",
+			"category": "ciencia",
+			"question": "Quantos elementos tem a tabela periódica?",
+			"answer": 118,
+			"unit": "elementos"
+		},
+		{
+			"id": "ferro-fusao",
+			"category": "ciencia",
+			"question": "A que temperatura o ferro derrete, em °C?",
+			"answer": 1538,
+			"unit": "°C"
+		},
+		{
+			"id": "universo-idade",
+			"category": "ciencia",
+			"question": "Qual a idade do Universo, em bilhões de anos?",
+			"answer": 13.8,
+			"unit": "bilhões de anos"
+		},
+		{
+			"id": "terra-idade",
+			"category": "ciencia",
+			"question": "Qual a idade da Terra, em bilhões de anos?",
+			"answer": 4.54,
+			"unit": "bilhões de anos"
+		},
+		{
+			"id": "terra-velocidade-orbita",
+			"category": "ciencia",
+			"question": "A que velocidade a Terra viaja em volta do Sol, em km/h, mais ou menos?",
+			"answer": 107000,
+			"unit": "km/h"
+		},
+		{
+			"id": "iss-velocidade",
+			"category": "ciencia",
+			"question": "A que velocidade a Estação Espacial Internacional dá a volta na Terra, em km/h, mais ou menos?",
+			"answer": 28000,
+			"unit": "km/h"
+		},
+		{
+			"id": "mercurio-litro-peso",
+			"category": "ciencia",
+			"question": "Quantos quilos pesa 1 litro de mercúrio?",
+			"answer": 13.5,
+			"unit": "kg"
+		},
+		{
+			"id": "terras-no-sol",
+			"category": "ciencia",
+			"question": "Quantas Terras caberiam dentro do Sol, mais ou menos?",
+			"answer": 1300000,
+			"unit": "Terras"
+		},
+		{
+			"id": "100m-recorde",
+			"category": "esporte",
+			"question": "Qual o recorde mundial dos 100 metros rasos masculino, em segundos?",
+			"answer": 9.58,
+			"unit": "s"
+		},
+		{
+			"id": "maratona-metros",
+			"category": "esporte",
+			"question": "Quantos metros tem uma maratona?",
+			"answer": 42195,
+			"unit": "m"
+		},
+		{
+			"id": "copas-ate-2022",
+			"category": "esporte",
+			"question": "Quantas Copas do Mundo masculinas foram disputadas até 2022, contando a do Catar?",
+			"answer": 22,
+			"unit": "Copas"
+		},
+		{
+			"id": "aro-basquete",
+			"category": "esporte",
+			"question": "A que altura do chão fica o aro de basquete, em centímetros?",
+			"answer": 305,
+			"unit": "cm"
+		},
+		{
+			"id": "rede-volei",
+			"category": "esporte",
+			"question": "Qual a altura da rede de vôlei masculino, em centímetros?",
+			"answer": 243,
+			"unit": "cm"
+		},
+		{
+			"id": "phelps-medalhas",
+			"category": "esporte",
+			"question": "Quantas medalhas olímpicas o Michael Phelps ganhou?",
+			"answer": 28,
+			"unit": "medalhas"
+		},
+		{
+			"id": "rugby-jogadores",
+			"category": "esporte",
+			"question": "Quantos jogadores cada time tem em campo no rugby union?",
+			"answer": 15,
+			"unit": "jogadores"
+		},
+		{
+			"id": "salto-altura-recorde",
+			"category": "esporte",
+			"question": "Qual o recorde mundial do salto em altura masculino, em metros?",
+			"answer": 2.45,
+			"unit": "m"
+		},
+		{
+			"id": "interlagos-voltas",
+			"category": "esporte",
+			"question": "Quantas voltas tem o GP de São Paulo de Fórmula 1, em Interlagos?",
+			"answer": 71,
+			"unit": "voltas"
+		},
+		{
+			"id": "brasil-2002-gols",
+			"category": "esporte",
+			"question": "Quantos gols o Brasil marcou na Copa de 2002?",
+			"answer": 18,
+			"unit": "gols"
+		},
+		{
+			"id": "penalti-distancia",
+			"category": "esporte",
+			"question": "Qual a distância da marca do pênalti até o gol, em metros?",
+			"answer": 11,
+			"unit": "m"
+		},
+		{
+			"id": "taca-copa-peso",
+			"category": "esporte",
+			"question": "Quantos quilos pesa a taça da Copa do Mundo?",
+			"answer": 6.175,
+			"unit": "kg"
+		},
+		{
+			"id": "senna-vitorias",
+			"category": "esporte",
+			"question": "Quantas corridas de Fórmula 1 o Ayrton Senna venceu?",
+			"answer": 41,
+			"unit": "vitórias"
+		},
+		{
+			"id": "ditadura-duracao",
+			"category": "historia",
+			"question": "Quantos anos durou a ditadura militar no Brasil?",
+			"answer": 21,
+			"unit": "anos"
+		},
+		{
+			"id": "pedro-ii-reinado",
+			"category": "historia",
+			"question": "Por quantos anos Dom Pedro II foi imperador do Brasil?",
+			"answer": 58,
+			"unit": "anos"
+		},
+		{
+			"id": "frota-cabral",
+			"category": "historia",
+			"question": "Quantos navios tinha a frota de Cabral que chegou ao Brasil em 1500?",
+			"answer": 13,
+			"unit": "navios"
+		},
+		{
+			"id": "piramide-gize-idade",
+			"category": "historia",
+			"question": "Quantos anos tem a Grande Pirâmide de Gizé, mais ou menos?",
+			"answer": 4500,
+			"unit": "anos"
+		},
+		{
+			"id": "catedral-colonia-obra",
+			"category": "historia",
+			"question": "Quantos anos levou a construção da Catedral de Colônia, na Alemanha?",
+			"answer": 632,
+			"unit": "anos"
+		},
+		{
+			"id": "titanic-mortos",
+			"category": "historia",
+			"question": "Quantas pessoas morreram no naufrágio do Titanic, mais ou menos?",
+			"answer": 1500,
+			"unit": "pessoas"
+		},
+		{
+			"id": "apollo-11-horas-lua",
+			"category": "historia",
+			"question": "Quantas horas Armstrong e Aldrin passaram na superfície da Lua na Apollo 11?",
+			"answer": 21.6,
+			"unit": "horas"
+		},
+		{
+			"id": "tiradentes-idade",
+			"category": "historia",
+			"question": "Quantos anos tinha Tiradentes quando foi executado?",
+			"answer": 45,
+			"unit": "anos"
+		},
+		{
+			"id": "luis-xiv-reinado",
+			"category": "historia",
+			"question": "Por quantos anos Luís XIV foi rei da França?",
+			"answer": 72,
+			"unit": "anos"
+		},
+		{
+			"id": "feb-soldados",
+			"category": "historia",
+			"question": "Quantos soldados brasileiros a FEB mandou para a Itália na Segunda Guerra?",
+			"answer": 25834,
+			"unit": "soldados"
+		},
+		{
+			"id": "censo-1872",
+			"category": "historia",
+			"question": "Quantos milhões de pessoas viviam no Brasil no primeiro censo, em 1872?",
+			"answer": 9.9,
+			"unit": "milhões"
+		},
+		{
+			"id": "breaking-bad-episodios",
+			"category": "cultura",
+			"question": "Quantos episódios tem Breaking Bad, somando todas as temporadas?",
+			"answer": 62,
+			"unit": "episódios"
+		},
+		{
+			"id": "retorno-do-rei-duracao",
+			"category": "cultura",
+			"question": "Quantos minutos dura O Senhor dos Anéis: O Retorno do Rei, na versão de cinema?",
+			"answer": 201,
+			"unit": "minutos"
+		},
+		{
+			"id": "titanic-oscars",
+			"category": "cultura",
+			"question": "Quantos Oscars o filme Titanic ganhou?",
+			"answer": 11,
+			"unit": "Oscars"
+		},
+		{
+			"id": "thriller-faixas",
+			"category": "cultura",
+			"question": "Quantas músicas tem o álbum Thriller, do Michael Jackson?",
+			"answer": 9,
+			"unit": "músicas"
+		},
+		{
+			"id": "avenida-brasil-capitulos",
+			"category": "cultura",
+			"question": "Quantos capítulos teve a novela Avenida Brasil?",
+			"answer": 179,
+			"unit": "capítulos"
+		},
+		{
+			"id": "pokemon-primeira-geracao",
+			"category": "cultura",
+			"question": "Quantos Pokémon tinha a primeira geração?",
+			"answer": 151,
+			"unit": "Pokémon"
+		},
+		{
+			"id": "cubo-magico-quadrados",
+			"category": "cultura",
+			"question": "Quantos quadradinhos coloridos tem um cubo mágico 3×3, somando as seis faces?",
+			"answer": 54,
+			"unit": "quadradinhos"
+		},
+		{
+			"id": "orkut-lancamento",
+			"category": "cultura",
+			"question": "Em que ano o Orkut foi lançado?",
+			"answer": 2004
+		},
+		{
+			"id": "bbb-estreia",
+			"category": "cultura",
+			"question": "Em que ano estreou o Big Brother Brasil?",
+			"answer": 2002
+		},
+		{
+			"id": "brasil-area",
+			"category": "geografia",
+			"question": "Qual a área do Brasil, em milhões de km²?",
+			"answer": 8.5,
+			"unit": "milhões de km²"
+		},
+		{
+			"id": "litoral-brasil",
+			"category": "geografia",
+			"question": "Segundo o IBGE, quantos quilômetros tem o litoral brasileiro?",
+			"answer": 7367,
+			"unit": "km"
+		},
+		{
+			"id": "fossa-marianas",
+			"category": "geografia",
+			"question": "Qual a profundidade do ponto mais fundo da Fossa das Marianas, em metros?",
+			"answer": 10935,
+			"unit": "m"
+		},
+		{
+			"id": "pico-da-neblina",
+			"category": "geografia",
+			"question": "Qual a altura do Pico da Neblina, o ponto mais alto do Brasil, em metros?",
+			"answer": 2995,
+			"unit": "m"
+		},
+		{
+			"id": "russia-fusos",
+			"category": "geografia",
+			"question": "Quantos fusos horários tem a Rússia?",
+			"answer": 11,
+			"unit": "fusos"
+		},
+		{
+			"id": "torre-eiffel-altura",
+			"category": "geografia",
+			"question": "Qual a altura da Torre Eiffel, contando as antenas, em metros?",
+			"answer": 330,
+			"unit": "m"
 		}
 	]
 }
