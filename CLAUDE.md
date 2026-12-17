@@ -164,7 +164,7 @@ Significado fixo das cores: `--teal` = acerto, `--orange` = erro/aviso, `--yello
 ### Regras
 
 - Todo bloco, botão, input e chip tem borda preta (`--border` ou `--border-thin`)
-- Sombra só sólida e deslocada (`--shadow*`). Nada de gradiente, `blur`, `backdrop-filter` ou sombra com desfoque
+- Sombra só sólida e deslocada (`--shadow*`). Nada de gradiente, `blur`, `backdrop-filter` ou sombra com desfoque. Única exceção: o gradiente dentro da faixa das barras de cor do Paleta (`ColorSlider`), porque lá ele é o próprio controle, não enfeite
 - Texto sempre `--ink` sobre qualquer cor. Nunca texto branco, nunca texto colorido sobre fundo claro (use um Chip/Card colorido com texto escuro)
 - Títulos em peso 700, corpo em 400/500. Nada de outros pesos (só esses são carregados)
 - Foco visível em tudo que é interativo: o global é `outline: 3px solid var(--ink)` com offset; inputs usam `--blue`

@@ -1,5 +1,6 @@
 /* Estilos globais e tokens de design (neo-brutalismo claro). Componentes usam apenas estas variáveis.
-   Regras: bordas pretas, sombra sólida deslocada (sem desfoque), sem gradiente, sem blur,
+   Regras: bordas pretas, sombra sólida deslocada (sem desfoque), sem gradiente (exceção: a faixa das
+   barras de cor do Paleta, onde o gradiente é o controle), sem blur,
    texto sempre em --ink sobre as cores. Detalhes na seção "Design" do CLAUDE.md. */
 
 :root {

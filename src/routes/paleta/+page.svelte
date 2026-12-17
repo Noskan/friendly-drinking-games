@@ -1,12 +1,16 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
 	import Button from '#lib/components/Button.svelte';
+	import Card from '#lib/components/Card.svelte';
+	import Chip from '#lib/components/Chip.svelte';
 	import ColorSlider from '#lib/components/ColorSlider.svelte';
 	import GameHeader from '#lib/components/GameHeader.svelte';
 	import { getGame } from '#lib/games/index.ts';
 	import ClassicSwatch from '#lib/games/paleta/ClassicSwatch.svelte';
+	import { hsvToRgb8, rgb8ToCss, scoreReaction, scoreTier } from '#lib/games/paleta/color.ts';
 	import { PaletaGame } from '#lib/games/paleta/game.svelte.ts';
 	import { MIN_ROUNDS } from '#lib/games/paleta/modes.ts';
+	import { countdownLabel, formatSeconds } from '#lib/games/paleta/timeline.ts';
 	import type { PaletaModeId, SwatchProps } from '#lib/games/paleta/types.ts';
 	import { pageTitle } from '#lib/site.ts';
 	import { screenIn, screenOut } from '#lib/utils/motion.ts';
@@ -16,12 +20,50 @@
 
 	/** Cada modo desenha a cor do seu jeito; o resto da tela é comum. */
 	const swatches = { classico: ClassicSwatch } satisfies Record<PaletaModeId, Component<SwatchProps>>;
+	const Swatch = $derived(swatches[game.mode.id]);
 
 	/** Dentro da partida a tela muda a cada fase e a cada rodada. */
 	const screenKey = $derived(game.stage === 'playing' ? `${game.screen}-${game.round}` : game.screen);
 
+	// Relógio: durante a partida, avança o estado a cada quadro.
+	$effect(() => {
+		if (game.stage !== 'playing') return;
+		let frame = requestAnimationFrame(function loop(time) {
+			game.tick(time);
+			frame = requestAnimationFrame(loop);
+		});
+		return () => cancelAnimationFrame(frame);
+	});
+
 	const roundsText = (n: number) => `${n} rodadas`;
+	const points = (n: number) => n.toLocaleString('pt-BR');
+	const isLastRound = $derived(game.round + 1 >= game.rounds);
+
+	// Barras de cor: matiz em graus, saturação e brilho em %. O palpite guarda s e v em 0–1.
+	const hueValue = $derived(Math.min(359, Math.round(game.guess.h)));
+	const satValue = $derived(Math.round(game.guess.s * 100));
+	const briValue = $derived(Math.round(game.guess.v * 100));
+	const hsvCss = (h: number, s: number, v: number) => rgb8ToCss(hsvToRgb8({ h, s, v }));
+	const HUE_TRACK = 'linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)';
+	const satTrack = $derived(
+		`linear-gradient(to right, ${hsvCss(game.guess.h, 0, game.guess.v)}, ${hsvCss(game.guess.h, 1, game.guess.v)})`
+	);
+	const briTrack = $derived(
+		`linear-gradient(to right, ${hsvCss(game.guess.h, game.guess.s, 0)}, ${hsvCss(game.guess.h, game.guess.s, 1)})`
+	);
+
+	const roundScore = $derived(game.scores[game.round]);
+	const roundGuess = $derived(game.guesses[game.round]);
 </script>
+
+{#snippet timerBar(prefix: string)}
+	{#if game.remainingMs !== null && game.phaseMs}
+		<div class="timer" role="timer">
+			<span class="timer-fill" style:width={`${(game.remainingMs / game.phaseMs) * 100}%`}></span>
+			<span class="timer-text">{prefix}{formatSeconds(game.remainingMs)}s</span>
+		</div>
+	{/if}
+{/snippet}
 
 <svelte:head>
 	<title>{pageTitle(info.name)}</title>
@@ -32,7 +74,11 @@
 	color={info.color}
 	confirmLeave={game.inMatch}
 	leaveMessage="Vai sair mesmo? Essa partida se perde."
-/>
+>
+	{#if game.stage === 'playing'}
+		<Chip>{game.screen === 'summary' ? 'Fim' : `${game.round + 1}/${game.rounds}`}</Chip>
+	{/if}
+</GameHeader>
 
 <div class="stage">
 	{#key screenKey}
@@ -70,6 +116,144 @@
 						{/if}
 						<Button block variant="white" onclick={() => game.back()}>Voltar</Button>
 					</div>
+				</section>
+			{:else if game.screen === 'count'}
+				{@const label = countdownLabel(game.remainingMs ?? 0)}
+				<section class="count">
+					{#key label}
+						<p class={['count-box', label.length > 1 ? 'word' : 'number']}>{label}</p>
+					{/key}
+				</section>
+			{:else if game.screen === 'show' && game.currentRound}
+				{@const target = game.currentRound}
+				<section class="round">
+					{@render timerBar('')}
+					<div class="fill">
+						<Swatch color={rgb8ToCss(target.target)} item={target.item} size="big">
+							<Chip>Decora essa cor</Chip>
+						</Swatch>
+					</div>
+				</section>
+			{:else if game.screen === 'adjust' && game.currentRound}
+				<section class="round">
+					{#if game.kind === 'code'}
+						{@render timerBar('')}
+					{:else}
+						<p class="hint">Sem pressa. Trava quando achar que acertou.</p>
+					{/if}
+					<div class="fill preview">
+						<Swatch color={rgb8ToCss(game.guessRgb)} item={game.currentRound.item} size="big" />
+					</div>
+					<div class="sliders">
+						<div class="field">
+							<p class="slider-label" aria-hidden="true">Matiz</p>
+							<ColorSlider
+								value={hueValue}
+								min={0}
+								max={359}
+								step={1}
+								label="Matiz"
+								valueText={`${hueValue} graus`}
+								track={HUE_TRACK}
+								disabled={game.locked}
+								onchange={(h) => game.setGuess({ ...game.guess, h })}
+							/>
+						</div>
+						<div class="field">
+							<p class="slider-label" aria-hidden="true">Saturação</p>
+							<ColorSlider
+								value={satValue}
+								min={0}
+								max={100}
+								step={1}
+								label="Saturação"
+								valueText={`${satValue}%`}
+								track={satTrack}
+								disabled={game.locked}
+								onchange={(s) => game.setGuess({ ...game.guess, s: s / 100 })}
+							/>
+						</div>
+						<div class="field">
+							<p class="slider-label" aria-hidden="true">Brilho</p>
+							<ColorSlider
+								value={briValue}
+								min={0}
+								max={100}
+								step={1}
+								label="Brilho"
+								valueText={`${briValue}%`}
+								track={briTrack}
+								disabled={game.locked}
+								onchange={(v) => game.setGuess({ ...game.guess, v: v / 100 })}
+							/>
+						</div>
+					</div>
+					<Button block disabled={game.locked} onclick={() => game.lock()}>
+						{game.locked ? 'Travada. Espera o tempo.' : 'Travar'}
+					</Button>
+				</section>
+			{:else if game.screen === 'result' && game.currentRound && roundGuess && roundScore !== undefined}
+				<section class="round">
+					{#if game.kind === 'code'}
+						{@render timerBar(isLastRound ? 'Resumo em ' : 'Próxima em ')}
+					{/if}
+					<div class="pair">
+						<div class="pair-item">
+							<div class="pair-swatch">
+								<Swatch color={rgb8ToCss(game.currentRound.target)} item={game.currentRound.item} size="big" />
+							</div>
+							<p class="pair-label">Era essa</p>
+						</div>
+						<div class="pair-item">
+							<div class="pair-swatch">
+								<Swatch color={rgb8ToCss(roundGuess)} item={game.currentRound.item} size="big" />
+							</div>
+							<p class="pair-label">Você fez</p>
+						</div>
+					</div>
+					<Card color={scoreTier(roundScore)}>
+						<div class="score">
+							<p class="score-number">{points(roundScore)}</p>
+							<p class="score-of">de 1.000</p>
+							<p class="score-reaction">{scoreReaction(roundScore)}</p>
+						</div>
+					</Card>
+					{#if game.kind === 'solo'}
+						<div class="bottom">
+							<Button block onclick={() => game.next()}>{isLastRound ? 'Ver resumo' : 'Próxima'}</Button>
+						</div>
+					{/if}
+				</section>
+			{:else if game.screen === 'summary' && game.plan}
+				{@const plan = game.plan}
+				<section class="flow">
+					<Card color="yellow">
+						<div class="score">
+							<p class="score-of">Total</p>
+							<p class="score-number">{points(game.total)}</p>
+							<p class="score-of">de {points(game.rounds * 1000)}</p>
+						</div>
+					</Card>
+					<p class="hint">Em cada linha: a cor certa à esquerda, a sua à direita.</p>
+					<ol class="rows">
+						{#each game.scores as score, i (i)}
+							{@const round = plan.rounds[i]}
+							{@const guess = game.guesses[i]}
+							{#if round && guess}
+								<Card as="li" padding="md">
+									<div class="row">
+										<span class="row-number">{i + 1}</span>
+										<span class="mini-pair">
+											<Swatch color={rgb8ToCss(round.target)} item={round.item} size="mini" />
+											<Swatch color={rgb8ToCss(guess)} item={round.item} size="mini" />
+										</span>
+										<span class="row-score">{points(score)}</span>
+									</div>
+								</Card>
+							{/if}
+						{/each}
+					</ol>
+					<Button block onclick={() => game.playAgain()}>Jogar de novo</Button>
 				</section>
 			{/if}
 		</div>
@@ -116,5 +300,204 @@
 		font-size: var(--text-2xl);
 		font-weight: 700;
 		line-height: 1.1;
+	}
+
+	.hint {
+		color: var(--ink-soft);
+		font-size: var(--text-sm);
+	}
+
+	/* Telas da rodada ocupam a altura toda: a cor cresce, o resto fica no tamanho natural. */
+	.round {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+
+	.fill {
+		display: flex;
+		flex: 1;
+		min-height: 16rem;
+	}
+
+	.preview {
+		min-height: 9rem;
+	}
+
+	.bottom {
+		margin-top: auto;
+	}
+
+	/* Contagem "Se prepara, 3, 2, 1" no meio da tela. */
+	.count {
+		display: grid;
+		flex: 1;
+		place-items: center;
+		min-height: 20rem;
+	}
+
+	.count-box {
+		display: grid;
+		place-items: center;
+		width: 13.75rem;
+		height: 13.75rem;
+		padding: var(--space-4);
+		background: var(--yellow);
+		border: var(--border);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow-lg);
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.03em;
+		text-align: center;
+	}
+
+	.word {
+		font-size: var(--text-2xl);
+	}
+
+	.number {
+		font-size: 7.5rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.count-box {
+			animation: pop 220ms ease-out;
+		}
+
+		@keyframes pop {
+			from {
+				transform: scale(0.7);
+			}
+			to {
+				transform: scale(1);
+			}
+		}
+	}
+
+	/* Barra de tempo: o número desce junto com o preenchimento. */
+	.timer {
+		position: relative;
+		flex-shrink: 0;
+		height: 1.75rem;
+		overflow: hidden;
+		background: var(--white);
+		border: var(--border-thin);
+		border-radius: var(--radius-pill);
+	}
+
+	.timer-fill {
+		position: absolute;
+		inset: 0 auto 0 0;
+		background: var(--yellow);
+		border-right: var(--border-thin);
+	}
+
+	.timer-text {
+		position: relative;
+		display: block;
+		font-size: var(--text-sm);
+		font-variant-numeric: tabular-nums;
+		font-weight: 700;
+		line-height: calc(1.75rem - 4px);
+		text-align: center;
+	}
+
+	.sliders {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+
+	.slider-label {
+		font-size: var(--text-sm);
+		font-weight: 500;
+	}
+
+	.pair {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-3);
+	}
+
+	.pair-item {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.pair-swatch {
+		display: flex;
+		height: 8.125rem;
+	}
+
+	.pair-label {
+		font-size: var(--text-sm);
+		font-weight: 500;
+		text-align: center;
+	}
+
+	.score {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+	}
+
+	.score-number {
+		font-size: var(--text-display);
+		font-variant-numeric: tabular-nums;
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.03em;
+	}
+
+	.score-of {
+		font-weight: 500;
+	}
+
+	.score-reaction {
+		margin-top: var(--space-2);
+		font-size: var(--text-lg);
+		font-weight: 700;
+	}
+
+	.rows {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	.row-number {
+		min-width: 1.5rem;
+		font-weight: 700;
+	}
+
+	/* Par em miniatura: a cor de fundo vira a linha de 2px entre as duas. */
+	.mini-pair {
+		display: flex;
+		gap: 2px;
+		overflow: hidden;
+		background: var(--ink);
+		border: var(--border-thin);
+		border-radius: var(--radius-sm);
+	}
+
+	.row-score {
+		margin-left: auto;
+		font-size: var(--text-lg);
+		font-variant-numeric: tabular-nums;
+		font-weight: 700;
 	}
 </style>
