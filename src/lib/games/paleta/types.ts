@@ -73,3 +73,12 @@ export interface TimelinePoint {
 	round: number;
 	remainingMs: number;
 }
+
+/** Telas fora da rodada, mais `playing` (dentro da partida a tela é a fase do relógio). */
+export type PaletaStage = 'home' | 'setup-solo' | 'setup-code' | 'created' | 'join' | 'ready' | 'playing';
+
+/** O que a página mostra. */
+export type PaletaScreen = Exclude<PaletaStage, 'playing'> | RoundPhase | 'summary';
+
+/** Por que o código digitado não entrou. */
+export type CodeError = 'invalid' | 'version';
