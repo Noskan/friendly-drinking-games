@@ -9,9 +9,10 @@
 	import GameHeader from '#lib/components/GameHeader.svelte';
 	import { getGame } from '#lib/games/index.ts';
 	import ClassicSwatch from '#lib/games/paleta/ClassicSwatch.svelte';
+	import EscudoSwatch, { preloadEscudos } from '#lib/games/paleta/EscudoSwatch.svelte';
 	import { hsvToRgb8, rgb8ToCss, scoreReaction, scoreTier } from '#lib/games/paleta/color.ts';
 	import { PaletaGame } from '#lib/games/paleta/game.svelte.ts';
-	import { MIN_ROUNDS } from '#lib/games/paleta/modes.ts';
+	import { MIN_ROUNDS, MODES } from '#lib/games/paleta/modes.ts';
 	import { countdownLabel, formatSeconds } from '#lib/games/paleta/timeline.ts';
 	import type { PaletaModeId, SwatchProps } from '#lib/games/paleta/types.ts';
 	import { pageTitle } from '#lib/site.ts';
@@ -21,8 +22,18 @@
 	const game = new PaletaGame();
 
 	/** Cada modo desenha a cor do seu jeito; o resto da tela é comum. */
-	const swatches = { classico: ClassicSwatch } satisfies Record<PaletaModeId, Component<SwatchProps>>;
+	const swatches = { classico: ClassicSwatch, brasileirao: EscudoSwatch } satisfies Record<
+		PaletaModeId,
+		Component<SwatchProps>
+	>;
 	const Swatch = $derived(swatches[game.mode.id]);
+
+	/** Modos que baixam o desenho de cada rodada: começa assim que a partida é sorteada. */
+	const preloaders: Partial<Record<PaletaModeId, (items: unknown[]) => void>> = { brasileirao: preloadEscudos };
+	$effect(() => {
+		const plan = game.plan;
+		if (plan) preloaders[game.mode.id]?.(plan.rounds.map((r) => r.item));
+	});
 
 	/** Dentro da partida a tela muda a cada fase e a cada rodada. */
 	const screenKey = $derived(game.stage === 'playing' ? `${game.screen}-${game.round}` : game.screen);
@@ -178,6 +189,27 @@
 				</section>
 			{:else if game.screen === 'setup-solo' || game.screen === 'setup-code'}
 				<section class="flow">
+					<fieldset class="modes">
+						<legend class="label">Modo</legend>
+						{#each MODES as mode (mode.id)}
+							{@const selected = game.mode.id === mode.id}
+							<label class={['mode', { selected }]}>
+								<input
+									class="visually-hidden"
+									type="radio"
+									name="paleta-mode"
+									value={mode.id}
+									checked={selected}
+									onchange={() => game.setMode(mode.id)}
+								/>
+								<span class="mode-dot" aria-hidden="true"></span>
+								<span class="mode-text">
+									<span class="mode-name">{mode.name}</span>
+									<span class="mode-blurb">{mode.blurb}</span>
+								</span>
+							</label>
+						{/each}
+					</fieldset>
 					<div class="field">
 						<p class="label" aria-hidden="true">Rodadas</p>
 						<p class="big">{roundsText(game.rounds)}</p>
@@ -207,7 +239,7 @@
 						<div class="code-card">
 							<p class="label">Código da partida</p>
 							<p class="code">{game.code}</p>
-							<p class="score-of">{roundsText(game.rounds)}</p>
+							<p class="score-of">{game.mode.name} · {roundsText(game.rounds)}</p>
 						</div>
 					</Card>
 					{#if canShare}
@@ -250,7 +282,8 @@
 					<Card>
 						<div class="code-card">
 							<p class="label">Código {game.code}</p>
-							<p class="big">{roundsText(game.rounds)}</p>
+							<p class="big">{game.mode.name}</p>
+							<p class="score-of">{roundsText(game.rounds)}</p>
 						</div>
 					</Card>
 					<p class="lead">Todo mundo com o código? Contem 3, 2, 1 e toquem juntos.</p>
@@ -282,6 +315,9 @@
 						{@render timerBar('')}
 					{:else}
 						<p class="hint">Sem pressa. Trava quando achar que acertou.</p>
+					{/if}
+					{#if game.currentRound.label}
+						<p class="round-label">{game.currentRound.label}</p>
 					{/if}
 					<div class="fill preview">
 						<Swatch color={rgb8ToCss(game.guessRgb)} item={game.currentRound.item} size="big" />
@@ -339,6 +375,9 @@
 					{#if game.kind === 'code'}
 						{@render timerBar(isLastRound ? 'Resumo em ' : 'Próxima em ')}
 					{/if}
+					{#if game.currentRound.label}
+						<p class="round-label">{game.currentRound.label}</p>
+					{/if}
 					<div class="pair">
 						<div class="pair-item">
 							<div class="pair-swatch">
@@ -389,6 +428,9 @@
 											<Swatch color={rgb8ToCss(round.target)} item={round.item} size="mini" />
 											<Swatch color={rgb8ToCss(guess)} item={round.item} size="mini" />
 										</span>
+										{#if round.label}
+											<span class="row-label">{round.label}</span>
+										{/if}
 										<span class="row-score">{points(score)}</span>
 									</div>
 								</Card>
@@ -442,6 +484,86 @@
 		font-size: var(--text-2xl);
 		font-weight: 700;
 		line-height: 1.1;
+		text-wrap: balance;
+	}
+
+	/* Escolha de modo: cards com cara de botão; o escolhido fica amarelo e com a bolinha cheia. */
+	.modes {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.modes legend {
+		margin-bottom: var(--space-2);
+		padding: 0;
+	}
+
+	.mode {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		min-height: var(--tap-size);
+		padding: var(--space-3) var(--space-4);
+		background: var(--white);
+		border: var(--border);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow-sm);
+		cursor: pointer;
+	}
+
+	.mode.selected {
+		background: var(--yellow);
+	}
+
+	.mode:has(input:focus-visible) {
+		outline: 3px solid var(--ink);
+		outline-offset: 3px;
+	}
+
+	.mode-dot {
+		flex-shrink: 0;
+		width: 1.25rem;
+		height: 1.25rem;
+		background: var(--white);
+		border: var(--border-thin);
+		border-radius: var(--radius-pill);
+	}
+
+	.selected .mode-dot {
+		background: var(--ink);
+		box-shadow: inset 0 0 0 3px var(--white);
+	}
+
+	.mode-text {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.mode-name {
+		font-size: var(--text-lg);
+		font-weight: 700;
+	}
+
+	.mode-blurb {
+		font-size: var(--text-sm);
+		font-weight: 500;
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.mode {
+			transition:
+				transform 150ms ease-out,
+				box-shadow 150ms ease-out;
+		}
+
+		.mode:hover {
+			transform: translate(-1px, -1px);
+			box-shadow: var(--shadow-md);
+		}
 	}
 
 	.code-card {
@@ -585,6 +707,13 @@
 		text-align: center;
 	}
 
+	.round-label {
+		font-size: var(--text-xl);
+		font-weight: 700;
+		line-height: 1.1;
+		text-align: center;
+	}
+
 	.sliders {
 		display: flex;
 		flex-direction: column;
@@ -608,6 +737,10 @@
 
 		.slider-label {
 			line-height: 1.2;
+		}
+
+		.round-label {
+			font-size: var(--text-lg);
 		}
 	}
 
@@ -672,6 +805,13 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
+	}
+
+	.row-label {
+		overflow: hidden;
+		font-weight: 500;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.row-number {
