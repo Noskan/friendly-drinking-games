@@ -20,8 +20,8 @@ export type Lab = readonly [number, number, number];
 /** Cor do card de resultado conforme a nota. */
 export type ScoreTier = 'teal' | 'yellow' | 'orange';
 
-/** Modos do Paleta. Só o clássico existe por enquanto; o Escudos vem depois. */
-export type PaletaModeId = 'classico';
+/** Modos do Paleta. `brasileirao` é o modo Escudos com a lista da Série A. */
+export type PaletaModeId = 'classico' | 'brasileirao';
 
 /** Partida com código (relógio fixo, mesmas cores para todos) ou sozinho. */
 export type MatchKind = 'code' | 'solo';
@@ -32,6 +32,13 @@ export interface PaletaRound {
 	target: Rgb8;
 	/** Dados extras do modo para desenhar (Escudos: qual escudo). Clássico: nada. */
 	item?: unknown;
+	/** Nome mostrado na rodada (Escudos: nome do time). Clássico: nada. */
+	label?: string;
+}
+
+/** `item` das rodadas do modo Escudos. */
+export interface EscudoItem {
+	id: string;
 }
 
 /** Tempos de um modo, em ms. `null` = a fase espera o jogador (só no modo sozinho). */
@@ -47,6 +54,10 @@ export interface ModeTimings {
 /** Lógica de um modo: sorteio, tempos e limites. O desenho fica num componente à parte. */
 export interface PaletaModeLogic {
 	id: PaletaModeId;
+	/** Nome no card de escolha e na tela do código. */
+	name: string;
+	/** Uma linha no card de escolha. */
+	blurb: string;
 	/** Número do modo dentro do código da partida. Nunca reaproveitar. */
 	codeIndex: number;
 	maxRounds: number;
