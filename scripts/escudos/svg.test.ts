@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { applyTarget, listColors, normalizeSvg, rejectionReason } from './svg.ts';
+
+test('normaliza notações', () => {
+	const input = `<svg width="100" height="100" viewBox="0 0 10 10"><style>.a{fill:red}</style>
+		<rect class="a" width="5" height="5"/>
+		<circle cx="7" cy="7" r="2" fill="#F00" stroke="rgb(0,0,255)"/>
+		<path d="M0 0h1v1z" style="fill:#E30613"/></svg>`;
+	const out = normalizeSvg(input, 'x');
+	assert.deepEqual(listColors(out).sort(), ['#0000ff', '#e30613', '#ff0000']);
+	assert.doesNotMatch(out, /width="100"/);
+	assert.equal(rejectionReason(out), null);
+});
+
+test('prefixa ids', () => {
+	const input = `<svg viewBox="0 0 10 10"><clipPath id="a"><rect width="5" height="5"/></clipPath>
+		<rect clip-path="url(#a)" width="10" height="10" fill="#ff0000"/></svg>`;
+	const inter = normalizeSvg(input, 'inter');
+	const gremio = normalizeSvg(input, 'gremio');
+	assert.match(inter, /id="inter-/);
+	assert.match(gremio, /id="gremio-/);
+	assert.equal(rejectionReason(inter), null);
+});
+
+test('recusa gradiente', () => {
+	const input = `<svg viewBox="0 0 10 10"><linearGradient id="g"><stop offset="0" stop-color="#f00"/>
+		<stop offset="1" stop-color="#00f"/></linearGradient><rect width="10" height="10" fill="url(#g)"/></svg>`;
+	assert.match(rejectionReason(normalizeSvg(input, 'x')) ?? '', /linearGradient|url/);
+});
+
+test('troca alvo em fill, stroke e grupo', () => {
+	const input = `<svg viewBox="0 0 10 10"><g fill="#ff0000"><rect width="5" height="5"/>
+		<rect x="5" width="5" height="5"/></g>
+		<circle cx="5" cy="5" r="2" fill="none" stroke="#ff0000"/>
+		<rect y="8" width="2" height="2" fill="#0000ff"/></svg>`;
+	const out = applyTarget(normalizeSvg(input, 't'), ['#ff0000']);
+	assert.deepEqual(listColors(out), ['#0000ff']);
+	assert.match(out, /currentColor/);
+});
+
+test('falha se tom não aparece', () => {
+	const svg = normalizeSvg(
+		'<svg viewBox="0 0 1 1"><rect width="1" height="1" fill="#0000ff"/></svg>',
+		'x'
+	);
+	assert.throws(() => applyTarget(svg, ['#00ff00']), /nenhum/);
+});
