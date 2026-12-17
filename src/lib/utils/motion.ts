@@ -21,3 +21,19 @@ export function screenOut(node: Element) {
 export function listItem(node: Element) {
 	return slide(node, { duration: ms(180), easing: cubicOut });
 }
+
+/** Tempo em que uma tela recém-chegada ignora toques. Cobre o segundo toque de um toque duplo. */
+const SETTLE_MS = 400;
+
+/**
+ * Attachment para a tela que entra num `{#key}`: ignora toques por um instante. Sem isso, o segundo
+ * toque de um toque duplo cai no botão que a tela nova tem no mesmo lugar (ex.: "Travar" e "Próxima").
+ * Vale também com movimento reduzido, quando a troca de tela é instantânea.
+ * Usa `pointer-events` e não `inert`: a transição de entrada do Svelte restaura o `inert` do elemento.
+ * Uso: `<div {@attach settleTaps} in:screenIn out:screenOut>`.
+ */
+export function settleTaps(node: HTMLElement) {
+	node.style.pointerEvents = 'none';
+	const timer = setTimeout(() => node.style.removeProperty('pointer-events'), SETTLE_MS);
+	return () => clearTimeout(timer);
+}

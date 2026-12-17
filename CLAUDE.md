@@ -46,7 +46,7 @@ Rode `npm run check` e `npm run build` antes de dar uma tarefa por concluída.
 - Use as variáveis de `src/app.css` (cores, `--border*`, `--shadow*`, `--radius*`, `--space-*`, `--text-*`, `--tap-size`). Não use cores hardcoded nos componentes
 - Alvos de toque com pelo menos `var(--tap-size)` de altura
 - Siga a seção [Design](#design)
-- Transições de tela: dentro de um `.stage`, `{#key telaAtual}<div in:screenIn out:screenOut>…</div>{/key}` (helpers em `#lib/utils/motion.ts`, que já respeitam `prefers-reduced-motion`)
+- Transições de tela: dentro de um `.stage`, `{#key telaAtual}<div in:screenIn out:screenOut>…</div>{/key}` (helpers em `#lib/utils/motion.ts`, que já respeitam `prefers-reduced-motion`). Se a tela seguinte tem um botão no mesmo lugar do que foi tocado, adicione `{@attach settleTaps}` nesse `div`: a tela nova ignora toques por 400ms e o segundo toque de um toque duplo não a atravessa
 
 ## Estrutura
 
@@ -70,7 +70,7 @@ src/
       random.ts               # shuffle, randomInt, tipo Rng
       seeded.ts               # gerador com semente (mesma sequência em todo aparelho)
       ranking.ts              # ranking com empates (1, 1, 3)
-      motion.ts               # transições de tela/listas
+      motion.ts               # transições de tela/listas + settleTaps (toque duplo)
     games/
       index.ts                # REGISTRO CENTRAL de jogos (a home lê daqui)
       quiz/

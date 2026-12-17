@@ -15,7 +15,7 @@
 	import { countdownLabel, formatSeconds } from '#lib/games/paleta/timeline.ts';
 	import type { PaletaModeId, SwatchProps } from '#lib/games/paleta/types.ts';
 	import { pageTitle } from '#lib/site.ts';
-	import { screenIn, screenOut } from '#lib/utils/motion.ts';
+	import { screenIn, screenOut, settleTaps } from '#lib/utils/motion.ts';
 
 	const info = getGame('paleta');
 	const game = new PaletaGame();
@@ -166,7 +166,7 @@
 
 <div class="stage">
 	{#key screenKey}
-		<div class="screen" in:screenIn out:screenOut>
+		<div class="screen" {@attach settleTaps} in:screenIn out:screenOut>
 			{#if game.screen === 'home'}
 				<section class="flow">
 					<p class="lead">{info.description}</p>
@@ -500,8 +500,9 @@
 		min-height: 16rem;
 	}
 
+	/* A prévia do palpite cede espaço primeiro: barras e "Travar" precisam caber sem rolar. */
 	.preview {
-		min-height: 9rem;
+		min-height: 4rem;
 	}
 
 	.bottom {
@@ -593,6 +594,21 @@
 	.slider-label {
 		font-size: var(--text-sm);
 		font-weight: 500;
+	}
+
+	/* Celular baixo (ex.: iPhone SE com as barras do navegador): ajuste inteiro na tela, sem rolar. */
+	@media (max-height: 700px) {
+		.round {
+			gap: var(--space-2);
+		}
+
+		.sliders .field {
+			gap: var(--space-1);
+		}
+
+		.slider-label {
+			line-height: 1.2;
+		}
 	}
 
 	.pair {
