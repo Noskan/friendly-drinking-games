@@ -21,7 +21,8 @@ export function normalizeSvg(svg: string, idPrefix: string): string {
 			// O SVG vem de fora e o jogo põe inline: nada de <script> nem on*="...".
 			'removeScripts',
 			// Antes do preset, para o convertColors do preset ver as cores que estavam em CSS.
-			'inlineStyles',
+			// Escudos exportados do Illustrator usam a mesma classe em vários elementos.
+			{ name: 'inlineStyles', params: { onlyMatchedOnce: false } },
 			'convertStyleToAttrs',
 			{
 				name: 'preset-default',

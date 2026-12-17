@@ -18,7 +18,8 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"escudos:test": "node --test scripts/escudos/*.test.ts",
-		"escudos:baixar": "node scripts/escudos/baixar.ts"
+		"escudos:baixar": "node scripts/escudos/baixar.ts",
+		"escudos:processar": "node scripts/escudos/processar.ts"
 	},
 	"devDependencies": {
 		"@fontsource/space-grotesk": "^5.3.0",

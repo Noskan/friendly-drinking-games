@@ -52,3 +52,12 @@ test('remove scripts e handlers', () => {
 		<rect width="1" height="1" fill="#0000ff" onclick="alert(2)"/></svg>`;
 	assert.doesNotMatch(normalizeSvg(input, 'x'), /script|onload|onclick|alert/);
 });
+
+test('classe usada em vários elementos', () => {
+	const input = `<svg viewBox="0 0 10 10"><style>.a{fill:#E5050F}.b{fill:#fff;stroke:#E5050F}</style>
+		<rect class="a" width="5" height="5"/><rect class="a" x="5" width="5" height="5"/>
+		<circle class="b" cx="5" cy="5" r="2"/><circle class="b" cx="2" cy="2" r="1"/></svg>`;
+	const out = normalizeSvg(input, 'x');
+	assert.equal(rejectionReason(out), null);
+	assert.deepEqual(listColors(out).sort(), ['#e5050f', '#ffffff']);
+});

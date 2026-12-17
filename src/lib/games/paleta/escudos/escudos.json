@@ -1,1 +1,13 @@
-[]
+[
+	{
+		"id": "internacional",
+		"name": "Internacional",
+		"target": "#e5050f",
+		"source": {
+			"file": "File:Escudo do Sport Club Internacional.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Escudo_do_Sport_Club_Internacional.svg",
+			"license": "Public domain",
+			"author": "Sport Club Internacional"
+		}
+	}
+]
