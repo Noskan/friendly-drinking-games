@@ -1,3 +1,4 @@
+import type { Snippet } from 'svelte';
 import type { Rng } from '#lib/utils/random.ts';
 
 // Tipos do Paleta. Só tipos: os arquivos puros (color, code, modes, timeline) rodam direto no Node
@@ -82,3 +83,15 @@ export type PaletaScreen = Exclude<PaletaStage, 'playing'> | RoundPhase | 'summa
 
 /** Por que o código digitado não entrou. */
 export type CodeError = 'invalid' | 'version';
+
+/** Props do componente que desenha a cor de um modo (prévia, memorização, resultado, resumo). */
+export interface SwatchProps {
+	/** Cor em CSS, de `rgb8ToCss`. */
+	color: string;
+	/** Dados extras da rodada (Escudos: qual escudo). */
+	item?: unknown;
+	/** `big`: ocupa o espaço do pai. `mini`: pedaço do par na linha do resumo. */
+	size: 'big' | 'mini';
+	/** Conteúdo por cima da cor (ex.: Chip "Decora essa cor"). */
+	children?: Snippet;
+}

@@ -12,6 +12,7 @@ export interface GameInfo {
 	/** Cor do jogo: fundo do card na home, do título no cabeçalho e da tela de passar o celular. */
 	color: AccentColor;
 	minPlayers: number;
+	/** `Infinity` = sem limite (ex.: cada um joga no próprio celular). */
 	maxPlayers: number;
 	/** Caminho da rota, relativo à raiz e com barra final (ex.: 'quiz/'). Tipado pelas rotas existentes. */
 	route: Path;
@@ -48,6 +49,16 @@ export const games = [
 		minPlayers: 3,
 		maxPlayers: 12,
 		route: 'impostor/'
+	},
+	{
+		id: 'paleta',
+		name: 'Paleta',
+		description: 'Uma cor aparece, some, e você tenta refazer de cabeça.',
+		emoji: '🎨',
+		color: 'teal',
+		minPlayers: 1,
+		maxPlayers: Infinity,
+		route: 'paleta/'
 	}
 ] as const satisfies readonly GameInfo[];
 
@@ -59,8 +70,11 @@ export function getGame(id: GameId): GameInfo {
 	return game;
 }
 
-/** Faixa de jogadores para chips: "2–8 pessoas" (ou "4 pessoas" se fixo). */
+/** Faixa de jogadores para chips: "2–8 pessoas" (ou "4 pessoas" se fixo, "Sozinho ou em grupo" sem limite). */
 export function formatPlayerRange(game: Pick<GameInfo, 'minPlayers' | 'maxPlayers'>): string {
+	if (game.maxPlayers === Infinity) {
+		return game.minPlayers === 1 ? 'Sozinho ou em grupo' : `${game.minPlayers} ou mais pessoas`;
+	}
 	return game.minPlayers === game.maxPlayers
 		? `${game.minPlayers} pessoas`
 		: `${game.minPlayers}–${game.maxPlayers} pessoas`;
