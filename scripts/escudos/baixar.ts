@@ -3,18 +3,15 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { imageInfoUrl, parseImageInfo, USER_AGENT } from './commons.ts';
+import { imageInfoUrl, parseImageInfo, politeFetch } from './commons.ts';
 import { validateSources, type OriginalsMeta } from './fontes.ts';
 
 const here = new URL('./', import.meta.url);
 const originalsDir = new URL('originais/', here);
 const metaPath = new URL('meta.json', originalsDir);
 
-async function get(url: string): Promise<Response> {
-	const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
-	if (!response.ok) throw new Error(`HTTP ${response.status} em ${url}`);
-	return response;
-}
+/** Pausa entre clubes, para não esbarrar no limite de requisições da Wikimedia. */
+const PAUSE_MS = 1500;
 
 const sources = validateSources(JSON.parse(await readFile(new URL('fontes.json', here), 'utf8')));
 const meta: OriginalsMeta = existsSync(metaPath)
@@ -33,9 +30,13 @@ for (const source of sources) {
 		kept++;
 		continue;
 	}
+	if (downloaded + errors.length > 0) await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
 	try {
-		const info = parseImageInfo(await (await get(imageInfoUrl(source.file))).json(), source.file);
-		const bytes = Buffer.from(await (await get(info.url)).arrayBuffer());
+		const info = parseImageInfo(
+			await (await politeFetch(imageInfoUrl(source.file))).json(),
+			source.file
+		);
+		const bytes = Buffer.from(await (await politeFetch(info.url)).arrayBuffer());
 		const sha1 = createHash('sha1').update(bytes).digest('hex');
 		if (sha1 !== info.sha1) throw new Error(`sha1 não bate (${sha1} ≠ ${info.sha1})`);
 		await writeFile(svgPath, bytes);

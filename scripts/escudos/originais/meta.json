@@ -1,11 +1,119 @@
 {
+	"athletico-paranaense": {
+		"file": "File:Club Athletico Paranaense logo.svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Club_Athletico_Paranaense_logo.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:Club_Athletico_Paranaense_logo.svg",
+		"sha1": "9e94e9f1919b723d397205ebc369630a01c7c78b",
+		"timestamp": "2024-12-05T13:27:13Z",
+		"license": "Public domain",
+		"author": "Club Athletico Paranaense"
+	},
+	"bahia": {
+		"file": "File:Esporte Clube Bahia logo.svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Esporte_Clube_Bahia_logo.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:Esporte_Clube_Bahia_logo.svg",
+		"sha1": "a879f0fba1a689fa9fcfe80cace8f6cde479d9bd",
+		"timestamp": "2020-02-09T00:05:22Z",
+		"license": "Public domain",
+		"author": "Esporte Clube Bahia"
+	},
+	"chapecoense": {
+		"file": "File:Logo Associação Chapecoense de Futebol.svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Logo_Associa%C3%A7%C3%A3o_Chapecoense_de_Futebol.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:Logo_Associa%C3%A7%C3%A3o_Chapecoense_de_Futebol.svg",
+		"sha1": "3605f1e5239ac0f4a16309680ddf5b5b0f8e716f",
+		"timestamp": "2026-02-22T20:13:27Z",
+		"license": "Public domain",
+		"author": "Chapecoense"
+	},
+	"coritiba": {
+		"file": "File:Coritiba Foot Ball Club logo.svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Coritiba_Foot_Ball_Club_logo.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:Coritiba_Foot_Ball_Club_logo.svg",
+		"sha1": "16855099676980934e95690a9647f3e1f4174c27",
+		"timestamp": "2014-05-16T05:51:34Z",
+		"license": "Public domain",
+		"author": "Coritiba Foot Ball Club"
+	},
+	"cruzeiro": {
+		"file": "File:Cruzeiro Esporte Clube (logo).svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Cruzeiro_Esporte_Clube_%28logo%29.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:Cruzeiro_Esporte_Clube_(logo).svg",
+		"sha1": "117497cabfb50dc5d79593c8ec09eba8faeba5b7",
+		"timestamp": "2022-01-14T19:43:09Z",
+		"license": "Public domain",
+		"author": "Cruzeiro Esporte Clube"
+	},
+	"flamengo": {
+		"file": "File:Clube de Regatas do Flamengo logo.svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Clube_de_Regatas_do_Flamengo_logo.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:Clube_de_Regatas_do_Flamengo_logo.svg",
+		"sha1": "2263a4fd167587e548c3338a9637e5f63155c6d5",
+		"timestamp": "2026-09-19T03:59:10Z",
+		"license": "Public domain",
+		"author": "Clube de Regatas do Flamengo"
+	},
+	"fluminense": {
+		"file": "File:Fluminense Football Club.svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Fluminense_Football_Club.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:Fluminense_Football_Club.svg",
+		"sha1": "9bceace475e197e3ece701622c31c0061a4cb45f",
+		"timestamp": "2023-08-21T05:36:46Z",
+		"license": "Public domain",
+		"author": "Fluminense FC"
+	},
+	"gremio": {
+		"file": "File:Gremio logo.svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Gremio_logo.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:Gremio_logo.svg",
+		"sha1": "c0e167e3fa9b633f962e94c7f1bbf0d5b62a13d8",
+		"timestamp": "2025-05-05T00:29:00Z",
+		"license": "Public domain",
+		"author": "Grêmio Foot-Ball Porto Alegrense"
+	},
 	"internacional": {
-		"file": "File:Escudo do Sport Club Internacional.svg",
-		"url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Escudo_do_Sport_Club_Internacional.svg",
-		"pageUrl": "https://commons.wikimedia.org/wiki/File:Escudo_do_Sport_Club_Internacional.svg",
-		"sha1": "401186f1fdfcc7bd5447db900be3e0239f6a4626",
-		"timestamp": "2022-08-30T03:32:17Z",
+		"file": "File:Sport Club Internacional logo.svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Sport_Club_Internacional_logo.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:Sport_Club_Internacional_logo.svg",
+		"sha1": "23d3bf092ebe69f2a243c83f85ae3e2fb8575589",
+		"timestamp": "2024-11-22T07:42:43Z",
 		"license": "Public domain",
 		"author": "Sport Club Internacional"
+	},
+	"mirassol": {
+		"file": "File:Mirassol Futebol Clube logo.svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Mirassol_Futebol_Clube_logo.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:Mirassol_Futebol_Clube_logo.svg",
+		"sha1": "58c435b38383b634914f584df031fdc2abc597a4",
+		"timestamp": "2026-08-11T21:45:22Z",
+		"license": "Public domain",
+		"author": "Mirassol Futebol Clube"
+	},
+	"palmeiras": {
+		"file": "File:Sociedade Esportiva Palmeiras logo (1 red star).svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Sociedade_Esportiva_Palmeiras_logo_%281_red_star%29.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:Sociedade_Esportiva_Palmeiras_logo_(1_red_star).svg",
+		"sha1": "7a764434468e5c4b24e56940efe88d8844512190",
+		"timestamp": "2026-09-23T20:13:00Z",
+		"license": "Public domain",
+		"author": "Sociedade Esportiva Palmeiras"
+	},
+	"sao-paulo": {
+		"file": "File:São Paulo Futebol Clube logo (2022).svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/S%C3%A3o_Paulo_Futebol_Clube_logo_%282022%29.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:S%C3%A3o_Paulo_Futebol_Clube_logo_(2022).svg",
+		"sha1": "bdcf3c6f15b1af24e6a9e9b71d2fa3abb28a2dc9",
+		"timestamp": "2026-04-20T23:58:04Z",
+		"license": "Public domain",
+		"author": "São Paulo FC"
+	},
+	"vitoria": {
+		"file": "File:Esporte Clube Vitória (2024).svg",
+		"url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Esporte_Clube_Vit%C3%B3ria_%282024%29.svg",
+		"pageUrl": "https://commons.wikimedia.org/wiki/File:Esporte_Clube_Vit%C3%B3ria_(2024).svg",
+		"sha1": "570f30b776fe071b9a6d14b83c6818601f4c8a68",
+		"timestamp": "2025-11-21T21:18:41Z",
+		"license": "Public domain",
+		"author": "Esporte Clube Vitória"
 	}
 }

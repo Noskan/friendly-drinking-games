@@ -1,8 +1,156 @@
 [
 	{
+		"id": "athletico-paranaense",
+		"name": "Athletico-PR",
+		"file": "File:Club Athletico Paranaense logo.svg",
+		"tones": [
+			"#cf181f"
+		]
+	},
+	{
+		"id": "atletico-mineiro",
+		"name": "Atlético-MG",
+		"file": "File:Clube Atlético Mineiro logo.svg",
+		"tones": [],
+		"excluded": "preto e branco; o amarelo é só a estrela (2,6% da área)"
+	},
+	{
+		"id": "bahia",
+		"name": "Bahia",
+		"file": "File:Esporte Clube Bahia logo.svg",
+		"tones": [
+			"#006cb5"
+		]
+	},
+	{
+		"id": "botafogo",
+		"name": "Botafogo",
+		"file": "File:Botafogo de Futebol e Regatas logo.svg",
+		"tones": [],
+		"excluded": "preto e branco"
+	},
+	{
+		"id": "bragantino",
+		"name": "Bragantino",
+		"file": "File:Clube Atlético Bragantino logo (1995–2020).svg",
+		"tones": [],
+		"excluded": "sem SVG do escudo atual no Commons (só o de 1995–2020)"
+	},
+	{
+		"id": "chapecoense",
+		"name": "Chapecoense",
+		"file": "File:Logo Associação Chapecoense de Futebol.svg",
+		"tones": [
+			"#0e8d3a"
+		]
+	},
+	{
+		"id": "corinthians",
+		"name": "Corinthians",
+		"file": "File:SC Corinthians.svg",
+		"tones": [],
+		"excluded": "o Commons só tem SVG com gradiente; o vermelho é só remos e âncora"
+	},
+	{
+		"id": "coritiba",
+		"name": "Coritiba",
+		"file": "File:Coritiba Foot Ball Club logo.svg",
+		"tones": [
+			"#00544d"
+		]
+	},
+	{
+		"id": "cruzeiro",
+		"name": "Cruzeiro",
+		"file": "File:Cruzeiro Esporte Clube (logo).svg",
+		"tones": [
+			"#2f529e"
+		]
+	},
+	{
+		"id": "flamengo",
+		"name": "Flamengo",
+		"file": "File:Clube de Regatas do Flamengo logo.svg",
+		"tones": [
+			"#c52613"
+		]
+	},
+	{
+		"id": "fluminense",
+		"name": "Fluminense",
+		"file": "File:Fluminense Football Club.svg",
+		"tones": [
+			"#92062a"
+		]
+	},
+	{
+		"id": "gremio",
+		"name": "Grêmio",
+		"file": "File:Gremio logo.svg",
+		"tones": [
+			"#0d80bf"
+		]
+	},
+	{
 		"id": "internacional",
 		"name": "Internacional",
-		"file": "File:Escudo do Sport Club Internacional.svg",
-		"tones": ["#e5050f"]
+		"file": "File:Sport Club Internacional logo.svg",
+		"tones": [
+			"#e5050f"
+		]
+	},
+	{
+		"id": "mirassol",
+		"name": "Mirassol",
+		"file": "File:Mirassol Futebol Clube logo.svg",
+		"tones": [
+			"#f5eb01",
+			"#e6df17"
+		]
+	},
+	{
+		"id": "palmeiras",
+		"name": "Palmeiras",
+		"file": "File:Sociedade Esportiva Palmeiras logo (1 red star).svg",
+		"tones": [
+			"#006437"
+		]
+	},
+	{
+		"id": "remo",
+		"name": "Remo",
+		"file": "File:Clube do Remo.svg",
+		"tones": [],
+		"excluded": "azul-marinho quase preto (#0f141f), não dá cor pra preencher"
+	},
+	{
+		"id": "santos",
+		"name": "Santos",
+		"file": "File:Santos Futebol Clube logo (with two stars and a golden crown).svg",
+		"tones": [],
+		"excluded": "preto e branco; o dourado é só coroa e estrelas (3,2% da área)"
+	},
+	{
+		"id": "sao-paulo",
+		"name": "São Paulo",
+		"file": "File:São Paulo Futebol Clube logo (2022).svg",
+		"tones": [
+			"#cb0017"
+		]
+	},
+	{
+		"id": "vasco",
+		"name": "Vasco",
+		"file": "File:CR Vasco da Gama.svg",
+		"tones": [],
+		"excluded": "o Commons só tem SVG com gradiente; o vermelho é só a cruz"
+	},
+	{
+		"id": "vitoria",
+		"name": "Vitória",
+		"file": "File:Esporte Clube Vitória (2024).svg",
+		"tones": [
+			"#ff1100"
+		]
 	}
 ]

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { imageInfoUrl, parseImageInfo } from './commons.ts';
+import { imageInfoUrl, parseImageInfo, politeFetch } from './commons.ts';
 
 const file = 'File:Escudo do Sport Club Internacional.svg';
 const info = {
@@ -50,3 +50,30 @@ test('arquivo inexistente', () =>
 
 test('url codifica o título', () =>
 	assert.match(imageInfoUrl(file), /titles=File%3AEscudo%20do%20Sport/));
+
+test('politeFetch espera o Retry-After e tenta de novo no 429', async () => {
+	const statuses = [429, 200];
+	const waits: number[] = [];
+	const response = await politeFetch('https://x', {
+		fetch: async () =>
+			new Response('ok', {
+				status: statuses.shift() ?? 500,
+				headers: { 'Retry-After': '3' }
+			}),
+		sleep: async (ms) => {
+			waits.push(ms);
+		}
+	});
+	assert.equal(response.status, 200);
+	assert.deepEqual(waits, [3000]);
+});
+
+test('politeFetch desiste depois de várias recusas', async () => {
+	await assert.rejects(
+		politeFetch('https://x', {
+			fetch: async () => new Response('', { status: 429 }),
+			sleep: async () => {}
+		}),
+		/HTTP 429/
+	);
+});

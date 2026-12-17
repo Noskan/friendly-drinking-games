@@ -3,6 +3,35 @@ import type { OriginalMeta } from './fontes.ts';
 /** Header de toda requisição: genérico, sem nada do usuário nem do projeto. */
 export const USER_AGENT = 'escudos-script/1.0';
 
+export interface FetchDeps {
+	fetch: (url: string, init: RequestInit) => Promise<Response>;
+	sleep: (ms: number) => Promise<void>;
+}
+
+const defaultDeps: FetchDeps = {
+	fetch: (url, init) => fetch(url, init),
+	sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+};
+
+const MAX_ATTEMPTS = 5;
+
+/**
+ * GET com o User-Agent do script que respeita o limite da Wikimedia: no 429 (ou 503) espera o
+ * `Retry-After` (ou 5s, 10s, 20s...) e tenta de novo, até 5 vezes. Lança em qualquer outro erro.
+ */
+export async function politeFetch(url: string, deps: FetchDeps = defaultDeps): Promise<Response> {
+	for (let attempt = 1; ; attempt++) {
+		const response = await deps.fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+		if (response.ok) return response;
+		const retryable = response.status === 429 || response.status === 503;
+		if (!retryable || attempt >= MAX_ATTEMPTS) {
+			throw new Error(`HTTP ${response.status} em ${url}`);
+		}
+		const retryAfter = Number(response.headers.get('Retry-After'));
+		await deps.sleep(retryAfter > 0 ? retryAfter * 1000 : 5000 * 2 ** (attempt - 1));
+	}
+}
+
 /** URL da API do Commons que devolve link, sha1, data e licença de um arquivo. */
 export function imageInfoUrl(file: string): string {
 	return (
