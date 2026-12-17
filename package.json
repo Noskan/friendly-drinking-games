@@ -17,6 +17,7 @@
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"paleta:test": "node --test src/lib/games/paleta/*.test.ts",
 		"escudos:test": "node --test scripts/escudos/*.test.ts",
 		"escudos:baixar": "node scripts/escudos/baixar.ts",
 		"escudos:processar": "node scripts/escudos/processar.ts"
