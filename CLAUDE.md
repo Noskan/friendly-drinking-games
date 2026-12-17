@@ -23,6 +23,11 @@ npm run preview  # serve build/ localmente
 
 Rode `npm run check` e `npm run build` antes de dar uma tarefa por concluída.
 
+Testes de funções puras rodam direto no Node 24 (`node --test`, sem dependência): `npm run paleta:test`
+(`tests/paleta/`) e `npm run escudos:test` (`scripts/escudos/`). Ficam fora de `src/` porque o
+`svelte-check` não tem os tipos do Node. Escudos: `npm run escudos:baixar` e `npm run escudos:processar`
+(fonte em `scripts/escudos/fontes.json`).
+
 ## Regras obrigatórias
 
 ### Svelte 5: apenas runes
@@ -78,14 +83,17 @@ src/
         data.json             # perguntas
         logic.ts              # funções puras + validação do data.json
         game.svelte.ts        # classe QuizGame com o estado da partida (runes)
-      paleta/                 # sem data.json: o modo clássico só sorteia cores
+      paleta/                 # modos Clássico (só sorteia cores) e Brasileirão Série A (escudos)
         types.ts              # cores, modos, código, relógio, SwatchProps
         color.ts              # HSV/RGB/Lab, ΔE2000 e nota (0–1000)
         code.ts               # código da partida (versão, modo, rodadas, semente)
-        modes.ts              # modos (sorteio, tempos, limite de rodadas); só o clássico
+        modes.ts              # modos (sorteio, tempos, limite de rodadas) e registro por codeIndex
         timeline.ts           # fase da partida a partir do tempo desde o "Começar"
         game.svelte.ts        # classe PaletaGame (runes)
         ClassicSwatch.svelte  # desenho da cor do modo clássico
+        EscudoSwatch.svelte   # escudo inline com a região vazada pintada pela cor
+        svgIds.ts             # sufixo por instância nos ids do SVG inline
+        escudos/              # gerado por scripts/escudos (não editar à mão): SVGs + escudos.json
   routes/
     +layout.ts                # prerender + trailingSlash
     +layout.svelte            # importa app.css, contêiner da página
