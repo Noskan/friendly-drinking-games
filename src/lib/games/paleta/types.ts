@@ -63,3 +63,13 @@ export interface MatchCode {
 }
 
 export type DecodeResult = { ok: true; code: MatchCode } | { ok: false; reason: 'invalid' | 'version' };
+
+/** Fases de uma rodada, na ordem. `show` (memorização) só existe se o modo tiver `showMs > 0`. */
+export type RoundPhase = 'count' | 'show' | 'adjust' | 'result';
+
+/** Onde a partida está. `round` começa em 0; no `summary`, `round` = total e `remainingMs` = 0. */
+export interface TimelinePoint {
+	phase: RoundPhase | 'summary';
+	round: number;
+	remainingMs: number;
+}
