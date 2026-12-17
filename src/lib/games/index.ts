@@ -53,7 +53,7 @@ export const games = [
 	{
 		id: 'paleta',
 		name: 'Paleta',
-		description: 'Uma cor aparece, some, e você tenta refazer de cabeça.',
+		description: 'Refaça a cor de acordo com a categoria.',
 		emoji: '🎨',
 		color: 'teal',
 		minPlayers: 1,
