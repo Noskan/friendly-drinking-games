@@ -1,19 +1,20 @@
 // Baixa do Commons o SVG original de cada fonte de fontes.json e guarda licença e autoria.
-// Uso: npm run escudos:baixar
+// Uso: npm run escudos:baixar ou npm run marcas:baixar
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { getCollection } from './colecoes.ts';
 import { imageInfoUrl, parseImageInfo, politeFetch } from './commons.ts';
 import { validateSources, type OriginalsMeta } from './fontes.ts';
 
-const here = new URL('./', import.meta.url);
-const originalsDir = new URL('originais/', here);
+const { dataDir } = getCollection(process.argv[2]);
+const originalsDir = new URL('originais/', dataDir);
 const metaPath = new URL('meta.json', originalsDir);
 
-/** Pausa entre clubes, para não esbarrar no limite de requisições da Wikimedia. */
+/** Pausa entre arquivos, para não esbarrar no limite de requisições da Wikimedia. */
 const PAUSE_MS = 1500;
 
-const sources = validateSources(JSON.parse(await readFile(new URL('fontes.json', here), 'utf8')));
+const sources = validateSources(JSON.parse(await readFile(new URL('fontes.json', dataDir), 'utf8')));
 const meta: OriginalsMeta = existsSync(metaPath)
 	? (JSON.parse(await readFile(metaPath, 'utf8')) as OriginalsMeta)
 	: {};

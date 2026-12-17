@@ -3,8 +3,9 @@
 import { shuffle, type Rng } from '#lib/utils/random.ts';
 import { hexToRgb8, hsvToRgb8 } from './color.ts';
 import rawEscudos from './escudos/escudos.json' with { type: 'json' };
-import type { Escudo } from './escudos/validar.ts';
-import type { EscudoItem, Hsv, ModeTimings, PaletaModeId, PaletaModeLogic, PaletaRound } from './types.ts';
+import rawMarcas from './marcas/marcas.json' with { type: 'json' };
+import type { Figura, FiguraCollection } from './validarFiguras.ts';
+import type { FiguraItem, Hsv, ModeTimings, PaletaModeId, PaletaModeLogic, PaletaRound } from './types.ts';
 
 export const MIN_ROUNDS = 3;
 export const MAX_ROUNDS = 10;
@@ -46,46 +47,59 @@ export const classicMode: PaletaModeLogic = {
 	}
 };
 
-interface EscudosModeOptions {
+interface FigurasModeOptions {
 	id: PaletaModeId;
 	codeIndex: number;
 	name: string;
 	blurb: string;
-	escudos: readonly Pick<Escudo, 'id' | 'name' | 'target'>[];
+	collection: FiguraCollection;
+	figuras: readonly Pick<Figura, 'id' | 'name' | 'target'>[];
 }
 
 /**
- * Modo Escudos: cada rodada é um escudo da lista, sem repetir, e a cor-alvo é a da região vazada.
+ * Modo de figura (escudos, marcas): cada rodada é uma figura da lista, sem repetir, e a cor-alvo é a da
+ * região vazada.
  * Não tem memorização: o jogador pinta de cabeça. Ordem das chamadas do rng (embaralhar a lista, depois
  * uma posição de barras por rodada) é contrato de versão do código. Mudar a lista muda o sorteio.
  */
-export function createEscudosMode({ escudos, ...info }: EscudosModeOptions): PaletaModeLogic {
+export function createFigurasMode({ collection, figuras, ...info }: FigurasModeOptions): PaletaModeLogic {
 	return {
 		...info,
-		maxRounds: Math.min(MAX_ROUNDS, escudos.length),
+		maxRounds: Math.min(MAX_ROUNDS, figuras.length),
 		timings: { ...CLASSIC_TIMINGS, showMs: 0 },
 		draw(rounds, rng) {
-			const picked = shuffle(escudos, rng).slice(0, rounds);
-			const drawn = picked.map((escudo): PaletaRound => {
-				const item: EscudoItem = { id: escudo.id };
-				return { target: hexToRgb8(escudo.target), item, label: escudo.name };
+			const picked = shuffle(figuras, rng).slice(0, rounds);
+			const drawn = picked.map((figura): PaletaRound => {
+				const item: FiguraItem = { collection, id: figura.id };
+				return { target: hexToRgb8(figura.target), item, label: figura.name };
 			});
 			return { rounds: drawn, starts: picked.map(() => pickHsv(rng)) };
 		}
 	};
 }
 
-/** Escudos da Série A 2026. A lista é validada contra os SVGs em `escudos/escudos.ts`. */
-export const brasileiraoMode = createEscudosMode({
+/** Escudos da Série A 2026. A lista é validada contra os SVGs em `figuras.ts`. */
+export const brasileiraoMode = createFigurasMode({
 	id: 'brasileirao',
 	codeIndex: 1,
 	name: 'Brasileirão Série A',
 	blurb: 'Pinte o escudo do time com a cor certa, de cabeça.',
-	escudos: rawEscudos
+	collection: 'escudos',
+	figuras: rawEscudos
+});
+
+/** Logos de marcas conhecidas no Brasil. A lista é validada contra os SVGs em `figuras.ts`. */
+export const marcasMode = createFigurasMode({
+	id: 'marcas',
+	codeIndex: 2,
+	name: 'Marcas',
+	blurb: 'Pinte o logo com a cor da marca, de cabeça.',
+	collection: 'marcas',
+	figuras: rawMarcas
 });
 
 /** Todos os modos. `codeIndex` de cada um nunca é reaproveitado, nem depois de remover um modo. */
-export const MODES: readonly PaletaModeLogic[] = [classicMode, brasileiraoMode];
+export const MODES: readonly PaletaModeLogic[] = [classicMode, brasileiraoMode, marcasMode];
 
 export function getMode(id: PaletaModeId): PaletaModeLogic {
 	const mode = MODES.find((m) => m.id === id);

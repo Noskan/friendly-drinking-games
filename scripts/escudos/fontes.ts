@@ -1,6 +1,6 @@
 import { normalizeHex } from './cores.ts';
 
-/** Uma entrada de `fontes.json`: qual arquivo do Commons é o escudo do clube e qual cor vira alvo. */
+/** Uma entrada de `fontes.json`: qual arquivo do Commons é a figura e qual cor vira alvo. */
 export interface Source {
 	/** kebab-case; vira o nome do SVG e o prefixo dos ids. */
 	id: string;
@@ -11,7 +11,7 @@ export interface Source {
 	tones: string[];
 	/** Gabarito, quando não for `tones[0]`. */
 	target?: string;
-	/** Motivo para o clube ficar fora do modo (ex.: só preto e branco). */
+	/** Motivo para a figura ficar fora do modo (ex.: só preto e branco). */
 	excluded?: string;
 }
 

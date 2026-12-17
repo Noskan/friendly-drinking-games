@@ -2,7 +2,7 @@ import { isChromatic } from './cores.ts';
 
 export type SheetStatus = 'pronto' | 'pendente' | 'fora' | 'recusado' | 'erro';
 
-/** Um escudo na folha de conferência. */
+/** Uma figura na folha de conferência. */
 export interface SheetItem {
 	id: string;
 	name: string;
@@ -90,8 +90,8 @@ for (const card of document.querySelectorAll('.card')) {
 }
 `;
 
-/** Página HTML autocontida para conferir recortes e escolher a cor-alvo de cada escudo. */
-export function buildSheet(items: SheetItem[]): string {
+/** Página HTML autocontida para conferir recortes e escolher a cor-alvo de cada figura. */
+export function buildSheet(title: string, items: SheetItem[]): string {
 	const summary = STATUS_ORDER.map(
 		(status) => `${status}: ${items.filter((item) => item.status === status).length}`
 	).join(' · ');
@@ -99,7 +99,7 @@ export function buildSheet(items: SheetItem[]): string {
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Escudos: conferência</title>
+<title>${escapeHtml(title)}: conferência</title>
 <style>
 	body { margin: 24px; font: 15px/1.4 system-ui, sans-serif; background: #f4f4f0; color: #111; }
 	h1 { margin: 0 0 4px; }
@@ -125,7 +125,7 @@ export function buildSheet(items: SheetItem[]): string {
 </style>
 </head>
 <body>
-<h1>Escudos: conferência</h1>
+<h1>${escapeHtml(title)}: conferência</h1>
 <p>${summary}</p>
 <div class="grid">
 ${items.map(card).join('\n')}

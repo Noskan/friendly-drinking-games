@@ -1,21 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { validateEscudos, type Escudo } from '../../src/lib/games/paleta/escudos/validar.ts';
+import { validateFiguras, type Figura } from '../../src/lib/games/paleta/validarFiguras.ts';
 
-const inter: Escudo = {
+const inter: Figura = {
 	id: 'internacional',
 	name: 'Internacional',
 	target: '#e30613',
 	source: { file: 'File:X.svg', url: 'https://u/x.svg', license: 'Public domain', author: 'SCI' }
 };
 
-test('válido', () => assert.equal(validateEscudos([inter], ['internacional']).length, 1));
+test('válido', () => assert.equal(validateFiguras('escudos', [inter], ['internacional']).length, 1));
 
-test('vazia', () => assert.throws(() => validateEscudos([], []), /vazia/));
+test('vazia', () => assert.throws(() => validateFiguras('escudos', [], []), /vazia/));
 
-test('duplicado', () => assert.throws(() => validateEscudos([inter, inter], ['internacional'])));
+test('duplicado', () => assert.throws(() => validateFiguras('escudos', [inter, inter], ['internacional'])));
 
 test('hex maiúsculo', () =>
-	assert.throws(() => validateEscudos([{ ...inter, target: '#E30613' }], ['internacional'])));
+	assert.throws(() => validateFiguras('escudos', [{ ...inter, target: '#E30613' }], ['internacional'])));
 
-test('sem SVG', () => assert.throws(() => validateEscudos([inter], []), /sem SVG/));
+test('sem SVG', () => assert.throws(() => validateFiguras('escudos', [inter], []), /sem SVG/));

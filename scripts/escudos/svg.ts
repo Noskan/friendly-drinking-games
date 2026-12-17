@@ -36,7 +36,7 @@ const PAINT_DECL = /(^|;)(\s*)(fill|stroke)(\s*:\s*)([^;]+)/g;
 /**
  * Padroniza um SVG para a curadoria e o jogo: CSS e `style` viram atributos, cores viram
  * `#rrggbb` minúsculo, sai largura/altura fixa (fica o viewBox) e todo id ganha o prefixo
- * `<idPrefix>-`, para vários escudos inline na mesma página não trocarem `clipPath` entre si.
+ * `<idPrefix>-`, para várias figuras inline na mesma página não trocarem `clipPath` entre si.
  */
 export function normalizeSvg(svg: string, idPrefix: string): string {
 	const { data } = optimize(svg, {

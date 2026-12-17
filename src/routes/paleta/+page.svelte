@@ -9,7 +9,7 @@
 	import GameHeader from '#lib/components/GameHeader.svelte';
 	import { getGame } from '#lib/games/index.ts';
 	import ClassicSwatch from '#lib/games/paleta/ClassicSwatch.svelte';
-	import EscudoSwatch, { preloadEscudos } from '#lib/games/paleta/EscudoSwatch.svelte';
+	import FiguraSwatch, { preloadFiguras } from '#lib/games/paleta/FiguraSwatch.svelte';
 	import { hsvToRgb8, rgb8ToCss, scoreReaction, scoreTier } from '#lib/games/paleta/color.ts';
 	import { PaletaGame } from '#lib/games/paleta/game.svelte.ts';
 	import { MIN_ROUNDS, MODES } from '#lib/games/paleta/modes.ts';
@@ -22,14 +22,18 @@
 	const game = new PaletaGame();
 
 	/** Cada modo desenha a cor do seu jeito; o resto da tela é comum. */
-	const swatches = { classico: ClassicSwatch, brasileirao: EscudoSwatch } satisfies Record<
-		PaletaModeId,
-		Component<SwatchProps>
-	>;
+	const swatches = {
+		classico: ClassicSwatch,
+		brasileirao: FiguraSwatch,
+		marcas: FiguraSwatch
+	} satisfies Record<PaletaModeId, Component<SwatchProps>>;
 	const Swatch = $derived(swatches[game.mode.id]);
 
 	/** Modos que baixam o desenho de cada rodada: começa assim que a partida é sorteada. */
-	const preloaders: Partial<Record<PaletaModeId, (items: unknown[]) => void>> = { brasileirao: preloadEscudos };
+	const preloaders: Partial<Record<PaletaModeId, (items: unknown[]) => void>> = {
+		brasileirao: preloadFiguras,
+		marcas: preloadFiguras
+	};
 	$effect(() => {
 		const plan = game.plan;
 		if (plan) preloaders[game.mode.id]?.(plan.rounds.map((r) => r.item));

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { buildSheet } from './folha.ts';
 
 test('folha', () => {
-	const html = buildSheet([
+	const html = buildSheet('Escudos', [
 		{
 			id: 'internacional',
 			name: '<b>Inter</b>',
@@ -14,6 +14,7 @@ test('folha', () => {
 			tones: ['#e30613']
 		}
 	]);
+	assert.match(html, /<h1>Escudos: conferência<\/h1>/);
 	assert.match(html, /internacional/);
 	assert.match(html, /#e30613/);
 	assert.match(html, /#ff00ff/);

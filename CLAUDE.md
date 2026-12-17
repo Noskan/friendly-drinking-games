@@ -25,8 +25,10 @@ Rode `npm run check` e `npm run build` antes de dar uma tarefa por concluída.
 
 Testes de funções puras rodam direto no Node 24 (`node --test`, sem dependência): `npm run paleta:test`
 (`tests/paleta/`) e `npm run escudos:test` (`scripts/escudos/`). Ficam fora de `src/` porque o
-`svelte-check` não tem os tipos do Node. Escudos: `npm run escudos:baixar` e `npm run escudos:processar`
-(fonte em `scripts/escudos/fontes.json`).
+`svelte-check` não tem os tipos do Node. Figuras do Paleta (SVGs do Wikimedia Commons), mesmo código para as
+duas coleções: `npm run escudos:baixar` e `escudos:processar` (fonte em `scripts/escudos/fontes.json`);
+`npm run marcas:baixar` e `marcas:processar` (fonte em `scripts/marcas/fontes.json`). Em `fontes.json`, `tones`
+são os hex do SVG que viram a região vazada e `target` é o gabarito, quando a cor do arquivo não é a oficial.
 
 ## Regras obrigatórias
 
@@ -83,7 +85,7 @@ src/
         data.json             # perguntas
         logic.ts              # funções puras + validação do data.json
         game.svelte.ts        # classe QuizGame com o estado da partida (runes)
-      paleta/                 # modos Clássico (só sorteia cores) e Brasileirão Série A (escudos)
+      paleta/                 # modos Clássico (só sorteia cores), Brasileirão Série A (escudos) e Marcas (logos)
         types.ts              # cores, modos, código, relógio, SwatchProps
         color.ts              # HSV/RGB/Lab, ΔE2000 e nota (0–1000)
         code.ts               # código da partida (versão, modo, rodadas, semente)
@@ -91,9 +93,12 @@ src/
         timeline.ts           # fase da partida a partir do tempo desde o "Começar"
         game.svelte.ts        # classe PaletaGame (runes)
         ClassicSwatch.svelte  # desenho da cor do modo clássico
-        EscudoSwatch.svelte   # escudo inline com a região vazada pintada pela cor
+        FiguraSwatch.svelte   # escudo ou logo inline com a região vazada pintada pela cor
+        figuras.ts            # carrega os SVGs das coleções sob demanda e valida os JSONs
+        validarFiguras.ts     # tipos e validação das figuras (também usado pelos scripts)
         svgIds.ts             # sufixo por instância nos ids do SVG inline
-        escudos/              # gerado por scripts/escudos (não editar à mão): SVGs + escudos.json
+        escudos/              # gerado por escudos:processar (não editar à mão): SVGs + escudos.json
+        marcas/               # gerado por marcas:processar (não editar à mão): SVGs + marcas.json
   routes/
     +layout.ts                # prerender + trailingSlash
     +layout.svelte            # importa app.css, contêiner da página
