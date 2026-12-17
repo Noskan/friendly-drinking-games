@@ -1,3 +1,5 @@
+import type { Rng } from '#lib/utils/random.ts';
+
 // Tipos do Paleta. Só tipos: os arquivos puros (color, code, modes, timeline) rodam direto no Node
 // nos testes, então nada de enum/namespace aqui.
 
@@ -16,3 +18,48 @@ export type Lab = readonly [number, number, number];
 
 /** Cor do card de resultado conforme a nota. */
 export type ScoreTier = 'teal' | 'yellow' | 'orange';
+
+/** Modos do Paleta. Só o clássico existe por enquanto; o Escudos vem depois. */
+export type PaletaModeId = 'classico';
+
+/** Partida com código (relógio fixo, mesmas cores para todos) ou sozinho. */
+export type MatchKind = 'code' | 'solo';
+
+/** Uma rodada sorteada pelo modo. */
+export interface PaletaRound {
+	/** Cor-alvo: é o que a nota compara. */
+	target: Rgb8;
+	/** Dados extras do modo para desenhar (Escudos: qual escudo). Clássico: nada. */
+	item?: unknown;
+}
+
+/** Tempos de um modo, em ms. `null` = a fase espera o jogador (só no modo sozinho). */
+export interface ModeTimings {
+	/** "Se prepara, 3, 2, 1". */
+	countMs: number;
+	/** Memorização; 0 = o modo não tem essa fase. */
+	showMs: number;
+	adjustMs: { code: number; solo: number | null };
+	resultMs: { code: number; solo: number | null };
+}
+
+/** Lógica de um modo: sorteio, tempos e limites. O desenho fica num componente à parte. */
+export interface PaletaModeLogic {
+	id: PaletaModeId;
+	/** Número do modo dentro do código da partida. Nunca reaproveitar. */
+	codeIndex: number;
+	maxRounds: number;
+	timings: ModeTimings;
+	/** Sorteia as rodadas e a posição inicial das barras. Mesmo `rng`, mesmo resultado. */
+	draw(rounds: number, rng: Rng): { rounds: PaletaRound[]; starts: Hsv[] };
+}
+
+/** O que o código da partida carrega. */
+export interface MatchCode {
+	version: number;
+	modeIndex: number;
+	rounds: number;
+	seed: number;
+}
+
+export type DecodeResult = { ok: true; code: MatchCode } | { ok: false; reason: 'invalid' | 'version' };
