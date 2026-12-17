@@ -1,32 +1,32 @@
-// Gera os escudos do jogo a partir dos originais e da curadoria em fontes.json, mais a folha de
-// conferência (scripts/escudos/conferencia.html).
-// Uso: npm run escudos:processar
+// Gera as figuras do jogo (escudos ou marcas) a partir dos originais e da curadoria em fontes.json, mais
+// a folha de conferência (conferencia.html, ao lado do fontes.json).
+// Uso: npm run escudos:processar ou npm run marcas:processar
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { validateEscudos, type Escudo } from '../../src/lib/games/paleta/escudos/validar.ts';
+import { validateFiguras, type Figura } from '../../src/lib/games/paleta/validarFiguras.ts';
+import { getCollection } from './colecoes.ts';
 import { forgottenTones, missingTones } from './cores.ts';
 import { buildSheet, type SheetItem } from './folha.ts';
 import { validateSources, type OriginalsMeta } from './fontes.ts';
 import { applyTarget, leftoverTones, listColors, normalizeSvg, rejectionReason } from './svg.ts';
 
-const here = new URL('./', import.meta.url);
-const originalsDir = new URL('originais/', here);
-const outDir = new URL('../../src/lib/games/paleta/escudos/', here);
+const { name: collection, title, dataDir, outDir } = getCollection(process.argv[2]);
+const originalsDir = new URL('originais/', dataDir);
 
-const sources = validateSources(JSON.parse(await readFile(new URL('fontes.json', here), 'utf8')));
+const sources = validateSources(JSON.parse(await readFile(new URL('fontes.json', dataDir), 'utf8')));
 const metaPath = new URL('meta.json', originalsDir);
 const meta: OriginalsMeta = existsSync(metaPath)
 	? (JSON.parse(await readFile(metaPath, 'utf8')) as OriginalsMeta)
 	: {};
 
-// Começa do zero: escudo que saiu da curadoria não pode deixar SVG velho para trás.
+// Começa do zero: figura que saiu da curadoria não pode deixar SVG velho para trás.
 await mkdir(outDir, { recursive: true });
 for (const name of await readdir(outDir)) {
 	if (name.endsWith('.svg')) await rm(new URL(name, outDir));
 }
 
 const items: SheetItem[] = [];
-const escudos: Escudo[] = [];
+const figuras: Figura[] = [];
 
 for (const source of sources) {
 	const base = { id: source.id, name: source.name, colors: [] as string[], tones: source.tones };
@@ -37,7 +37,7 @@ for (const source of sources) {
 	const originalPath = new URL(`${source.id}.svg`, originalsDir);
 	const info = meta[source.id];
 	if (!existsSync(originalPath) || !info) {
-		items.push({ ...base, status: 'erro', message: 'sem original: rode npm run escudos:baixar' });
+		items.push({ ...base, status: 'erro', message: `sem original: rode npm run ${collection}:baixar` });
 		continue;
 	}
 
@@ -71,7 +71,7 @@ for (const source of sources) {
 		if (leftover.length > 0) throw new Error(`a cor-alvo sobrou fora de fill/stroke: ${leftover.join(', ')}`);
 		await writeFile(new URL(`${source.id}.svg`, outDir), `${painted}\n`);
 		Object.assign(item, { status: 'pronto', painted });
-		escudos.push({
+		figuras.push({
 			id: source.id,
 			name: source.name,
 			target: source.target ?? (source.tones[0] as string),
@@ -85,14 +85,15 @@ for (const source of sources) {
 	}
 }
 
-if (escudos.length > 0) {
-	validateEscudos(
-		escudos,
-		escudos.map((escudo) => escudo.id)
+if (figuras.length > 0) {
+	validateFiguras(
+		collection,
+		figuras,
+		figuras.map((figura) => figura.id)
 	);
 }
-await writeFile(new URL('escudos.json', outDir), `${JSON.stringify(escudos, null, '\t')}\n`);
-await writeFile(new URL('conferencia.html', here), buildSheet(items));
+await writeFile(new URL(`${collection}.json`, outDir), `${JSON.stringify(figuras, null, '\t')}\n`);
+await writeFile(new URL('conferencia.html', dataDir), buildSheet(title, items));
 
 const count = (status: SheetItem['status']): number =>
 	items.filter((item) => item.status === status).length;

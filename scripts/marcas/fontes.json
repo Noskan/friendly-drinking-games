@@ -1,0 +1,412 @@
+[
+	{
+		"id": "99",
+		"name": "99",
+		"file": "File:Logotipo da 99.svg",
+		"tones": [
+			"#ffdd00"
+		]
+	},
+	{
+		"id": "airbnb",
+		"name": "Airbnb",
+		"file": "File:Airbnb Logo Bélo.svg",
+		"tones": [
+			"#ff5a5f"
+		]
+	},
+	{
+		"id": "android",
+		"name": "Android",
+		"file": "File:Android Robot Head 2023.svg",
+		"tones": [
+			"#34a853"
+		],
+		"target": "#3ddc84"
+	},
+	{
+		"id": "banco-do-brasil",
+		"name": "Banco do Brasil",
+		"file": "File:Banco do Brasil logo.svg",
+		"tones": [
+			"#fde100"
+		]
+	},
+	{
+		"id": "barbie",
+		"name": "Barbie",
+		"file": "File:Barbie Logo.svg",
+		"tones": [
+			"#ec4399"
+		]
+	},
+	{
+		"id": "baskin-robbins",
+		"name": "Baskin-Robbins",
+		"file": "File:Baskin-Robbins logo.svg",
+		"tones": [
+			"#de5b9e"
+		]
+	},
+	{
+		"id": "burger-king",
+		"name": "Burger King",
+		"file": "File:Burger King 2020.svg",
+		"tones": [
+			"#ff8732"
+		]
+	},
+	{
+		"id": "caixa",
+		"name": "Caixa",
+		"file": "File:Caixa Econômica Federal logo 1997.svg",
+		"tones": [
+			"#0066b3"
+		]
+	},
+	{
+		"id": "claro",
+		"name": "Claro",
+		"file": "File:Logo de Claro.svg",
+		"tones": [
+			"#e30613"
+		]
+	},
+	{
+		"id": "coca-cola",
+		"name": "Coca-Cola",
+		"file": "File:Coca-Cola logo.svg",
+		"tones": [
+			"#e61d2b"
+		]
+	},
+	{
+		"id": "dhl",
+		"name": "DHL",
+		"file": "File:DHL Logo.svg",
+		"tones": [
+			"#fecc00"
+		]
+	},
+	{
+		"id": "discord",
+		"name": "Discord",
+		"file": "File:Discord Color Text Logo (2015-2021).svg",
+		"tones": [
+			"#7289da"
+		],
+		"target": "#5865f2"
+	},
+	{
+		"id": "duolingo",
+		"name": "Duolingo",
+		"file": "File:Duolingo logo.svg",
+		"tones": [
+			"#78c800"
+		],
+		"target": "#58cc02"
+	},
+	{
+		"id": "facebook",
+		"name": "Facebook",
+		"file": "File:Facebook f logo (2019).svg",
+		"tones": [
+			"#1977f3"
+		],
+		"target": "#0866ff"
+	},
+	{
+		"id": "fedex",
+		"name": "FedEx",
+		"file": "File:FedEx Express.svg",
+		"tones": [
+			"#ff5900"
+		]
+	},
+	{
+		"id": "giraffas",
+		"name": "Giraffas",
+		"file": "File:Giraffas logo.svg",
+		"tones": [
+			"#ef9100"
+		]
+	},
+	{
+		"id": "havaianas",
+		"name": "Havaianas",
+		"file": "File:Logotipo da Havaianas.svg",
+		"tones": [
+			"#fb373c"
+		]
+	},
+	{
+		"id": "ifood",
+		"name": "iFood",
+		"file": "File:IFood logo.svg",
+		"tones": [
+			"#ea1d2c"
+		]
+	},
+	{
+		"id": "itau",
+		"name": "Itaú",
+		"file": "File:Itaú Unibanco logo 2023.svg",
+		"tones": [
+			"#ff6200"
+		]
+	},
+	{
+		"id": "kibon",
+		"name": "Kibon",
+		"file": "File:Kibon.svg",
+		"tones": [
+			"#e63027"
+		]
+	},
+	{
+		"id": "lg",
+		"name": "LG",
+		"file": "File:LG Logo.svg",
+		"tones": [
+			"#c4084f"
+		],
+		"target": "#a50034"
+	},
+	{
+		"id": "linkedin",
+		"name": "LinkedIn",
+		"file": "File:LinkedIn icon.svg",
+		"tones": [
+			"#007ebb"
+		],
+		"target": "#0a66c2"
+	},
+	{
+		"id": "mastercard",
+		"name": "Mastercard",
+		"file": "File:Mastercard-logo.svg",
+		"tones": [
+			"#f79e1b"
+		]
+	},
+	{
+		"id": "mcdonalds",
+		"name": "McDonald's",
+		"file": "File:McDonald's Golden Arches.svg",
+		"tones": [
+			"#ffcc00"
+		]
+	},
+	{
+		"id": "milka",
+		"name": "Milka",
+		"file": "File:Milka Logo.svg",
+		"tones": [
+			"#684fa3"
+		]
+	},
+	{
+		"id": "netflix",
+		"name": "Netflix",
+		"file": "File:Netflix 2015 logo.svg",
+		"tones": [
+			"#d81f26"
+		],
+		"target": "#e50914"
+	},
+	{
+		"id": "nickelodeon",
+		"name": "Nickelodeon",
+		"file": "File:Nickelodeon Logo.svg",
+		"tones": [
+			"#ef6708"
+		]
+	},
+	{
+		"id": "nintendo",
+		"name": "Nintendo",
+		"file": "File:Nintendo red logo.svg",
+		"tones": [
+			"#ed1c24"
+		]
+	},
+	{
+		"id": "nivea",
+		"name": "Nivea",
+		"file": "File:Nivea logo.svg",
+		"tones": [
+			"#0032a0"
+		]
+	},
+	{
+		"id": "nubank",
+		"name": "Nubank",
+		"file": "File:Nubank logo 2021.svg",
+		"tones": [
+			"#820ad1"
+		]
+	},
+	{
+		"id": "paypal",
+		"name": "PayPal",
+		"file": "File:PayPal logo.svg",
+		"tones": [
+			"#469bdb"
+		]
+	},
+	{
+		"id": "pepsi",
+		"name": "Pepsi",
+		"file": "File:Pepsi logo 2014.svg",
+		"tones": [
+			"#005891"
+		]
+	},
+	{
+		"id": "petrobras",
+		"name": "Petrobras",
+		"file": "File:Logotipo da Petrobras (vertical).svg",
+		"tones": [
+			"#008542"
+		]
+	},
+	{
+		"id": "picpay",
+		"name": "PicPay",
+		"file": "File:Logotipo do PicPay.svg",
+		"tones": [
+			"#11c76f"
+		],
+		"target": "#21c25e"
+	},
+	{
+		"id": "pizza-hut",
+		"name": "Pizza Hut",
+		"file": "File:Pizza Hut.svg",
+		"tones": [
+			"#ee1c23"
+		]
+	},
+	{
+		"id": "rappi",
+		"name": "Rappi",
+		"file": "File:Rappi logo.svg",
+		"tones": [
+			"#ff441f"
+		]
+	},
+	{
+		"id": "sadia",
+		"name": "Sadia",
+		"file": "File:Logo-sadia.svg",
+		"tones": [
+			"#d2232a"
+		]
+	},
+	{
+		"id": "samsung",
+		"name": "Samsung",
+		"file": "File:Samsung Logo.svg",
+		"tones": [
+			"#034ea2"
+		],
+		"target": "#1428a0"
+	},
+	{
+		"id": "shopee",
+		"name": "Shopee",
+		"file": "File:Shopee logo.svg",
+		"tones": [
+			"#ee4d2d"
+		]
+	},
+	{
+		"id": "skol",
+		"name": "Skol",
+		"file": "File:Skol logo 2015.svg",
+		"tones": [
+			"#d61b46"
+		]
+	},
+	{
+		"id": "spotify",
+		"name": "Spotify",
+		"file": "File:Spotify logo without text.svg",
+		"tones": [
+			"#1ed760"
+		]
+	},
+	{
+		"id": "sprite",
+		"name": "Sprite",
+		"file": "File:Sprite Logo.svg",
+		"tones": [
+			"#008b47"
+		]
+	},
+	{
+		"id": "subway",
+		"name": "Subway",
+		"file": "File:Subway logo (with slogan).svg",
+		"tones": [
+			"#005542"
+		]
+	},
+	{
+		"id": "telegram",
+		"name": "Telegram",
+		"file": "File:Telegram 2019 simple logo.svg",
+		"tones": [
+			"#4ea4f6"
+		],
+		"target": "#26a5e4"
+	},
+	{
+		"id": "twitch",
+		"name": "Twitch",
+		"file": "File:Twitch Glitch Logo Purple.svg",
+		"tones": [
+			"#9146ff"
+		]
+	},
+	{
+		"id": "visa",
+		"name": "Visa",
+		"file": "File:Visa.svg",
+		"tones": [
+			"#1a1f71"
+		]
+	},
+	{
+		"id": "vivo",
+		"name": "Vivo",
+		"file": "File:Vivo (Brazil) logo.svg",
+		"tones": [
+			"#660099"
+		]
+	},
+	{
+		"id": "whatsapp",
+		"name": "WhatsApp",
+		"file": "File:WhatsApp Logo green.svg",
+		"tones": [
+			"#25d366"
+		]
+	},
+	{
+		"id": "yahoo",
+		"name": "Yahoo!",
+		"file": "File:Yahoo! logo.svg",
+		"tones": [
+			"#7d2eff"
+		]
+	},
+	{
+		"id": "youtube",
+		"name": "YouTube",
+		"file": "File:YouTube full-color icon (2017).svg",
+		"tones": [
+			"#ff0000"
+		]
+	}
+]

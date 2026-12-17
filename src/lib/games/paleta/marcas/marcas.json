@@ -1,0 +1,552 @@
+[
+	{
+		"id": "99",
+		"name": "99",
+		"target": "#ffdd00",
+		"source": {
+			"file": "File:Logotipo da 99.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Logotipo_da_99.svg",
+			"license": "Public domain",
+			"author": "99"
+		}
+	},
+	{
+		"id": "airbnb",
+		"name": "Airbnb",
+		"target": "#ff5a5f",
+		"source": {
+			"file": "File:Airbnb Logo Bélo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Airbnb_Logo_B%C3%A9lo.svg",
+			"license": "Public domain",
+			"author": "DesignStudio"
+		}
+	},
+	{
+		"id": "android",
+		"name": "Android",
+		"target": "#3ddc84",
+		"source": {
+			"file": "File:Android Robot Head 2023.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Android_Robot_Head_2023.svg",
+			"license": "Public domain",
+			"author": "Google LLC"
+		}
+	},
+	{
+		"id": "banco-do-brasil",
+		"name": "Banco do Brasil",
+		"target": "#fde100",
+		"source": {
+			"file": "File:Banco do Brasil logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Banco_do_Brasil_logo.svg",
+			"license": "Public domain",
+			"author": "Unknown authorUnknown author"
+		}
+	},
+	{
+		"id": "barbie",
+		"name": "Barbie",
+		"target": "#ec4399",
+		"source": {
+			"file": "File:Barbie Logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Barbie_Logo.svg",
+			"license": "Public domain",
+			"author": "Mattel, Inc."
+		}
+	},
+	{
+		"id": "baskin-robbins",
+		"name": "Baskin-Robbins",
+		"target": "#de5b9e",
+		"source": {
+			"file": "File:Baskin-Robbins logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Baskin-Robbins_logo.svg",
+			"license": "Public domain",
+			"author": "Original: Baskin-Robbins Vector: Goo16"
+		}
+	},
+	{
+		"id": "burger-king",
+		"name": "Burger King",
+		"target": "#ff8732",
+		"source": {
+			"file": "File:Burger King 2020.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Burger_King_2020.svg",
+			"license": "Public domain",
+			"author": "Burger King"
+		}
+	},
+	{
+		"id": "caixa",
+		"name": "Caixa",
+		"target": "#0066b3",
+		"source": {
+			"file": "File:Caixa Econômica Federal logo 1997.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Caixa_Econ%C3%B4mica_Federal_logo_1997.svg",
+			"license": "Public domain",
+			"author": "Caixa Econômica Federal"
+		}
+	},
+	{
+		"id": "claro",
+		"name": "Claro",
+		"target": "#e30613",
+		"source": {
+			"file": "File:Logo de Claro.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Logo_de_Claro.svg",
+			"license": "Public domain",
+			"author": "Claro"
+		}
+	},
+	{
+		"id": "coca-cola",
+		"name": "Coca-Cola",
+		"target": "#e61d2b",
+		"source": {
+			"file": "File:Coca-Cola logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Coca-Cola_logo.svg",
+			"license": "Public domain",
+			"author": "The Coca-Cola Company"
+		}
+	},
+	{
+		"id": "dhl",
+		"name": "DHL",
+		"target": "#fecc00",
+		"source": {
+			"file": "File:DHL Logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:DHL_Logo.svg",
+			"license": "Public domain",
+			"author": "Presumably DHL"
+		}
+	},
+	{
+		"id": "discord",
+		"name": "Discord",
+		"target": "#5865f2",
+		"source": {
+			"file": "File:Discord Color Text Logo (2015-2021).svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Discord_Color_Text_Logo_(2015-2021).svg",
+			"license": "Public domain",
+			"author": "™/®Discord Inc."
+		}
+	},
+	{
+		"id": "duolingo",
+		"name": "Duolingo",
+		"target": "#58cc02",
+		"source": {
+			"file": "File:Duolingo logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Duolingo_logo.svg",
+			"license": "Public domain",
+			"author": "Zóram Úho Hákān"
+		}
+	},
+	{
+		"id": "facebook",
+		"name": "Facebook",
+		"target": "#0866ff",
+		"source": {
+			"file": "File:Facebook f logo (2019).svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Facebook_f_logo_(2019).svg",
+			"license": "Public domain",
+			"author": "Facebook, Inc."
+		}
+	},
+	{
+		"id": "fedex",
+		"name": "FedEx",
+		"target": "#ff5900",
+		"source": {
+			"file": "File:FedEx Express.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:FedEx_Express.svg",
+			"license": "Public domain",
+			"author": "FedEx Express"
+		}
+	},
+	{
+		"id": "giraffas",
+		"name": "Giraffas",
+		"target": "#ef9100",
+		"source": {
+			"file": "File:Giraffas logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Giraffas_logo.svg",
+			"license": "Public domain",
+			"author": "Giraffas"
+		}
+	},
+	{
+		"id": "havaianas",
+		"name": "Havaianas",
+		"target": "#fb373c",
+		"source": {
+			"file": "File:Logotipo da Havaianas.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Logotipo_da_Havaianas.svg",
+			"license": "Public domain",
+			"author": "Alpargatas"
+		}
+	},
+	{
+		"id": "ifood",
+		"name": "iFood",
+		"target": "#ea1d2c",
+		"source": {
+			"file": "File:IFood logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:IFood_logo.svg",
+			"license": "Public domain",
+			"author": "iFood"
+		}
+	},
+	{
+		"id": "itau",
+		"name": "Itaú",
+		"target": "#ff6200",
+		"source": {
+			"file": "File:Itaú Unibanco logo 2023.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Ita%C3%BA_Unibanco_logo_2023.svg",
+			"license": "Public domain",
+			"author": "Itaú Unibanco"
+		}
+	},
+	{
+		"id": "kibon",
+		"name": "Kibon",
+		"target": "#e63027",
+		"source": {
+			"file": "File:Kibon.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Kibon.svg",
+			"license": "Public domain",
+			"author": "Unilever"
+		}
+	},
+	{
+		"id": "lg",
+		"name": "LG",
+		"target": "#a50034",
+		"source": {
+			"file": "File:LG Logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Logo_of_the_LG_Corporation_(1995-2014).svg",
+			"license": "Public domain",
+			"author": "ZHModdlygTalk+"
+		}
+	},
+	{
+		"id": "linkedin",
+		"name": "LinkedIn",
+		"target": "#0a66c2",
+		"source": {
+			"file": "File:LinkedIn icon.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:LinkedIn_icon.svg",
+			"license": "Public domain",
+			"author": "LinkedIn"
+		}
+	},
+	{
+		"id": "mastercard",
+		"name": "Mastercard",
+		"target": "#f79e1b",
+		"source": {
+			"file": "File:Mastercard-logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Mastercard-logo.svg",
+			"license": "Public domain",
+			"author": "Mastercard Inc. and Pentagram Design"
+		}
+	},
+	{
+		"id": "mcdonalds",
+		"name": "McDonald's",
+		"target": "#ffcc00",
+		"source": {
+			"file": "File:McDonald's Golden Arches.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:McDonald%27s_Golden_Arches.svg",
+			"license": "Public domain",
+			"author": "McDonald's"
+		}
+	},
+	{
+		"id": "milka",
+		"name": "Milka",
+		"target": "#684fa3",
+		"source": {
+			"file": "File:Milka Logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Milka_Logo.svg",
+			"license": "Public domain",
+			"author": "Unknown authorUnknown author"
+		}
+	},
+	{
+		"id": "netflix",
+		"name": "Netflix",
+		"target": "#e50914",
+		"source": {
+			"file": "File:Netflix 2015 logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Netflix_2015_logo.svg",
+			"license": "Public domain",
+			"author": "TM/®Netflix Inc."
+		}
+	},
+	{
+		"id": "nickelodeon",
+		"name": "Nickelodeon",
+		"target": "#ef6708",
+		"source": {
+			"file": "File:Nickelodeon Logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Nickelodeon_Logo.svg",
+			"license": "Public domain",
+			"author": "Viacom International Inc."
+		}
+	},
+	{
+		"id": "nintendo",
+		"name": "Nintendo",
+		"target": "#ed1c24",
+		"source": {
+			"file": "File:Nintendo red logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Nintendo_red_logo.svg",
+			"license": "Public domain",
+			"author": "Nintendo"
+		}
+	},
+	{
+		"id": "nivea",
+		"name": "Nivea",
+		"target": "#0032a0",
+		"source": {
+			"file": "File:Nivea logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Nivea_logo.svg",
+			"license": "Public domain",
+			"author": "The original uploader was Marsupilami at German Wikipedia."
+		}
+	},
+	{
+		"id": "nubank",
+		"name": "Nubank",
+		"target": "#820ad1",
+		"source": {
+			"file": "File:Nubank logo 2021.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Nubank_logo_2021.svg",
+			"license": "Public domain",
+			"author": "Nubank"
+		}
+	},
+	{
+		"id": "paypal",
+		"name": "PayPal",
+		"target": "#469bdb",
+		"source": {
+			"file": "File:PayPal logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:PayPal_logo.svg",
+			"license": "Public domain",
+			"author": "PayPal"
+		}
+	},
+	{
+		"id": "pepsi",
+		"name": "Pepsi",
+		"target": "#005891",
+		"source": {
+			"file": "File:Pepsi logo 2014.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Pepsi_logo_2014.svg",
+			"license": "Public domain",
+			"author": "PepsiCo"
+		}
+	},
+	{
+		"id": "petrobras",
+		"name": "Petrobras",
+		"target": "#008542",
+		"source": {
+			"file": "File:Logotipo da Petrobras (vertical).svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Logotipo_da_Petrobras_(vertical).svg",
+			"license": "Public domain",
+			"author": "Petrobras"
+		}
+	},
+	{
+		"id": "picpay",
+		"name": "PicPay",
+		"target": "#21c25e",
+		"source": {
+			"file": "File:Logotipo do PicPay.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Logotipo_do_PicPay.svg",
+			"license": "Public domain",
+			"author": "PicPay"
+		}
+	},
+	{
+		"id": "pizza-hut",
+		"name": "Pizza Hut",
+		"target": "#ee1c23",
+		"source": {
+			"file": "File:Pizza Hut.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Pizza_Hut.svg",
+			"license": "Public domain",
+			"author": "Landor Associates"
+		}
+	},
+	{
+		"id": "rappi",
+		"name": "Rappi",
+		"target": "#ff441f",
+		"source": {
+			"file": "File:Rappi logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Rappi_logo.svg",
+			"license": "Public domain",
+			"author": "Rappi"
+		}
+	},
+	{
+		"id": "sadia",
+		"name": "Sadia",
+		"target": "#d2232a",
+		"source": {
+			"file": "File:Logo-sadia.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Logo-sadia.svg",
+			"license": "Public domain",
+			"author": "Sadia"
+		}
+	},
+	{
+		"id": "samsung",
+		"name": "Samsung",
+		"target": "#1428a0",
+		"source": {
+			"file": "File:Samsung Logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Samsung_old_logo_before_year_2015.svg",
+			"license": "Public domain",
+			"author": "Samsung"
+		}
+	},
+	{
+		"id": "shopee",
+		"name": "Shopee",
+		"target": "#ee4d2d",
+		"source": {
+			"file": "File:Shopee logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Shopee_logo.svg",
+			"license": "Public domain",
+			"author": "Begoon"
+		}
+	},
+	{
+		"id": "skol",
+		"name": "Skol",
+		"target": "#d61b46",
+		"source": {
+			"file": "File:Skol logo 2015.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Skol_logo_2015.svg",
+			"license": "Public domain",
+			"author": "Ambev"
+		}
+	},
+	{
+		"id": "spotify",
+		"name": "Spotify",
+		"target": "#1ed760",
+		"source": {
+			"file": "File:Spotify logo without text.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Spotify_logo_without_text.svg",
+			"license": "Public domain",
+			"author": "desconhecido"
+		}
+	},
+	{
+		"id": "sprite",
+		"name": "Sprite",
+		"target": "#008b47",
+		"source": {
+			"file": "File:Sprite Logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Sprite_Logo.svg",
+			"license": "Public domain",
+			"author": "The Bonds Company"
+		}
+	},
+	{
+		"id": "subway",
+		"name": "Subway",
+		"target": "#005542",
+		"source": {
+			"file": "File:Subway logo (with slogan).svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Subway_logo_(with_slogan).svg",
+			"license": "Public domain",
+			"author": "Subway"
+		}
+	},
+	{
+		"id": "telegram",
+		"name": "Telegram",
+		"target": "#26a5e4",
+		"source": {
+			"file": "File:Telegram 2019 simple logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Telegram_2019_simple_logo.svg",
+			"license": "Public domain",
+			"author": "Telegram FZ-LLC"
+		}
+	},
+	{
+		"id": "twitch",
+		"name": "Twitch",
+		"target": "#9146ff",
+		"source": {
+			"file": "File:Twitch Glitch Logo Purple.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Twitch_Glitch_Logo_Purple.svg",
+			"license": "Public domain",
+			"author": "Twitch Interactive, Inc."
+		}
+	},
+	{
+		"id": "visa",
+		"name": "Visa",
+		"target": "#1a1f71",
+		"source": {
+			"file": "File:Visa.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Visa_acceptance_logo_(2015_onwards).svg",
+			"license": "Public domain",
+			"author": "en:Visa, Inc."
+		}
+	},
+	{
+		"id": "vivo",
+		"name": "Vivo",
+		"target": "#660099",
+		"source": {
+			"file": "File:Vivo (Brazil) logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Vivo_(Brazil)_logo.svg",
+			"license": "Public domain",
+			"author": "Telefónica"
+		}
+	},
+	{
+		"id": "whatsapp",
+		"name": "WhatsApp",
+		"target": "#25d366",
+		"source": {
+			"file": "File:WhatsApp Logo green.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:WhatsApp_Logo_green.svg",
+			"license": "Public domain",
+			"author": "WhatsApp"
+		}
+	},
+	{
+		"id": "yahoo",
+		"name": "Yahoo!",
+		"target": "#7d2eff",
+		"source": {
+			"file": "File:Yahoo! logo.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Yahoo!_(2019).svg",
+			"license": "Public domain",
+			"author": "Verizon Media - Pentagram"
+		}
+	},
+	{
+		"id": "youtube",
+		"name": "YouTube",
+		"target": "#ff0000",
+		"source": {
+			"file": "File:YouTube full-color icon (2017).svg",
+			"url": "https://commons.wikimedia.org/wiki/File:YouTube_full-color_icon_(2017).svg",
+			"license": "Public domain",
+			"author": "Original: YouTube Vector: Jarould"
+		}
+	}
+]

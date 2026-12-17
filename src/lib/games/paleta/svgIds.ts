@@ -1,4 +1,4 @@
-// O mesmo escudo aparece mais de uma vez na página (par "Era essa / Você fez", resumo, troca de tela).
+// A mesma figura aparece mais de uma vez na página (par "Era essa / Você fez", resumo, troca de tela).
 // SVG inline com ids repetidos faz `url(#id)` apontar para a cópia errada, então cada instância ganha
 // um sufixo próprio nos ids e nas referências.
 

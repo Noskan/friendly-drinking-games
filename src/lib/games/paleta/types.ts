@@ -1,5 +1,6 @@
 import type { Snippet } from 'svelte';
 import type { Rng } from '#lib/utils/random.ts';
+import type { FiguraCollection } from './validarFiguras.ts';
 
 // Tipos do Paleta. Só tipos: os arquivos puros (color, code, modes, timeline) rodam direto no Node
 // nos testes, então nada de enum/namespace aqui.
@@ -20,8 +21,8 @@ export type Lab = readonly [number, number, number];
 /** Cor do card de resultado conforme a nota. */
 export type ScoreTier = 'teal' | 'yellow' | 'orange';
 
-/** Modos do Paleta. `brasileirao` é o modo Escudos com a lista da Série A. */
-export type PaletaModeId = 'classico' | 'brasileirao';
+/** Modos do Paleta. `brasileirao` (escudos da Série A) e `marcas` (logos) são modos de figura. */
+export type PaletaModeId = 'classico' | 'brasileirao' | 'marcas';
 
 /** Partida com código (relógio fixo, mesmas cores para todos) ou sozinho. */
 export type MatchKind = 'code' | 'solo';
@@ -30,14 +31,15 @@ export type MatchKind = 'code' | 'solo';
 export interface PaletaRound {
 	/** Cor-alvo: é o que a nota compara. */
 	target: Rgb8;
-	/** Dados extras do modo para desenhar (Escudos: qual escudo). Clássico: nada. */
+	/** Dados extras do modo para desenhar (modos de figura: qual SVG). Clássico: nada. */
 	item?: unknown;
-	/** Nome mostrado na rodada (Escudos: nome do time). Clássico: nada. */
+	/** Nome mostrado na rodada (nome do time ou da marca). Clássico: nada. */
 	label?: string;
 }
 
-/** `item` das rodadas do modo Escudos. */
-export interface EscudoItem {
+/** `item` das rodadas dos modos de figura. */
+export interface FiguraItem {
+	collection: FiguraCollection;
 	id: string;
 }
 
@@ -99,7 +101,7 @@ export type CodeError = 'invalid' | 'version';
 export interface SwatchProps {
 	/** Cor em CSS, de `rgb8ToCss`. */
 	color: string;
-	/** Dados extras da rodada (Escudos: qual escudo). */
+	/** Dados extras da rodada (modos de figura: qual SVG). */
 	item?: unknown;
 	/** `big`: ocupa o espaço do pai. `mini`: pedaço do par na linha do resumo. */
 	size: 'big' | 'mini';
