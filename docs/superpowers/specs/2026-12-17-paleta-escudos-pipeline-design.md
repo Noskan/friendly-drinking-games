@@ -9,14 +9,14 @@ Este trabalho entrega só os assets do modo: SVGs prontos para pintar e os metad
 ## Objetivos
 
 - SVGs de escudos de times brasileiros em que a região da cor-alvo usa `fill="currentColor"` (e `stroke`, quando houver). O jogo põe o SVG inline e pinta com `color`.
-- Metadados por escudo: `id`, `nome`, `alvo` (hex do gabarito), fonte (arquivo e URL no Commons), licença e autor.
+- Metadados por escudo: `id`, `name`, `target` (hex do gabarito), fonte (arquivo e URL no Commons), licença e autor.
 - Reprodutível: escudo novo é uma entrada em `fontes.json` e rodar os scripts.
 - Folha de conferência visual para pegar recorte errado no olho.
 
 ## Não-objetivos
 
 - Modo no jogo (rota, UI, nota, sorteio).
-- Pesquisar manual de marca dos clubes. O gabarito é a cor do SVG; `alvo` pode ser sobrescrito à mão por clube.
+- Pesquisar manual de marca dos clubes. O gabarito é a cor do SVG; `target` pode ser sobrescrito à mão por clube.
 - Atualizar a lista sozinho a cada temporada.
 
 ## Anti-objetivos
@@ -61,19 +61,21 @@ src/lib/games/paleta/escudos/
 
 ### `fontes.json`
 
+Chaves em inglês, como no resto do código (ex.: `se-passou/data.json`):
+
 ```json
 {
 	"id": "internacional",
-	"nome": "Internacional",
-	"arquivo": "File:Escudo do Sport Club Internacional.svg",
-	"tons": ["#E30613"],
-	"alvo": "#E30613"
+	"name": "Internacional",
+	"file": "File:Escudo do Sport Club Internacional.svg",
+	"tones": ["#e30613"],
+	"target": "#e30613"
 }
 ```
 
-- `tons`: hexes do SVG normalizado que viram `currentColor`. Vazio até a curadoria.
-- `alvo`: gabarito; padrão `tons[0]`.
-- `fora`: texto com o motivo, para clube avaliado e deixado de fora (ex.: só preto e branco).
+- `tones`: hexes do SVG normalizado que viram `currentColor`. Vazio até a curadoria.
+- `target`: gabarito; padrão `tones[0]`.
+- `excluded`: texto com o motivo, para clube avaliado e deixado de fora (ex.: só preto e branco).
 
 ### `baixar.ts`
 
@@ -84,7 +86,7 @@ Para cada fonte sem original, consulta `action=query&prop=imageinfo&iiprop=url|s
 1. SVGO: estilos e classes viram atributos, cores viram hex minúsculo, sai metadado de editor.
 2. Rejeita o escudo (erro com o motivo) se tiver gradiente, `pattern`, `filter`, `mask`, `<image>` ou paint `url(...)`.
 3. Lista as cores de `fill` e `stroke` e agrupa tons quase iguais (distância OKLab pequena) para a curadoria.
-4. Com `tons` preenchido: troca todas as ocorrências por `currentColor`. Valida que sobrou pelo menos um `currentColor` e nenhuma ocorrência de `tons`.
+4. Com `tones` preenchido: troca todas as ocorrências por `currentColor`. Valida que sobrou pelo menos um `currentColor` e nenhuma ocorrência de `tones`.
 5. Grava o SVG pronto e `escudos.json`.
 6. Gera `conferencia.html`: por escudo, o original, a versão com a região-alvo em magenta e as cores com hex e área. A área é calculada na própria página via canvas, sem dependência.
 
@@ -92,7 +94,7 @@ Para cada fonte sem original, consulta `action=query&prop=imageinfo&iiprop=url|s
 
 - Candidatas: cores cromáticas (preto, branco e cinzas não contam).
 - Alvo: o grupo cromático de maior área.
-- Clube sem cromática relevante fica `fora`.
+- Clube sem cromática relevante fica `excluded`.
 - A curadoria é feita pelo Claude olhando a folha renderizada (Chrome headless) e aprovada pelo usuário.
 
 ### Lista inicial
