@@ -97,7 +97,7 @@ Para cada fonte sem original, consulta `action=query&prop=imageinfo&iiprop=url|s
 
 ### Lista inicial
 
-Os 20 clubes da Série A 2026 (Athletico-PR, Atlético-MG, Bahia, Botafogo, Bragantino, Chapecoense, Corinthians, Coritiba, Cruzeiro, Flamengo, Fluminense, Grêmio, Internacional, Mirassol, Palmeiras, Remo, Santos, São Paulo, Vasco, Vitória) e os 4 promovidos para 2027, a confirmar. Fica de fora quem não tiver SVG chapado no Commons ou não tiver cor cromática relevante.
+Os 20 clubes da Série A 2026 (decisão do usuário): Athletico-PR, Atlético-MG, Bahia, Botafogo, Bragantino, Chapecoense, Corinthians, Coritiba, Cruzeiro, Flamengo, Fluminense, Grêmio, Internacional, Mirassol, Palmeiras, Remo, Santos, São Paulo, Vasco, Vitória. Fica de fora quem não tiver SVG chapado no Commons ou não tiver cor cromática relevante.
 
 ## Pronto quando
 
