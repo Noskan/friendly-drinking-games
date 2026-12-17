@@ -2,12 +2,13 @@ import type { Rng } from '#lib/utils/random.ts';
 import { createSeededRng } from '#lib/utils/seeded.ts';
 import { CODE_VERSION, decodeMatchCode, encodeMatchCode, randomMatchSeed } from './code.ts';
 import { hsvToRgb8, scoreColors } from './color.ts';
-import { classicMode, DEFAULT_ROUNDS, getModeByCodeIndex, MIN_ROUNDS } from './modes.ts';
+import { classicMode, DEFAULT_ROUNDS, getMode, getModeByCodeIndex, MIN_ROUNDS } from './modes.ts';
 import { adjustsFinished, phaseAt, phaseSequence } from './timeline.ts';
 import type {
 	CodeError,
 	Hsv,
 	MatchKind,
+	PaletaModeId,
 	PaletaModeLogic,
 	PaletaRound,
 	PaletaScreen,
@@ -125,6 +126,13 @@ export class PaletaGame {
 		this.#goHome();
 	}
 
+	/** Escolhe o modo no setup. As rodadas ficam dentro do máximo do modo novo. */
+	setMode(id: PaletaModeId) {
+		if (this.stage !== 'setup-solo' && this.stage !== 'setup-code') return;
+		this.mode = getMode(id);
+		this.rounds = clamp(this.rounds, MIN_ROUNDS, this.mode.maxRounds);
+	}
+
 	setRounds(n: number) {
 		if (this.stage !== 'setup-solo' && this.stage !== 'setup-code') return;
 		this.rounds = clamp(Math.round(n), MIN_ROUNDS, this.mode.maxRounds);
@@ -219,9 +227,9 @@ export class PaletaGame {
 		this.stage = stage;
 	}
 
+	/** Volta ao início. O modo escolhido fica, para "Jogar de novo" não voltar ao clássico. */
 	#goHome() {
 		this.stage = 'home';
-		this.mode = classicMode;
 		this.code = null;
 		this.codeError = null;
 		this.#resetMatch(null);

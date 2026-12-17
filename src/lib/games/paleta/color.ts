@@ -19,6 +19,12 @@ export function rgb8ToCss([r, g, b]: Rgb8): string {
 	return `rgb(${r} ${g} ${b})`;
 }
 
+/** `#rrggbb` → sRGB 8 bits (ex.: a cor-alvo de um escudo). */
+export function hexToRgb8(hex: string): Rgb8 {
+	const channel = (i: number) => Number.parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+	return [channel(0), channel(1), channel(2)];
+}
+
 /** Canal sRGB (0–1) para linear. */
 function toLinear(c: number): number {
 	return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
