@@ -18,7 +18,10 @@ import type {
 } from './types.ts';
 
 interface PaletaGameOptions {
-	/** Relógio monotônico em ms. Padrão: `performance.now()`. */
+	/**
+	 * Relógio em ms. Padrão: `Date.now()`, que segue andando com o celular dormindo; `performance.now()`
+	 * pode parar durante o sono do aparelho e deixar o celular atrasado em relação ao grupo.
+	 */
 	clock?: () => number;
 	/** Sorteio do modo sozinho e da semente de partidas novas. Padrão: `Math.random`. */
 	random?: Rng;
@@ -62,7 +65,7 @@ export class PaletaGame {
 	#phaseStartedAt = $state(0);
 
 	constructor(options: PaletaGameOptions = {}) {
-		this.#clock = options.clock ?? (() => performance.now());
+		this.#clock = options.clock ?? (() => Date.now());
 		this.#random = options.random ?? Math.random;
 	}
 
@@ -178,7 +181,7 @@ export class PaletaGame {
 		this.tick(this.#startedAt);
 	}
 
-	tick(now: number) {
+	tick(now: number = this.#clock()) {
 		if (this.stage !== 'playing') return;
 		this.now = now;
 		if (this.kind === 'code') this.#syncCode();

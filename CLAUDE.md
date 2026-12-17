@@ -65,8 +65,10 @@ src/
       PlayerSetup.svelte      # cadastro de jogadores (min/max)
       PassDevice.svelte       # tela "passe o celular para <nome>"
       FinalScoreboard.svelte  # ranking final + jogar de novo
+      ColorSlider.svelte      # barra deslizante acessível (cores e rodadas do Paleta)
     utils/
-      random.ts               # shuffle
+      random.ts               # shuffle, randomInt, tipo Rng
+      seeded.ts               # gerador com semente (mesma sequência em todo aparelho)
       ranking.ts              # ranking com empates (1, 1, 3)
       motion.ts               # transições de tela/listas
     games/
@@ -76,12 +78,21 @@ src/
         data.json             # perguntas
         logic.ts              # funções puras + validação do data.json
         game.svelte.ts        # classe QuizGame com o estado da partida (runes)
+      paleta/                 # sem data.json: o modo clássico só sorteia cores
+        types.ts              # cores, modos, código, relógio, SwatchProps
+        color.ts              # HSV/RGB/Lab, ΔE2000 e nota (0–1000)
+        code.ts               # código da partida (versão, modo, rodadas, semente)
+        modes.ts              # modos (sorteio, tempos, limite de rodadas); só o clássico
+        timeline.ts           # fase da partida a partir do tempo desde o "Começar"
+        game.svelte.ts        # classe PaletaGame (runes)
+        ClassicSwatch.svelte  # desenho da cor do modo clássico
   routes/
     +layout.ts                # prerender + trailingSlash
     +layout.svelte            # importa app.css, contêiner da página
     +page.svelte              # home: lista `games` do registro
     +error.svelte             # 404 / erro
     quiz/+page.svelte         # página do Quiz
+    paleta/+page.svelte       # página do Paleta (sozinho e partida com código)
 static/
   .nojekyll                   # GitHub Pages não processa com Jekyll
 .github/workflows/deploy.yml  # build + deploy no Pages a cada push na main

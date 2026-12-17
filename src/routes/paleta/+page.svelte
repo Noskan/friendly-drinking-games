@@ -1,5 +1,7 @@
 <script lang="ts">
-	import type { Component } from 'svelte';
+	import { onMount, type Component } from 'svelte';
+	import { replaceState } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import Button from '#lib/components/Button.svelte';
 	import Card from '#lib/components/Card.svelte';
 	import Chip from '#lib/components/Chip.svelte';
@@ -28,14 +30,96 @@
 	// Relógio: durante a partida, avança o estado a cada quadro.
 	$effect(() => {
 		if (game.stage !== 'playing') return;
-		let frame = requestAnimationFrame(function loop(time) {
-			game.tick(time);
+		let frame = requestAnimationFrame(function loop() {
+			game.tick();
 			frame = requestAnimationFrame(loop);
 		});
 		return () => cancelAnimationFrame(frame);
 	});
 
 	const roundsText = (n: number) => `${n} rodadas`;
+
+	// Partida com código: o link leva o código no hash (#KNQUSW). A página é pré-renderizada,
+	// então o hash só é lido no navegador.
+	let codeInput = $state('');
+	let canShare = $state(false);
+	let copied = $state(false);
+	let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+	const CODE_ERRORS = {
+		invalid: 'Esse código não existe. Confere com quem criou.',
+		version: 'Esse código é de outra versão do Paleta. Todo mundo recarrega a página e cria um código novo.'
+	} as const;
+
+	onMount(() => {
+		canShare = typeof navigator.share === 'function' || typeof navigator.clipboard?.writeText === 'function';
+		const hash = decodeURIComponent(location.hash.slice(1)).trim();
+		if (hash) {
+			game.openJoin();
+			codeInput = hash;
+			game.joinMatch(hash);
+		}
+		return () => clearTimeout(copiedTimer);
+	});
+
+	/** Volta ao início do Paleta e tira o código da URL, para um reload não reabrir a partida velha. */
+	function goHome(action: () => void) {
+		action();
+		codeInput = '';
+		if (location.hash) replaceState(resolve('paleta/'), {});
+	}
+
+	function join(event: SubmitEvent) {
+		event.preventDefault();
+		game.joinMatch(codeInput);
+	}
+
+	async function shareLink() {
+		if (!game.code) return;
+		const url = `${new URL(resolve('paleta/'), location.origin).href}#${game.code}`;
+		if (typeof navigator.share === 'function') {
+			try {
+				await navigator.share({ url });
+			} catch {
+				// Cancelado pelo usuário: nada a fazer.
+			}
+			return;
+		}
+		try {
+			await navigator.clipboard.writeText(url);
+			copied = true;
+			clearTimeout(copiedTimer);
+			copiedTimer = setTimeout(() => (copied = false), 2000);
+		} catch {
+			// Sem permissão: o código grande na tela basta.
+		}
+	}
+
+	// Tela acesa durante a partida: entre um ajuste e o próximo passam ~14s sem toque.
+	$effect(() => {
+		if (game.stage !== 'playing' || !('wakeLock' in navigator)) return;
+		let active = true;
+		let sentinel: WakeLockSentinel | null = null;
+		const request = () =>
+			navigator.wakeLock
+				.request('screen')
+				.then((s) => {
+					if (active) sentinel = s;
+					else void s.release();
+				})
+				.catch(() => {});
+		// O navegador solta a trava quando a aba some; ao voltar, pede de novo.
+		const onVisibility = () => {
+			if (document.visibilityState === 'visible' && (!sentinel || sentinel.released)) void request();
+		};
+		void request();
+		document.addEventListener('visibilitychange', onVisibility);
+		return () => {
+			active = false;
+			document.removeEventListener('visibilitychange', onVisibility);
+			sentinel?.release().catch(() => {});
+		};
+	});
 	const points = (n: number) => n.toLocaleString('pt-BR');
 	const isLastRound = $derived(game.round + 1 >= game.rounds);
 
@@ -114,7 +198,65 @@
 						{:else}
 							<Button block onclick={() => game.createMatch()}>Criar código</Button>
 						{/if}
-						<Button block variant="white" onclick={() => game.back()}>Voltar</Button>
+						<Button block variant="white" onclick={() => goHome(() => game.back())}>Voltar</Button>
+					</div>
+				</section>
+			{:else if game.screen === 'created' && game.code}
+				<section class="flow">
+					<Card>
+						<div class="code-card">
+							<p class="label">Código da partida</p>
+							<p class="code">{game.code}</p>
+							<p class="score-of">{roundsText(game.rounds)}</p>
+						</div>
+					</Card>
+					{#if canShare}
+						<Button block variant="white" onclick={shareLink}>{copied ? 'Link copiado' : 'Mandar link'}</Button>
+					{/if}
+					<p class="lead">Todo mundo com o código? Contem 3, 2, 1 e toquem juntos.</p>
+					<div class="actions">
+						<Button block onclick={() => game.begin()}>Começar</Button>
+						<Button block variant="white" onclick={() => goHome(() => game.back())}>Voltar</Button>
+					</div>
+				</section>
+			{:else if game.screen === 'join'}
+				<form class="flow" onsubmit={join}>
+					<div class="field">
+						<label class="label" for="paleta-code">Código da partida</label>
+						<input
+							id="paleta-code"
+							class="code-input"
+							bind:value={codeInput}
+							autocapitalize="characters"
+							autocomplete="off"
+							spellcheck="false"
+							maxlength="9"
+							aria-invalid={game.codeError !== null}
+							aria-describedby={game.codeError ? 'paleta-code-error' : undefined}
+						/>
+						{#if game.codeError}
+							<Card color="orange" padding="md" id="paleta-code-error" role="alert">
+								<p class="error">{CODE_ERRORS[game.codeError]}</p>
+							</Card>
+						{/if}
+					</div>
+					<div class="actions">
+						<Button block type="submit">Entrar</Button>
+						<Button block variant="white" onclick={() => goHome(() => game.back())}>Voltar</Button>
+					</div>
+				</form>
+			{:else if game.screen === 'ready'}
+				<section class="flow">
+					<Card>
+						<div class="code-card">
+							<p class="label">Código {game.code}</p>
+							<p class="big">{roundsText(game.rounds)}</p>
+						</div>
+					</Card>
+					<p class="lead">Todo mundo com o código? Contem 3, 2, 1 e toquem juntos.</p>
+					<div class="actions">
+						<Button block onclick={() => game.begin()}>Começar</Button>
+						<Button block variant="white" onclick={() => goHome(() => game.back())}>Voltar</Button>
 					</div>
 				</section>
 			{:else if game.screen === 'count'}
@@ -253,7 +395,7 @@
 							{/if}
 						{/each}
 					</ol>
-					<Button block onclick={() => game.playAgain()}>Jogar de novo</Button>
+					<Button block onclick={() => goHome(() => game.playAgain())}>Jogar de novo</Button>
 				</section>
 			{/if}
 		</div>
@@ -300,6 +442,43 @@
 		font-size: var(--text-2xl);
 		font-weight: 700;
 		line-height: 1.1;
+	}
+
+	.code-card {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-2);
+		text-align: center;
+	}
+
+	.code {
+		font-size: var(--text-display);
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: 0.08em;
+	}
+
+	.code-input {
+		min-height: var(--tap-size);
+		padding: var(--space-3) var(--space-4);
+		background: var(--white);
+		border: var(--border);
+		border-radius: var(--radius);
+		color: var(--ink);
+		font-size: var(--text-xl);
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.code-input:focus-visible {
+		outline: 3px solid var(--blue);
+		outline-offset: 3px;
+	}
+
+	.error {
+		font-weight: 500;
 	}
 
 	.hint {
