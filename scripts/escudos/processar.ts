@@ -4,10 +4,10 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { validateEscudos, type Escudo } from '../../src/lib/games/paleta/escudos/validar.ts';
-import { forgottenTones } from './cores.ts';
+import { forgottenTones, missingTones } from './cores.ts';
 import { buildSheet, type SheetItem } from './folha.ts';
 import { validateSources, type OriginalsMeta } from './fontes.ts';
-import { applyTarget, listColors, normalizeSvg, rejectionReason } from './svg.ts';
+import { applyTarget, leftoverTones, listColors, normalizeSvg, rejectionReason } from './svg.ts';
 
 const here = new URL('./', import.meta.url);
 const originalsDir = new URL('originais/', here);
@@ -55,6 +55,11 @@ for (const source of sources) {
 		item.message = 'escolher a cor-alvo (tones)';
 		continue;
 	}
+	const missing = missingTones(colors, source.tones);
+	if (missing.length > 0) {
+		Object.assign(item, { status: 'erro', message: `tom que não existe no SVG: ${missing.join(', ')}` });
+		continue;
+	}
 	const forgotten = forgottenTones(colors, source.tones);
 	if (forgotten.length > 0) {
 		Object.assign(item, { status: 'erro', message: `tom parecido ficou de fora: ${forgotten.join(', ')}` });
@@ -62,6 +67,8 @@ for (const source of sources) {
 	}
 	try {
 		const painted = applyTarget(original, source.tones);
+		const leftover = leftoverTones(painted, source.tones);
+		if (leftover.length > 0) throw new Error(`a cor-alvo sobrou fora de fill/stroke: ${leftover.join(', ')}`);
 		await writeFile(new URL(`${source.id}.svg`, outDir), `${painted}\n`);
 		Object.assign(item, { status: 'pronto', painted });
 		escudos.push({

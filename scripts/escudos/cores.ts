@@ -161,3 +161,8 @@ export function forgottenTones(colors: string[], tones: string[]): string[] {
 		(color) => !tones.includes(color) && tones.some((tone) => colorDistance(color, tone) < SAME_TONE)
 	);
 }
+
+/** Tons de `tones` que não existem em `colors` (erro de digitação ou curadoria velha). */
+export function missingTones(colors: string[], tones: string[]): string[] {
+	return tones.filter((tone) => !colors.includes(tone));
+}

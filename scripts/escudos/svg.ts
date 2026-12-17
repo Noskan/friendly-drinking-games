@@ -2,7 +2,31 @@ import { optimize } from 'svgo';
 import { normalizeHex } from './cores.ts';
 
 /** Valores de fill/stroke que não são cor e podem ficar como estão. */
-const NOT_A_COLOR = new Set(['none', 'currentcolor', 'transparent', 'inherit']);
+const NOT_A_COLOR = new Set(['none', 'transparent', 'inherit']);
+
+/**
+ * Únicos elementos aceitos. O SVG vem de fora e o jogo põe inline com {@html}: lista branca, não
+ * negra, para não passar <set>/<animate> (que reescrevem href ou fill), <a>, <foreignObject> etc.
+ */
+const ALLOWED_ELEMENTS = new Set([
+	'svg',
+	'g',
+	'path',
+	'rect',
+	'circle',
+	'ellipse',
+	'line',
+	'polyline',
+	'polygon',
+	'defs',
+	'clipPath',
+	'symbol',
+	'use',
+	'title',
+	'desc',
+	'text',
+	'tspan'
+]);
 
 /** Atributo fill/stroke (não pega fill-rule, data-fill etc.). */
 const PAINT_ATTR = /(?<=\s)(fill|stroke)="([^"]*)"/g;
@@ -81,14 +105,22 @@ function paintValues(svg: string): string[] {
 
 /**
  * Motivo para recusar um SVG já normalizado, ou `null` se ele serve. Recusa o que o jogo não
- * consegue pintar com uma cor chapada: gradiente, padrão, filtro, máscara, imagem embutida, CSS
- * que o SVGO não converteu e fill/stroke em formato desconhecido.
+ * consegue pintar com uma cor chapada ou não pode pôr inline com segurança: elemento fora da lista
+ * (gradiente, filtro, máscara, imagem, CSS, animação, link...), href externo, `color` ou
+ * `currentColor` já no original e fill/stroke em formato desconhecido.
  */
 export function rejectionReason(svg: string): string | null {
-	const tag = /<(linearGradient|radialGradient|pattern|filter|mask|image|style)\b/.exec(svg);
-	if (tag) return `tem <${tag[1]}>`;
+	for (const [, element] of svg.matchAll(/<([a-zA-Z][\w:-]*)/g)) {
+		if (!ALLOWED_ELEMENTS.has(element as string)) return `tem <${element}>`;
+	}
+	for (const [, href] of svg.matchAll(/(?<=\s)(?:xlink:)?href="([^"]*)"/g)) {
+		if (!href?.startsWith('#')) return `href externo: ${href}`;
+	}
+	// `color` pintaria um currentColor que já existisse, por fora da troca da cor-alvo.
+	if (/(?<=\s)color="/.test(svg) || /(?<=["\s;])color\s*:/.test(svg)) return 'tem atributo color';
 	for (const value of paintValues(svg)) {
 		if (value.startsWith('url(')) return `pinta com url(...)`;
+		if (value.toLowerCase() === 'currentcolor') return 'já usa currentColor';
 		if (!normalizeHex(value) && !NOT_A_COLOR.has(value.toLowerCase())) {
 			return `cor em formato não reconhecido: ${value}`;
 		}
@@ -114,4 +146,17 @@ export function applyTarget(svg: string, tones: string[]): string {
 	});
 	if (changed === 0) throw new Error(`nenhum dos tons ${tones.join(', ')} aparece no SVG`);
 	return out;
+}
+
+/**
+ * Checagem independente da troca: qualquer hex em qualquer lugar do SVG que seja um dos `tones`.
+ * Pega o que `applyTarget` não alcança (atributo ou CSS fora de fill/stroke).
+ */
+export function leftoverTones(svg: string, tones: string[]): string[] {
+	const found = new Set<string>();
+	for (const [token] of svg.matchAll(/#[0-9a-f]{3}(?:[0-9a-f]{3})?\b/gi)) {
+		const hex = normalizeHex(token);
+		if (hex && tones.includes(hex)) found.add(hex);
+	}
+	return [...found];
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyTarget, listColors, normalizeSvg, rejectionReason } from './svg.ts';
+import { applyTarget, leftoverTones, listColors, normalizeSvg, rejectionReason } from './svg.ts';
 
 test('normaliza notações', () => {
 	const input = `<svg width="100" height="100" viewBox="0 0 10 10"><style>.a{fill:red}</style>
@@ -60,4 +60,36 @@ test('classe usada em vários elementos', () => {
 	const out = normalizeSvg(input, 'x');
 	assert.equal(rejectionReason(out), null);
 	assert.deepEqual(listColors(out).sort(), ['#e5050f', '#ffffff']);
+});
+
+test('recusa elemento fora da lista (set com javascript)', () => {
+	const input = `<svg viewBox="0 0 1 1"><a><set attributeName="href" to="javascript:alert(1)"/>
+		<rect width="1" height="1" fill="#f00"/></a></svg>`;
+	assert.match(rejectionReason(normalizeSvg(input, 'x')) ?? '', /<(a|set)>/);
+});
+
+test('recusa foreignObject', () => {
+	const input = `<svg viewBox="0 0 1 1"><foreignObject width="1" height="1"><img src="https://x/y.png"/></foreignObject>
+		<rect width="1" height="1" fill="#f00"/></svg>`;
+	assert.match(rejectionReason(normalizeSvg(input, 'x')) ?? '', /foreignObject/);
+});
+
+test('recusa href externo', () => {
+	const input = `<svg viewBox="0 0 1 1" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="https://x/y.svg#a"/>
+		<rect width="1" height="1" fill="#f00"/></svg>`;
+	assert.match(rejectionReason(normalizeSvg(input, 'x')) ?? '', /href/);
+});
+
+test('recusa currentColor e color que já vêm no original', () => {
+	const solo = '<svg viewBox="0 0 1 1"><rect width="1" height="1" fill="currentColor"/></svg>';
+	const withColor = `<svg viewBox="0 0 2 1"><g color="#ff0000"><rect width="1" height="1" fill="currentColor"/>
+		<rect x="1" width="1" height="1" fill="#0000ff"/></g></svg>`;
+	assert.match(rejectionReason(normalizeSvg(solo, 'x')) ?? '', /currentColor/);
+	assert.notEqual(rejectionReason(normalizeSvg(withColor, 'x')), null);
+});
+
+test('leftoverTones acha tom fora de fill/stroke', () => {
+	const svg = '<svg viewBox="0 0 1 1"><rect fill="currentColor" stop-color="#FF0000"/></svg>';
+	assert.deepEqual(leftoverTones(svg, ['#ff0000']), ['#ff0000']);
+	assert.deepEqual(leftoverTones('<svg><rect fill="currentColor"/></svg>', ['#ff0000']), []);
 });

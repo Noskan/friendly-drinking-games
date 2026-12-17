@@ -5,6 +5,7 @@ import {
 	forgottenTones,
 	groupTones,
 	isChromatic,
+	missingTones,
 	normalizeHex,
 	toLab,
 	type Lab
@@ -55,4 +56,9 @@ test('groupTones', () => {
 
 test('forgottenTones', () => {
 	assert.deepEqual(forgottenTones(['#e30613', '#e20714', '#ffffff'], ['#e30613']), ['#e20714']);
+});
+
+test('missingTones', () => {
+	assert.deepEqual(missingTones(['#e5050f', '#ffffff'], ['#aaaaaa', '#e5050f']), ['#aaaaaa']);
+	assert.deepEqual(missingTones(['#e5050f'], ['#e5050f']), []);
 });
