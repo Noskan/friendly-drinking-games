@@ -18,6 +18,8 @@ export function normalizeSvg(svg: string, idPrefix: string): string {
 	const { data } = optimize(svg, {
 		multipass: true,
 		plugins: [
+			// O SVG vem de fora e o jogo põe inline: nada de <script> nem on*="...".
+			'removeScripts',
 			// Antes do preset, para o convertColors do preset ver as cores que estavam em CSS.
 			'inlineStyles',
 			'convertStyleToAttrs',

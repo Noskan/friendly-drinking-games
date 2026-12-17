@@ -1,0 +1,55 @@
+// Baixa do Commons o SVG original de cada fonte de fontes.json e guarda licença e autoria.
+// Uso: npm run escudos:baixar
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { imageInfoUrl, parseImageInfo, USER_AGENT } from './commons.ts';
+import { validateSources, type OriginalsMeta } from './fontes.ts';
+
+const here = new URL('./', import.meta.url);
+const originalsDir = new URL('originais/', here);
+const metaPath = new URL('meta.json', originalsDir);
+
+async function get(url: string): Promise<Response> {
+	const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+	if (!response.ok) throw new Error(`HTTP ${response.status} em ${url}`);
+	return response;
+}
+
+const sources = validateSources(JSON.parse(await readFile(new URL('fontes.json', here), 'utf8')));
+const meta: OriginalsMeta = existsSync(metaPath)
+	? (JSON.parse(await readFile(metaPath, 'utf8')) as OriginalsMeta)
+	: {};
+await mkdir(originalsDir, { recursive: true });
+
+let downloaded = 0;
+let kept = 0;
+const errors: string[] = [];
+
+for (const source of sources) {
+	if (source.excluded) continue;
+	const svgPath = new URL(`${source.id}.svg`, originalsDir);
+	if (existsSync(svgPath) && meta[source.id]?.file === source.file) {
+		kept++;
+		continue;
+	}
+	try {
+		const info = parseImageInfo(await (await get(imageInfoUrl(source.file))).json(), source.file);
+		const bytes = Buffer.from(await (await get(info.url)).arrayBuffer());
+		const sha1 = createHash('sha1').update(bytes).digest('hex');
+		if (sha1 !== info.sha1) throw new Error(`sha1 não bate (${sha1} ≠ ${info.sha1})`);
+		await writeFile(svgPath, bytes);
+		meta[source.id] = info;
+		downloaded++;
+		console.log(`baixado: ${source.id} (${info.license})`);
+	} catch (error) {
+		errors.push(`${source.id}: ${error instanceof Error ? error.message : String(error)}`);
+	}
+}
+
+const sorted = Object.fromEntries(Object.entries(meta).sort(([a], [b]) => a.localeCompare(b)));
+await writeFile(metaPath, `${JSON.stringify(sorted, null, '\t')}\n`);
+
+for (const error of errors) console.error(`erro: ${error}`);
+console.log(`baixados: ${downloaded} · já tinha: ${kept} · erros: ${errors.length}`);
+if (errors.length > 0) process.exitCode = 1;

@@ -46,3 +46,9 @@ test('falha se tom não aparece', () => {
 	);
 	assert.throws(() => applyTarget(svg, ['#00ff00']), /nenhum/);
 });
+
+test('remove scripts e handlers', () => {
+	const input = `<svg viewBox="0 0 1 1" onload="alert(1)"><script>alert(1)</script>
+		<rect width="1" height="1" fill="#0000ff" onclick="alert(2)"/></svg>`;
+	assert.doesNotMatch(normalizeSvg(input, 'x'), /script|onload|onclick|alert/);
+});
