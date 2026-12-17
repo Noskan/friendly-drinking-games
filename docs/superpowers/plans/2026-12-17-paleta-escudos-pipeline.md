@@ -19,7 +19,7 @@
 - Testes com `node --test` (sem framework novo). `scripts/` não entra no `npm run check`; os testes cobrem o comportamento.
 - Identificadores e chaves JSON em inglês; comentários, mensagens de erro e textos em português (convenção do repo).
 - Requisições HTTP com o header `User-Agent: escudos-script/1.0` (genérico: nada do usuário nem do projeto).
-- Valores fixos: cor é cromática se o croma OKLCH for `>= 0.04`; dois hex são o mesmo tom se a distância OKLab for `< 0.03`; hex sempre `#rrggbb` minúsculo; clube fica `excluded` se o maior grupo cromático tiver menos de `10%` da área opaca.
+- Valores fixos: cor é cromática se o croma CIELAB (C*ab, D65) for `>= 10`; dois hex são o mesmo tom se o ΔE2000 for `< 2.3`; hex sempre `#rrggbb` minúsculo; clube fica `excluded` se o maior grupo cromático tiver menos de `10%` da área opaca.
 - Commits terminam com a linha `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus
@@ -41,10 +41,10 @@
 
 **Interfaces:**
 - Produces:
-  - `MIN_CHROMA = 0.04`, `SAME_TONE = 0.03`
+  - `MIN_CHROMA = 10`, `SAME_TONE = 2.3`
   - `normalizeHex(value: string): string | null`: `#rgb`/`#rrggbb` em qualquer caixa vira `#rrggbb` minúsculo; o resto vira `null`
-  - `toOklab(hex: string): { L: number; a: number; b: number }`: sRGB, depois linear, depois OKLab (Ottosson)
-  - `oklabDistance(a: string, b: string): number`: distância euclidiana em OKLab
+  - `toLab(hex: string): Lab` (`Lab = { L: number; a: number; b: number }`): sRGB, depois linear, depois XYZ, depois CIELAB com branco D65
+  - `deltaE2000(x: Lab, y: Lab): number` (CIEDE2000, Sharma 2005) e `colorDistance(a: string, b: string): number` = `deltaE2000(toLab(a), toLab(b))`
   - `isChromatic(hex: string): boolean`: `Math.hypot(a, b) >= MIN_CHROMA`
   - `groupTones(colors: string[], threshold = SAME_TONE): string[][]`: ligação simples; grupos na ordem da primeira aparição
   - `forgottenTones(colors: string[], tones: string[]): string[]`: cores fora de `tones` a menos de `SAME_TONE` de algum tom
@@ -58,9 +58,13 @@ test('normalizeHex', () => {
 	assert.equal(normalizeHex('red'), null);
 	assert.equal(normalizeHex('#12345'), null);
 });
-test('toOklab', () => {
-	near(toOklab('#ffffff'), { L: 1, a: 0, b: 0 }, 1e-3);
-	near(toOklab('#ff0000'), { L: 0.628, a: 0.2249, b: 0.1258 }, 1e-3);
+test('toLab', () => {
+	near(toLab('#ffffff'), { L: 100, a: 0, b: 0 }, 1e-2);
+	near(toLab('#ff0000'), { L: 53.2408, a: 80.0925, b: 67.2032 }, 1e-2);
+});
+test('deltaE2000 (pares de Sharma)', () => {
+	assert.ok(Math.abs(deltaE2000({ L: 50, a: 2.6772, b: -79.7751 }, { L: 50, a: 0, b: -82.7485 }) - 2.0425) < 1e-4);
+	assert.ok(Math.abs(deltaE2000({ L: 50, a: 2.5, b: 0 }, { L: 73, a: 25, b: -18 }) - 27.1492) < 1e-4);
 });
 test('isChromatic', () => {
 	assert.equal(isChromatic('#e30613'), true);
@@ -78,8 +82,8 @@ test('forgottenTones', () => {
 
 - [ ] **Step 2: Rodar e ver falhar**: `npm run escudos:test`. Esperado: FAIL (módulo não existe).
 - [ ] **Step 3: Implementar `cores.ts`** com as assinaturas acima.
-- [ ] **Step 4: Rodar e ver passar**: `npm run escudos:test`. Esperado: 5 testes, 0 falhas.
-- [ ] **Step 5: Commit**: `feat(escudos): funções de cor (OKLab, croma, agrupamento de tons)`
+- [ ] **Step 4: Rodar e ver passar**: `npm run escudos:test`. Esperado: 6 testes, 0 falhas.
+- [ ] **Step 5: Commit**: `feat(escudos): funções de cor (CIELAB, ΔE2000, agrupamento de tons)`
 
 ### Task 2: SVG
 
@@ -140,7 +144,7 @@ test('falha se tom não aparece', () => {
 
 - [ ] **Step 2: Rodar e ver falhar**: `npm run escudos:test`. Esperado: FAIL nos testes de `svg.test.ts`.
 - [ ] **Step 3: Instalar o SVGO e implementar `svg.ts`** com as assinaturas acima.
-- [ ] **Step 4: Rodar e ver passar**: `npm run escudos:test`. Esperado: 10 testes, 0 falhas.
+- [ ] **Step 4: Rodar e ver passar**: `npm run escudos:test`. Esperado: 11 testes, 0 falhas.
 - [ ] **Step 5: Commit**: `feat(escudos): normalização de SVG e troca da cor-alvo`
 
 ### Task 3: Fontes, Commons e `baixar`
@@ -197,7 +201,7 @@ test('url codifica o título', () => assert.match(imageInfoUrl(file), /titles=Fi
 
 - [ ] **Step 2: Rodar e ver falhar**: `npm run escudos:test`. Esperado: FAIL nos testes novos.
 - [ ] **Step 3: Implementar `fontes.ts` e `commons.ts`** com as assinaturas acima.
-- [ ] **Step 4: Rodar e ver passar**: `npm run escudos:test`. Esperado: 18 testes, 0 falhas.
+- [ ] **Step 4: Rodar e ver passar**: `npm run escudos:test`. Esperado: 19 testes, 0 falhas.
 - [ ] **Step 5: Implementar `baixar.ts`** e criar `fontes.json` com uma só fonte: `{ "id": "internacional", "name": "Internacional", "file": "File:Escudo do Sport Club Internacional.svg", "tones": [] }`.
 - [ ] **Step 6: Rodar contra o Commons de verdade**: `npm run escudos:baixar`. Esperado: `baixados: 1`, `scripts/escudos/originais/internacional.svg` existe, `meta.json` tem `"license": "Public domain"`. Rodar de novo: `baixados: 0 · já tinha: 1`.
 - [ ] **Step 7: Commit** (código, `fontes.json`, `originais/`): `feat(escudos): fontes e download do Commons`
@@ -232,7 +236,7 @@ test('sem SVG', () => assert.throws(() => validateEscudos([inter], []), /sem SVG
 
 - [ ] **Step 2: Rodar e ver falhar**: `npm run escudos:test`. Esperado: FAIL nos testes novos.
 - [ ] **Step 3: Implementar `validar.ts`, `escudos.ts` e criar `escudos.json`** com `[]`.
-- [ ] **Step 4: Verificar**: `npm run escudos:test` dá 23 testes e 0 falhas; `npm run check` dá 0 erros e 0 warnings; `npm run build` termina com `✔ done`.
+- [ ] **Step 4: Verificar**: `npm run escudos:test` dá 24 testes e 0 falhas; `npm run check` dá 0 erros e 0 warnings; `npm run build` termina com `✔ done`.
 - [ ] **Step 5: Commit**: `feat(paleta): tipo e validação dos escudos`
 
 ### Task 5: `processar` e folha de conferência
@@ -283,7 +287,7 @@ test('folha', () => {
 
 - [ ] **Step 2: Rodar e ver falhar**: `npm run escudos:test`. Esperado: FAIL em `folha.test.ts`.
 - [ ] **Step 3: Implementar `folha.ts` e `processar.ts`**, e adicionar o script npm e a linha no `.gitignore`.
-- [ ] **Step 4: Rodar os testes**: `npm run escudos:test`. Esperado: 24 testes, 0 falhas.
+- [ ] **Step 4: Rodar os testes**: `npm run escudos:test`. Esperado: 25 testes, 0 falhas.
 - [ ] **Step 5: Pendente**: `npm run escudos:processar` com `tones: []` no Inter. Esperado: `prontos: 0 · pendentes: 1`. Tirar print da folha:
   `google-chrome --headless=new --disable-gpu --hide-scrollbars --window-size=1200,900 --screenshot=/tmp/claude-1000/s/181193405121/scratchpad/folha.png file://$PWD/scripts/escudos/conferencia.html`
   e abrir o PNG com Read. Esperado: o escudo aparece e as cores aparecem com % de área.

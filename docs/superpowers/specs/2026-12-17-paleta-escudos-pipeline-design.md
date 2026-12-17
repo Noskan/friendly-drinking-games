@@ -2,7 +2,7 @@
 
 ## Por quê
 
-O Paleta (recriar uma cor com barras, nota pela distância OKLab) vai ter modos. O clássico está sendo feito em outra sessão. O modo Escudos mostra o escudo de um time com a cor principal vazada; o jogador preenche de cabeça e a nota é a mesma do clássico.
+O Paleta (recriar uma cor com barras, nota pela distância CIEDE2000) vai ter modos. O clássico está sendo feito em outra sessão. O modo Escudos mostra o escudo de um time com a cor principal vazada; o jogador preenche de cabeça e a nota é a mesma do clássico.
 
 Este trabalho entrega só os assets do modo: SVGs prontos para pintar e os metadados de cada escudo. O modo dentro do jogo fica para quando o Paleta clássico existir.
 
@@ -85,7 +85,7 @@ Para cada fonte sem original, consulta `action=query&prop=imageinfo&iiprop=url|s
 
 1. SVGO: estilos e classes viram atributos, cores viram hex minúsculo, sai metadado de editor.
 2. Rejeita o escudo (erro com o motivo) se tiver gradiente, `pattern`, `filter`, `mask`, `<image>` ou paint `url(...)`.
-3. Lista as cores de `fill` e `stroke` e agrupa tons quase iguais (distância OKLab pequena) para a curadoria.
+3. Lista as cores de `fill` e `stroke` e agrupa tons quase iguais (ΔE2000 pequeno, a mesma régua da nota do jogo) para a curadoria.
 4. Com `tones` preenchido: troca todas as ocorrências por `currentColor`. Valida que sobrou pelo menos um `currentColor` e nenhuma ocorrência de `tones`.
 5. Grava o SVG pronto e `escudos.json`.
 6. Gera `conferencia.html`: por escudo, o original, a versão com a região-alvo em magenta e as cores com hex e área. A área é calculada na própria página via canvas, sem dependência.
