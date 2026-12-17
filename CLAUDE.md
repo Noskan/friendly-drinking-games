@@ -57,7 +57,7 @@ Testes de funções puras rodam direto no Node 24 (`node --test`, sem dependênc
 
 ```
 src/
-  app.css                     # tokens CSS + estilos globais (.stage, .visually-hidden)
+  app.css                     # tokens CSS + estilos globais (.stage, .visually-hidden, página parada com <dialog> aberto)
   app.html
   lib/
     site.ts                   # nome do site e helper de <title>

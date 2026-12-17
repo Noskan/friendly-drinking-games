@@ -141,6 +141,11 @@ input {
 	min-width: 0;
 }
 
+/* Página parada por trás de um <dialog> aberto (no iOS o arrasto vazaria para o fundo). */
+html:has(dialog[open]) {
+	overflow: hidden;
+}
+
 .visually-hidden {
 	position: absolute;
 	width: 1px;

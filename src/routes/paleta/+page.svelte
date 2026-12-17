@@ -149,6 +149,27 @@
 
 	const roundScore = $derived(game.scores[game.round]);
 	const roundGuess = $derived(game.guesses[game.round]);
+
+	// Resumo: tocar numa linha abre a comparação grande daquela rodada num <dialog>.
+	let detailIndex = $state<number | null>(null);
+	const detail = $derived.by(() => {
+		if (detailIndex === null || !game.plan) return null;
+		const round = game.plan.rounds[detailIndex];
+		const guess = game.guesses[detailIndex];
+		const score = game.scores[detailIndex];
+		if (!round || !guess || score === undefined) return null;
+		return { number: detailIndex + 1, round, guess, score };
+	});
+
+	/** Toque fora do dialog (no fundo escuro) fecha. Toque dentro, mesmo sem acertar um filho, não. */
+	function closeOnBackdrop(event: MouseEvent & { currentTarget: HTMLDialogElement }) {
+		const dialog = event.currentTarget;
+		if (event.target !== dialog) return;
+		const r = dialog.getBoundingClientRect();
+		const inside =
+			event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
+		if (!inside) dialog.close();
+	}
 </script>
 
 {#snippet timerBar(prefix: string)}
@@ -415,14 +436,14 @@
 							<p class="score-of">de {points(game.rounds * 1000)}</p>
 						</div>
 					</Card>
-					<p class="hint">Em cada linha: a cor certa à esquerda, a sua à direita.</p>
+					<p class="hint">Em cada linha: a cor certa à esquerda, a sua à direita. Toque numa linha pra ver maior.</p>
 					<ol class="rows">
 						{#each game.scores as score, i (i)}
 							{@const round = plan.rounds[i]}
 							{@const guess = game.guesses[i]}
 							{#if round && guess}
-								<Card as="li" padding="md">
-									<div class="row">
+								<li>
+									<button type="button" class="row" aria-haspopup="dialog" onclick={() => (detailIndex = i)}>
 										<span class="row-number">{i + 1}</span>
 										<span class="mini-pair">
 											<Swatch color={rgb8ToCss(round.target)} item={round.item} size="mini" />
@@ -432,12 +453,65 @@
 											<span class="row-label">{round.label}</span>
 										{/if}
 										<span class="row-score">{points(score)}</span>
-									</div>
-								</Card>
+									</button>
+								</li>
 							{/if}
 						{/each}
 					</ol>
-					<Button block onclick={() => goHome(() => game.playAgain())}>Jogar de novo</Button>
+					<Button
+						block
+						onclick={() =>
+							goHome(() => {
+								detailIndex = null;
+								game.playAgain();
+							})}>Jogar de novo</Button
+					>
+					{#if detail}
+						<!-- Esc e o gesto de voltar fecham pelo próprio <dialog>; o clique só cobre o fundo. -->
+						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+						<dialog
+							class="detail"
+							aria-labelledby="paleta-detail-title"
+							{@attach (dialog) => dialog.showModal()}
+							onclose={() => (detailIndex = null)}
+							onclick={closeOnBackdrop}
+						>
+							<div class="detail-body" {@attach settleTaps}>
+								<div class="detail-head" id="paleta-detail-title">
+									<p class="label">Rodada {detail.number} de {game.rounds}</p>
+									{#if detail.round.label}
+										<p class="round-label">{detail.round.label}</p>
+									{/if}
+								</div>
+								<div class="detail-pair">
+									<div class="detail-item">
+										<p class="pair-label">Era essa</p>
+										<div class="detail-swatch">
+											<Swatch color={rgb8ToCss(detail.round.target)} item={detail.round.item} size="big" />
+										</div>
+									</div>
+									<div class="detail-item">
+										<p class="pair-label">Você fez</p>
+										<div class="detail-swatch">
+											<Swatch color={rgb8ToCss(detail.guess)} item={detail.round.item} size="big" />
+										</div>
+									</div>
+								</div>
+								<Card color={scoreTier(detail.score)} padding="md">
+									<div class="detail-score">
+										<p class="detail-points">{points(detail.score)}</p>
+										<div>
+											<p class="score-of">de 1.000</p>
+											<p class="detail-reaction">{scoreReaction(detail.score)}</p>
+										</div>
+									</div>
+								</Card>
+								<form method="dialog">
+									<Button block type="submit">Fechar</Button>
+								</form>
+							</div>
+						</dialog>
+					{/if}
 				</section>
 			{/if}
 		</div>
@@ -801,10 +875,136 @@
 		list-style: none;
 	}
 
+	/* Linha do resumo: botão com cara de card (mesmo hover/active do Button). Abre o dialog da rodada. */
 	.row {
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
+		width: 100%;
+		min-height: var(--tap-size);
+		padding: var(--space-3) var(--space-4);
+		background: var(--white);
+		border: var(--border);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow-sm);
+		color: var(--ink);
+		text-align: left;
+		cursor: pointer;
+		touch-action: manipulation;
+		transition:
+			transform 120ms ease-out,
+			box-shadow 120ms ease-out;
+	}
+
+	@media (hover: hover) {
+		.row:hover {
+			box-shadow: var(--shadow-md);
+		}
+	}
+
+	.row:active {
+		box-shadow: none;
+	}
+
+	@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+		.row:hover {
+			transform: translate(-1px, -1px);
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.row:active {
+			transform: translate(2px, 2px);
+		}
+	}
+
+	/* Comparação grande de uma rodada: as duas cores empilhadas, cada uma com a largura toda. */
+	.detail {
+		width: min(100% - 2 * var(--space-4), var(--content-width));
+		max-width: none;
+		height: min(100dvh - 2 * var(--space-4), 48rem);
+		max-height: none;
+		margin: auto;
+		padding: 0;
+		overflow: hidden;
+		background: var(--white);
+		border: var(--border);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow-lg);
+		color: var(--ink);
+	}
+
+	.detail::backdrop {
+		background: color-mix(in srgb, var(--ink) 60%, transparent);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.detail {
+			animation: detail-in 200ms ease-out;
+		}
+
+		@keyframes detail-in {
+			from {
+				opacity: 0;
+				transform: translateY(16px);
+			}
+		}
+	}
+
+	.detail-body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		height: 100%;
+		padding: var(--space-4);
+		overflow-y: auto;
+	}
+
+	.detail-head {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-1);
+		text-align: center;
+	}
+
+	.detail-pair {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--space-3);
+		min-height: 0;
+	}
+
+	.detail-item {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--space-1);
+		min-height: 7rem;
+	}
+
+	.detail-swatch {
+		display: flex;
+		flex: 1;
+		min-height: 0;
+	}
+
+	.detail-score {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+	}
+
+	.detail-points {
+		font-size: var(--text-2xl);
+		font-variant-numeric: tabular-nums;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	.detail-reaction {
+		font-weight: 700;
 	}
 
 	.row-label {
