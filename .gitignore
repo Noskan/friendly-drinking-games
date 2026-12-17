@@ -22,3 +22,6 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Folha de conferência dos escudos (gerada por npm run escudos:processar)
+scripts/escudos/conferencia.html
