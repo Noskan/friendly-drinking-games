@@ -41,8 +41,8 @@
 		if (isDuplicate) return 'Esse nome já tá na lista.';
 		if (over > 0) {
 			return over === 1
-				? 'Lotou: tira 1 pessoa pra começar.'
-				: `Lotou: tira ${over} pessoas pra começar.`;
+				? 'Lotou: tire 1 pessoa pra começar.'
+				: `Lotou: tire ${over} pessoas pra começar.`;
 		}
 		if (isFull) return `Lotou: no máximo ${maxPlayers} pessoas.`;
 		if (missing > 0) return missing === 1 ? 'Falta mais 1 pessoa.' : `Faltam mais ${missing} pessoas.`;

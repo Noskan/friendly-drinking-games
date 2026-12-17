@@ -22,9 +22,9 @@
 			{#if context}
 				<Chip>{context}</Chip>
 			{/if}
-			<p class="lead">Passa o celular pro(a)</p>
+			<p class="lead">Passe o celular pro(a)</p>
 			<h2 class="name">{playerName}</h2>
-			<p class="hint">Só toca no botão quando estiver com o celular na mão. Nada de espiar.</p>
+			<p class="hint">Só toque no botão quando estiver com o celular na mão. Nada de espiar.</p>
 		</div>
 		<Button block variant="white" onclick={oncontinue}>Bora</Button>
 	</Card>

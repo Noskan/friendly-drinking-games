@@ -39,8 +39,8 @@ export function formatSeconds(ms: number): string {
 	return (Math.ceil(ms / 100) / 10).toFixed(1).replace('.', ',');
 }
 
-/** Texto da contagem: "Se prepara" no primeiro segundo, depois "3", "2", "1". */
+/** Texto da contagem: "Prepare-se" no primeiro segundo, depois "3", "2", "1". */
 export function countdownLabel(remainingMs: number): string {
-	if (remainingMs > 3000) return 'Se prepara';
+	if (remainingMs > 3000) return 'Prepare-se';
 	return String(Math.max(1, Math.ceil(remainingMs / 1000)));
 }

@@ -183,7 +183,7 @@ Significado fixo das cores: `--teal` = acerto, `--orange` = erro/aviso, `--yello
 ### Regras
 
 - Todo bloco, botão, input e chip tem borda preta (`--border` ou `--border-thin`)
-- Sombra só sólida e deslocada (`--shadow*`). Nada de gradiente, `blur`, `backdrop-filter` ou sombra com desfoque. Única exceção: o gradiente dentro da faixa das barras de cor do Paleta (`ColorSlider`), porque lá ele é o próprio controle, não enfeite
+- Sombra só sólida e deslocada (`--shadow*`). Nada de gradiente, `blur`, `backdrop-filter` ou sombra com desfoque. Única exceção: o gradiente dentro da faixa das barras do Paleta (`ColorSlider`): nas de cor ele é o próprio controle; a de rodadas repete o arco-íris da Matiz para combinar
 - Texto sempre `--ink` sobre qualquer cor. Nunca texto branco, nunca texto colorido sobre fundo claro (use um Chip/Card colorido com texto escuro)
 - Títulos em peso 700, corpo em 400/500. Nada de outros pesos (só esses são carregados)
 - Foco visível em tudo que é interativo: o global é `outline: 3px solid var(--ink)` com offset; inputs usam `--blue`
@@ -221,4 +221,6 @@ Significado fixo das cores: `--teal` = acerto, `--orange` = erro/aviso, `--yello
 
 ### Copy
 
-Português informal, curto, com humor de grupo de amigos. Sem gíria gamer forçada e sem tom infantil. Ex.: "Bora", "Quem vai?", "Passa o celular pro(a) <nome>", "Jogar de novo", "Errou! Acontece.".
+Português informal, curto, com humor de grupo de amigos. Sem gíria gamer forçada e sem tom infantil. Ex.: "Bora", "Quem vai?", "Passe o celular pro(a) <nome>", "Jogar de novo", "Errou! Acontece.".
+
+Imperativo na forma de "você" (subjuntivo), não na de "tu": "Decore", "Pinte", "Escolha", "Toque", "Prepare-se"; nunca "Decora", "Pinta", "Escolhe", "Toca", "Se prepara". Para o grupo, plural: "Contem 3, 2, 1 e toquem juntos". O tom continua informal no resto da frase ("pro", "tá").

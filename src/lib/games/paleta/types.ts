@@ -43,7 +43,7 @@ export interface EscudoItem {
 
 /** Tempos de um modo, em ms. `null` = a fase espera o jogador (só no modo sozinho). */
 export interface ModeTimings {
-	/** "Se prepara, 3, 2, 1". */
+	/** "Prepare-se, 3, 2, 1". */
 	countMs: number;
 	/** Memorização; 0 = o modo não tem essa fase. */
 	showMs: number;
@@ -103,6 +103,6 @@ export interface SwatchProps {
 	item?: unknown;
 	/** `big`: ocupa o espaço do pai. `mini`: pedaço do par na linha do resumo. */
 	size: 'big' | 'mini';
-	/** Conteúdo por cima da cor (ex.: Chip "Decora essa cor"). */
+	/** Conteúdo por cima da cor (ex.: Chip "Decore essa cor"). */
 	children?: Snippet;
 }

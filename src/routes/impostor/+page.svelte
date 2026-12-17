@@ -161,7 +161,7 @@
 					<Card color={info.color} padding="xl">
 						<div class="centered">
 							<h2 class="title">Esse par serve?</h2>
-							<p>Só você tá vendo. Se for ruim, troca.</p>
+							<p>Só você tá vendo. Se for ruim, troque.</p>
 						</div>
 						{@render wordPair(game.pair)}
 					</Card>
@@ -175,7 +175,7 @@
 			{:else if game.phase === 'custom'}
 				<section class="flow">
 					<div class="intro">
-						<h2 class="title">Escreve o par</h2>
+						<h2 class="title">Escreva o par</h2>
 						<p class="soft">Parecidas, mas não iguais. Tipo Messi e CR7.</p>
 					</div>
 					<form class="actions" onsubmit={submitCustom}>
@@ -198,7 +198,7 @@
 				<section class="flow">
 					<div class="intro">
 						<h2 class="title">Quem vai ser o impostor?</h2>
-						<p class="soft">Sorteia ou escolhe alguém.</p>
+						<p class="soft">Sorteie ou escolha alguém.</p>
 					</div>
 					<Button
 						block
@@ -245,7 +245,7 @@
 						<div class="centered grow">
 							<p class="label">Sua palavra</p>
 							<p class="big">{game.hand.word}</p>
-							<p class="hint">Guarda pra você. Nada de cara de susto.</p>
+							<p class="hint">Guarde pra você. Nada de cara de susto.</p>
 						</div>
 						<Button block onclick={() => game.hideWord()}>Já vi, esconder</Button>
 					</Card>

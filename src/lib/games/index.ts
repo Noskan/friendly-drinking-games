@@ -70,10 +70,10 @@ export function getGame(id: GameId): GameInfo {
 	return game;
 }
 
-/** Faixa de jogadores para chips: "2–8 pessoas" (ou "4 pessoas" se fixo, "Sozinho ou em grupo" sem limite). */
+/** Faixa de jogadores para chips: "2–8 pessoas" (ou "4 pessoas" se fixo, "1+ pessoas" sem limite). */
 export function formatPlayerRange(game: Pick<GameInfo, 'minPlayers' | 'maxPlayers'>): string {
 	if (game.maxPlayers === Infinity) {
-		return game.minPlayers === 1 ? 'Sozinho ou em grupo' : `${game.minPlayers} ou mais pessoas`;
+		return `${game.minPlayers}+ pessoas`;
 	}
 	return game.minPlayers === game.maxPlayers
 		? `${game.minPlayers} pessoas`

@@ -58,8 +58,8 @@
 	let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const CODE_ERRORS = {
-		invalid: 'Esse código não existe. Confere com quem criou.',
-		version: 'Esse código é de outra versão do Paleta. Todo mundo recarrega a página e cria um código novo.'
+		invalid: 'Esse código não existe. Confira com quem criou.',
+		version: 'Esse código é de outra versão do Paleta. Todo mundo recarregue a página e crie um código novo.'
 	} as const;
 
 	onMount(() => {
@@ -220,7 +220,7 @@
 							step={1}
 							label="Rodadas"
 							valueText={roundsText(game.rounds)}
-							track="var(--white)"
+							track={HUE_TRACK}
 							onchange={(n) => game.setRounds(n)}
 						/>
 					</div>
@@ -305,7 +305,7 @@
 					{@render timerBar('')}
 					<div class="fill">
 						<Swatch color={rgb8ToCss(target.target)} item={target.item} size="big">
-							<Chip>Decora essa cor</Chip>
+							<Chip>Decore essa cor</Chip>
 						</Swatch>
 					</div>
 				</section>
@@ -314,7 +314,7 @@
 					{#if game.kind === 'code'}
 						{@render timerBar('')}
 					{:else}
-						<p class="hint">Sem pressa. Trava quando achar que acertou.</p>
+						<p class="hint">Sem pressa. Trave quando achar que acertou.</p>
 					{/if}
 					{#if game.currentRound.label}
 						<p class="round-label">{game.currentRound.label}</p>
@@ -367,7 +367,7 @@
 						</div>
 					</div>
 					<Button block disabled={game.locked} onclick={() => game.lock()}>
-						{game.locked ? 'Travada. Espera o tempo.' : 'Travar'}
+						{game.locked ? 'Travada. Espere o tempo.' : 'Travar'}
 					</Button>
 				</section>
 			{:else if game.screen === 'result' && game.currentRound && roundGuess && roundScore !== undefined}
@@ -631,7 +631,7 @@
 		margin-top: auto;
 	}
 
-	/* Contagem "Se prepara, 3, 2, 1" no meio da tela. */
+	/* Contagem "Prepare-se, 3, 2, 1" no meio da tela. */
 	.count {
 		display: grid;
 		flex: 1;

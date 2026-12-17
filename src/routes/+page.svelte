@@ -20,7 +20,7 @@
 </h1>
 
 <section class="games-section" aria-labelledby="games-title">
-	<h2 id="games-title">Escolhe o jogo</h2>
+	<h2 id="games-title">Escolha o jogo</h2>
 	<ul class="games">
 		{#each games as game (game.id)}
 			<li>

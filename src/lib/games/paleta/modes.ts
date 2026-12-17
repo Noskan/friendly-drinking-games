@@ -80,7 +80,7 @@ export const brasileiraoMode = createEscudosMode({
 	id: 'brasileirao',
 	codeIndex: 1,
 	name: 'Brasileirão Série A',
-	blurb: 'Pinta o escudo do time com a cor certa, de cabeça.',
+	blurb: 'Pinte o escudo do time com a cor certa, de cabeça.',
 	escudos: rawEscudos
 });
 
