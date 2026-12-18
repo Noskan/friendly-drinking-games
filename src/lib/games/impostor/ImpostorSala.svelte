@@ -15,8 +15,9 @@
 	import SalaMembros from '#lib/sala/ui/SalaMembros.svelte';
 	import { joinNames } from '#lib/utils/format.ts';
 	import { screenIn, screenOut, settleTaps } from '#lib/utils/motion.ts';
+	import CustomPairForm from './CustomPairForm.svelte';
 	import PickList from './PickList.svelte';
-	import type { ImpostorSalaAction, ImpostorSalaView } from './types.ts';
+	import type { ImpostorSalaAction, ImpostorSalaView, OrientedPair } from './types.ts';
 	import { summarizeVotes } from './votes.ts';
 	import WordPair from './WordPair.svelte';
 
@@ -43,8 +44,19 @@
 	/** Alguém de fora precisa de mais 3 recebendo palavra. */
 	const canSitOut = $derived(memberCount > info.minPlayers);
 
+	/** Anfitrião escolhendo quem fica de fora (tela só dele, antes de começar a rodada). */
+	let pickingOut = $state(false);
+
+	/** Passo de quem está de fora em 'choosing'. Vale só para o par na tela (o turn muda a cada par). */
+	type OutStep = { turn: number; step: 'escrever' | 'impostor'; custom: OrientedPair | null };
+	let outStepOn = $state<OutStep | null>(null);
+	const outStep = $derived(
+		outStepOn && view && outStepOn.turn === view.turn ? outStepOn : { step: 'par' as const, custom: null }
+	);
+
 	const screen = $derived.by(() => {
 		const s = session.screen;
+		if (pickingOut && (s === 'espera' || s === 'fim') && session.isHost) return 'quem-fica-de-fora';
 		if (s === 'jogo' && view) {
 			if (view.phase === 'choosing') return 'escolhendo';
 			return view.phase === 'voting' ? 'votacao' : 'conversa';
@@ -54,7 +66,11 @@
 	});
 
 	/** Cada mudança da rodada (par novo, votação aberta, revelação) troca a tela. */
-	const screenKey = $derived(view && (session.screen === 'jogo' || session.screen === 'fim') ? `${screen}-${view.turn}` : screen);
+	const screenKey = $derived(
+		view && (session.screen === 'jogo' || session.screen === 'fim')
+			? `${screen}-${view.turn}-${screen === 'escolhendo' ? outStep.step : ''}`
+			: screen
+	);
 
 	/** Quem recebe palavra e continua na rodada, na ordem de entrada. */
 	const voters = $derived(view?.players.filter((p) => !p.out && !p.left) ?? []);
@@ -96,7 +112,25 @@
 	}
 
 	function startRound() {
+		pickingOut = false;
 		session.start({ outId: null });
+	}
+
+	function startWithOut(id: string) {
+		pickingOut = false;
+		session.start({ outId: id });
+	}
+
+	function goToStep(step: OutStep['step'], custom: OrientedPair | null) {
+		if (view) outStepOn = { turn: view.turn, step, custom };
+	}
+
+	function deal(impostor: string | null) {
+		act({ type: 'deal', custom: outStep.custom, impostor });
+	}
+
+	function cancelRound() {
+		if (confirm('Cancelar a rodada?')) act({ type: 'cancel' });
 	}
 </script>
 
@@ -123,7 +157,9 @@
 			{#if memberCount < info.minPlayers}
 				<p class="hint">Precisa de pelo menos {info.minPlayers} pessoas. Mande o link pra galera.</p>
 			{/if}
-			<Button block variant="white" disabled={!canSitOut}>Alguém fica de fora</Button>
+			<Button block variant="white" disabled={!canSitOut} onclick={() => (pickingOut = true)}>
+				Alguém fica de fora
+			</Button>
 			{#if !canSitOut}
 				<p class="hint">Precisa de 4 pessoas pra alguém ficar de fora.</p>
 			{/if}
@@ -156,6 +192,19 @@
 	</section>
 {/snippet}
 
+{#snippet outCard(v: ImpostorSalaView)}
+	<Card padding="xl">
+		<div class="centered">
+			<h2 class="title">Você tá de fora.</h2>
+			<p class="lead">Impostor: <strong>{nameOf(v.impostorId)}</strong></p>
+			<p><strong>{nameOf(v.starterId)}</strong> começa perguntando.</p>
+		</div>
+		{#if v.pair}
+			<WordPair pair={v.pair} />
+		{/if}
+	</Card>
+{/snippet}
+
 <div class="stage">
 	{#key screenKey}
 		<div class="screen" in:screenIn out:screenOut {@attach settleTaps}>
@@ -179,6 +228,68 @@
 						{@render roundActions(true)}
 					{/snippet}
 				</SalaEspera>
+			{:else if screen === 'quem-fica-de-fora' && session.snapshot}
+				<section class="flow">
+					<div class="intro">
+						<h2 class="title">Quem fica de fora?</h2>
+						<p class="soft">Essa pessoa vê as palavras e não joga a rodada.</p>
+					</div>
+					<PickList
+						items={session.snapshot.members.map((m) => ({ id: m.id, label: m.name }))}
+						onpick={startWithOut}
+					/>
+					<SalaAviso {session} />
+					<Button block variant="white" onclick={() => (pickingOut = false)}>Cancelar</Button>
+				</section>
+			{:else if screen === 'escolhendo' && view}
+				<section class="flow">
+					<SalaAnfitriaoFora {session} />
+					{#if view.role !== 'out'}
+						<Card color={info.color} padding="xl">
+							<p class="title">{outPlayer?.name ?? ''} tá escolhendo o par.</p>
+						</Card>
+						<SalaAviso {session} />
+						{#if session.isHost}
+							<Button block variant="white" onclick={cancelRound}>Cancelar rodada</Button>
+						{/if}
+					{:else if outStep.step === 'par' && view.pair}
+						<Card color={info.color} padding="xl">
+							<div class="centered">
+								<h2 class="title">Esse par serve?</h2>
+								<p>Só você tá vendo. Se for ruim, troque.</p>
+							</div>
+							<WordPair pair={view.pair} />
+						</Card>
+						<SalaAviso {session} />
+						<div class="actions">
+							<Button block onclick={() => goToStep('impostor', null)}>Usar esse par</Button>
+							<Button block variant="white" onclick={() => act({ type: 'draw' })}>Outro par</Button>
+							<Button block variant="white" onclick={() => goToStep('escrever', null)}>Escrever o meu</Button>
+							<Button block variant="white" onclick={() => act({ type: 'cancel' })}>Cancelar</Button>
+						</div>
+					{:else if outStep.step === 'escrever'}
+						<div class="intro">
+							<h2 class="title">Escreva o par</h2>
+							<p class="soft">Parecidas, mas não iguais. Tipo Messi e CR7.</p>
+						</div>
+						<CustomPairForm onsubmit={(pair) => goToStep('impostor', pair)} />
+						<SalaAviso {session} />
+						<Button block variant="white" onclick={() => act({ type: 'cancel' })}>Cancelar</Button>
+					{:else if outStep.step === 'impostor'}
+						<div class="intro">
+							<h2 class="title">Quem vai ser o impostor?</h2>
+							<p class="soft">Sorteie ou escolha alguém.</p>
+						</div>
+						<Button block variant={picked ? 'white' : 'pink'} onclick={() => deal(null)}>Sortear</Button>
+						<PickList items={voters.map((p) => ({ id: p.id, label: p.name }))} selected={picked} onpick={pick} />
+						{#if picked}
+							{@const chosen = picked}
+							<Button block onclick={() => deal(chosen)}>Começar com {nameOf(chosen)} de impostor</Button>
+						{/if}
+						<SalaAviso {session} />
+						<Button block variant="white" onclick={() => act({ type: 'cancel' })}>Cancelar</Button>
+					{/if}
+				</section>
 			{:else if screen === 'aguardando'}
 				<SalaAguardando {session} text="Rodada em andamento. Você entra na próxima." />
 			{:else if screen === 'conversa' && view}
@@ -196,6 +307,8 @@
 								{/if}
 							</div>
 						</Card>
+					{:else if view.role === 'out'}
+						{@render outCard(view)}
 					{/if}
 					<SalaAviso {session} />
 					{#if session.isHost}
@@ -230,6 +343,8 @@
 								<Button block onclick={sendVote}>Votar em {nameOf(picked)}</Button>
 							{/if}
 						{/if}
+					{:else if view.role === 'out'}
+						{@render outCard(view)}
 					{/if}
 					<SalaAviso {session} />
 					{@render voteStatus(view)}
@@ -250,6 +365,9 @@
 						</div>
 						<WordPair pair={view.pair} />
 					</Card>
+					{#if outPlayer}
+						<p class="soft">{outPlayer.name} ficou de fora e escolheu o par.</p>
+					{/if}
 					{#if hasVotes}
 						<ol class="cards">
 							{#each summary.cards as card (card.id)}
@@ -284,7 +402,7 @@
 				<section class="flow">
 					<SalaAnfitriaoFora {session} />
 					<Card color={info.color} padding="xl">
-						<p class="big">Rodada cancelada.</p>
+						<p class="title">Rodada cancelada.</p>
 					</Card>
 					<SalaAviso {session} />
 					{@render roundActions(false)}
@@ -324,6 +442,7 @@
 
 	.title {
 		font-size: var(--text-2xl);
+		font-weight: 700;
 		line-height: 1.1;
 	}
 
