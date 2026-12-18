@@ -26,3 +26,9 @@ vite.config.ts.timestamp-*
 # Folhas de conferência (geradas por npm run escudos:processar e marcas:processar)
 scripts/escudos/conferencia.html
 scripts/marcas/conferencia.html
+
+# Mockups e estado das sessões de brainstorm (superpowers)
+.superpowers/
+
+# Worktrees do Claude Code
+.claude/worktrees/
