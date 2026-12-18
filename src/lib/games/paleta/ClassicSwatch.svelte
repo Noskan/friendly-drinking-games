@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { SwatchProps } from './types.ts';
+	import type { SwatchProps } from './swatches.ts';
 
 	// Modo clássico: a cor é um bloco chapado. (O Escudos vai desenhar um SVG com currentColor.)
 	let { color, size, children }: SwatchProps = $props();

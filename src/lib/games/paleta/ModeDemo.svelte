@@ -3,7 +3,7 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { HUE_TRACK, hsvToRgb8, rgb8ToCss } from './color.ts';
 	import { demoHue, HUE_MAX, type DemoPick } from './demo.ts';
-	import type { SwatchProps } from './types.ts';
+	import type { SwatchProps } from './swatches.ts';
 
 	// Prévia do modo na tela de escolha: o desenho do modo com a barra de Matiz indo e voltando em loop.
 	// Só visual: o card do modo é que se escolhe. Com movimento reduzido, fica parada na cor certa.

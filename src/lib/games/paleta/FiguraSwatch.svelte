@@ -36,7 +36,7 @@
 
 <script lang="ts">
 	import { uniqueSvgIds } from './svgIds.ts';
-	import type { SwatchProps } from './types.ts';
+	import type { SwatchProps } from './swatches.ts';
 
 	// Modos de figura (escudos e marcas): o SVG inline, com a região vazada (`currentColor`) pintada pela
 	// cor recebida.

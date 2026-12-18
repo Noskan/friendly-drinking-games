@@ -1,37 +1,14 @@
-// Relógio do Paleta. Na partida com código a fase é função pura do tempo desde o "Começar": um
-// celular que perde alguns segundos (tela apagou, aba em segundo plano) cai de volta na fase certa,
-// junto com o grupo, em vez de acumular atraso como um cronômetro por fase.
-import type { MatchKind, ModeTimings, RoundPhase, TimelinePoint } from './types.ts';
+// Relógio do Paleta. Sozinho: contagem e memorização têm tempo, ajuste e resultado esperam o jogador.
+// Sala: os horários vêm na hora do servidor e a fase é função pura dela; um celular que perde alguns segundos
+// (tela apagada, aba em segundo plano) cai de volta na fase certa, junto com o grupo.
+import type { ModeTimings, PaletaSalaView, RoundPhase } from './types.ts';
 
-/** Fases de uma rodada com a duração de cada uma (`null` = espera o jogador). */
-export function phaseSequence(t: ModeTimings, kind: MatchKind): { phase: RoundPhase; ms: number | null }[] {
+/** Fases de uma rodada do jogo sozinho com a duração de cada uma (`null` = espera o jogador). */
+export function phaseSequence(t: ModeTimings): { phase: RoundPhase; ms: number | null }[] {
 	const sequence: { phase: RoundPhase; ms: number | null }[] = [{ phase: 'count', ms: t.countMs }];
 	if (t.showMs > 0) sequence.push({ phase: 'show', ms: t.showMs });
-	sequence.push({ phase: 'adjust', ms: t.adjustMs[kind] }, { phase: 'result', ms: t.resultMs[kind] });
+	sequence.push({ phase: 'adjust', ms: null }, { phase: 'result', ms: null });
 	return sequence;
-}
-
-/** Fase da partida com código (tudo com tempo) depois de `elapsedMs` desde o "Começar". */
-export function phaseAt(t: ModeTimings, rounds: number, elapsedMs: number): TimelinePoint {
-	const sequence = phaseSequence(t, 'code').map((p) => ({ phase: p.phase, ms: p.ms ?? 0 }));
-	const roundMs = sequence.reduce((sum, p) => sum + p.ms, 0);
-	const elapsed = Math.max(0, elapsedMs);
-	const round = Math.floor(elapsed / roundMs);
-	if (round >= rounds) return { phase: 'summary', round: rounds, remainingMs: 0 };
-
-	let offset = elapsed - round * roundMs;
-	for (const { phase, ms } of sequence) {
-		if (offset < ms) return { phase, round, remainingMs: ms - offset };
-		offset -= ms;
-	}
-	// Inalcançável: offset < roundMs, que é a soma das fases.
-	throw new Error('Paleta: relógio fora da rodada.');
-}
-
-/** Quantas rodadas já passaram do ajuste (e por isso já têm que ter nota). */
-export function adjustsFinished(point: TimelinePoint, rounds: number): number {
-	if (point.phase === 'summary') return rounds;
-	return point.phase === 'result' ? point.round + 1 : point.round;
 }
 
 /** Segundos com uma casa, arredondados para cima, com vírgula: 9900 → "9,9". Sem o "s". */
@@ -43,4 +20,105 @@ export function formatSeconds(ms: number): string {
 export function countdownLabel(remainingMs: number): string {
 	if (remainingMs > 3000) return 'Prepare-se';
 	return String(Math.max(1, Math.ceil(remainingMs / 1000)));
+}
+
+// Sala
+
+/** Contagem "Prepare-se, 3, 2, 1". */
+export const SALA_COUNT_MS = 4000;
+/** Resultado da rodada (o mural pede mais tempo que os 5s de antes). */
+export const SALA_RESULT_MS = 8000;
+/** Depois do prazo, o servidor espera isso pelos palpites automáticos em trânsito antes de aceitar `close`. */
+export const CLOSE_GRACE_MS = 1500;
+/** Tolerância de relógio: `lock` aceito até isso antes do começo do pintar. */
+export const LOCK_EARLY_MS = 1000;
+/** Margem do celular sobre a folga do servidor, para o `close` não chegar cedo demais. */
+const CLOSE_MARGIN_MS = 300;
+/** Intervalo entre dois `close` da mesma rodada enquanto ela não fecha. */
+const CLOSE_RETRY_MS = 2000;
+
+/** Tempos que o anfitrião escolhe, em ms. */
+export const SHOW_MS = { min: 1000, max: 10000, default: 5000 } as const;
+export const ADJUST_MS = { min: 3000, max: 30000, default: 10000 } as const;
+export const TIME_STEP_MS = 1000;
+
+export interface RoundSchedule {
+	startsAt: number;
+	showAt: number;
+	adjustAt: number;
+	/** Fim do pintar. */
+	deadline: number;
+}
+
+/** Bordas de uma rodada da sala que começa em `startsAt`. `showMs = 0`: sem memorização. */
+export function roundSchedule(startsAt: number, showMs: number, adjustMs: number): RoundSchedule {
+	const showAt = startsAt + SALA_COUNT_MS;
+	const adjustAt = showAt + showMs;
+	return { startsAt, showAt, adjustAt, deadline: adjustAt + adjustMs };
+}
+
+export type SalaPhase = 'count' | 'show' | 'adjust' | 'revealing' | 'result' | 'summary';
+
+export interface SalaPoint {
+	phase: SalaPhase;
+	round: number;
+	remainingMs: number;
+	/** Duração da fase (para a barra de tempo); null nas fases sem tempo. */
+	totalMs: number | null;
+}
+
+/** Onde a partida da sala está em `now` (hora do servidor). */
+export function salaPhaseAt(view: PaletaSalaView, now: number): SalaPoint {
+	const last = view.closed.at(-1);
+	if (last && now < last.closedAt + SALA_RESULT_MS) {
+		return {
+			phase: 'result',
+			round: last.index,
+			remainingMs: Math.min(SALA_RESULT_MS, last.closedAt + SALA_RESULT_MS - now),
+			totalMs: SALA_RESULT_MS
+		};
+	}
+	const open = view.open;
+	if (!open) return { phase: 'summary', round: view.closed.length, remainingMs: 0, totalMs: null };
+
+	const s = roundSchedule(open.startsAt, view.showMs, view.adjustMs);
+	const round = open.index;
+	if (now < s.showAt) {
+		return { phase: 'count', round, remainingMs: Math.min(SALA_COUNT_MS, s.showAt - now), totalMs: SALA_COUNT_MS };
+	}
+	if (now < s.adjustAt) return { phase: 'show', round, remainingMs: s.adjustAt - now, totalMs: view.showMs };
+	if (now < s.deadline) return { phase: 'adjust', round, remainingMs: s.deadline - now, totalMs: view.adjustMs };
+	return { phase: 'revealing', round, remainingMs: 0, totalMs: null };
+}
+
+/** O que este celular já mandou sozinho: palpite automático e `close` (com a hora do último). */
+export interface SalaSent {
+	lockRound: number;
+	closeRound: number;
+	closeAt: number;
+}
+
+export const NOTHING_SENT: SalaSent = { lockRound: -1, closeRound: -1, closeAt: -Infinity };
+
+export type SalaDuty = { type: 'lock'; round: number } | { type: 'close'; round: number };
+
+/**
+ * O que este celular tem de mandar sozinho em `now`: o palpite no fim do pintar, e o `close` quando todos
+ * os que restam travaram ou o prazo (com folga) passou. Só quem joga a rodada aberta manda.
+ */
+export function salaDuty(view: PaletaSalaView, now: number, sent: SalaSent): SalaDuty | null {
+	const open = view.open;
+	const me = view.players.find((p) => p.id === view.me);
+	if (!open || !me || me.left) return null;
+	const round = open.index;
+	const { deadline } = roundSchedule(open.startsAt, view.showMs, view.adjustMs);
+	const iLocked = open.locked.includes(me.id);
+
+	if (!iLocked && now >= deadline && sent.lockRound !== round) return { type: 'lock', round };
+
+	const everyoneLocked = view.players.every((p) => p.left || open.locked.includes(p.id));
+	const due = everyoneLocked || now >= deadline + CLOSE_GRACE_MS + CLOSE_MARGIN_MS;
+	const canSend = sent.closeRound !== round || now >= sent.closeAt + CLOSE_RETRY_MS;
+	if (due && canSend) return { type: 'close', round };
+	return null;
 }

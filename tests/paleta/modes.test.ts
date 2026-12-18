@@ -2,14 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createSeededRng } from '#lib/utils/seeded.ts';
 import { hexToRgb8 } from '#lib/games/paleta/color.ts';
-import {
-	brasileiraoMode,
-	classicMode,
-	createFigurasMode,
-	getModeByCodeIndex,
-	marcasMode,
-	MODES
-} from '#lib/games/paleta/modes.ts';
+import { getMode, MODES, PALETA_FIGURAS } from '#lib/games/paleta/catalog.ts';
+import { classicMode, createFigurasMode, createModes, findMode } from '#lib/games/paleta/modes.ts';
 import type { FiguraItem } from '#lib/games/paleta/types.ts';
 
 const LIST = [
@@ -21,14 +15,13 @@ const LIST = [
 const testMode = () =>
 	createFigurasMode({
 		id: 'brasileirao',
-		codeIndex: 1,
 		name: 'Teste',
 		blurb: 'Teste',
 		collection: 'escudos',
 		figuras: LIST
 	});
 
-test('sorteio do clássico não muda (contrato do código da partida)', () => {
+test('sorteio do clássico com a mesma semente não muda', () => {
 	const { rounds, starts } = classicMode.draw(2, createSeededRng(12345));
 	assert.deepEqual(
 		rounds.map((r) => r.target),
@@ -70,18 +63,34 @@ test('figuras: barras começam na faixa do jogo', () => {
 	}
 });
 
-test('registro: Brasileirão é o modo 1 do código, sem memorização, até 10 rodadas', () => {
-	assert.equal(new Set(MODES.map((m) => m.codeIndex)).size, MODES.length);
-	assert.equal(getModeByCodeIndex(1)?.id, 'brasileirao');
-	assert.equal(brasileiraoMode.maxRounds, 10);
-	assert.equal(brasileiraoMode.timings.showMs, 0);
-	assert.equal(brasileiraoMode.name, 'Brasileirão Série A');
+test('createModes: Clássico, Brasileirão e Marcas, nessa ordem, com as listas dadas', () => {
+	const modes = createModes({ escudos: LIST, marcas: LIST.slice(0, 2) });
+	assert.deepEqual(
+		modes.map((m) => m.id),
+		['classico', 'brasileirao', 'marcas']
+	);
+	assert.equal(findMode(modes, 'brasileirao')?.maxRounds, 3);
+	assert.equal(findMode(modes, 'marcas')?.maxRounds, 2);
+	assert.equal(findMode(modes, 'xadrez' as never), undefined);
 });
 
-test('registro: Marcas é o modo 2 do código, sem memorização, até 10 rodadas', () => {
-	assert.equal(getModeByCodeIndex(2)?.id, 'marcas');
-	assert.equal(marcasMode.maxRounds, 10);
-	assert.equal(marcasMode.timings.showMs, 0);
-	const { rounds } = marcasMode.draw(10, createSeededRng(3));
+test('catálogo: Brasileirão sem memorização, até 10 rodadas', () => {
+	const mode = getMode('brasileirao');
+	assert.equal(mode.maxRounds, 10);
+	assert.equal(mode.timings.showMs, 0);
+	assert.equal(mode.name, 'Brasileirão Série A');
+	assert.ok(PALETA_FIGURAS.escudos.length >= 10);
+});
+
+test('catálogo: Marcas sem memorização, até 10 rodadas', () => {
+	const mode = getMode('marcas');
+	assert.equal(mode.maxRounds, 10);
+	assert.equal(mode.timings.showMs, 0);
+	const { rounds } = mode.draw(10, createSeededRng(3));
 	assert.ok(rounds.every((r) => (r.item as FiguraItem).collection === 'marcas'));
+});
+
+test('catálogo: Clássico com memorização de 5s e os três modos registrados', () => {
+	assert.deepEqual(getMode('classico').timings, { countMs: 4000, showMs: 5000 });
+	assert.equal(MODES.length, 3);
 });

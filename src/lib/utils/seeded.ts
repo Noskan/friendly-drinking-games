@@ -4,8 +4,7 @@ import type { Rng } from './random.ts';
  * Gerador com semente (mulberry32): mesma semente, mesma sequência em qualquer aparelho, porque só
  * usa inteiros de 32 bits (`Math.imul`, deslocamentos) e uma divisão exata.
  *
- * Usado pela partida com código do Paleta. Mudar o algoritmo muda as cores de um mesmo código:
- * exige subir `CODE_VERSION` em `#lib/games/paleta/code.ts`.
+ * Usado nos testes, para sorteios que se repetem.
  */
 export function createSeededRng(seed: number): Rng {
 	let a = seed >>> 0;
