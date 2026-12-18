@@ -2,7 +2,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import heroLogo from '#lib/assets/friendly-drinking-games.webp';
 	import Chip from '#lib/components/Chip.svelte';
-	import { games, type GameId } from '#lib/games/index.ts';
+	import { games, isAvailable, type GameId } from '#lib/games/index.ts';
 	import { previews } from '#lib/games/previews.ts';
 	import GameCard, { type PlayMode } from '#lib/home/GameCard.svelte';
 	import { pageTitle } from '#lib/site.ts';
@@ -20,8 +20,8 @@
 	const canHover = new MediaQuery('(hover: hover)');
 	const playMode: PlayMode = $derived(!wide.current ? 'open' : canHover.current ? 'hover' : 'visible');
 
-	/** Sanfona: jogo aberto (null = todos fechados). Começa no primeiro; tocar no aberto fecha. */
-	let openId = $state<GameId | null>(games[0].id);
+	/** Sanfona: jogo aberto (null = todos fechados). Começa no primeiro disponível; tocar no aberto fecha. */
+	let openId = $state<GameId | null>(games.find(isAvailable)?.id ?? null);
 
 	function toggle(id: GameId) {
 		openId = openId === id ? null : id;
@@ -190,6 +190,11 @@
 
 	/* ---------- Vitrine ---------- */
 	@media (min-width: 40rem) {
+		/* Folga para o adesivo "Em manutenção", que passa da borda de cima do card. */
+		.games-section {
+			gap: var(--space-5);
+		}
+
 		.intro {
 			grid-template-columns: auto 1fr;
 			gap: var(--space-6);

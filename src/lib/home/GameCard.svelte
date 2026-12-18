@@ -8,12 +8,13 @@
 	import type { Attachment } from 'svelte/attachments';
 	import { resolve } from '$app/paths';
 	import Chip from '#lib/components/Chip.svelte';
-	import { formatPlayerRange, type GameInfo } from '#lib/games/index.ts';
+	import { formatPlayerRange, isAvailable, type GameInfo } from '#lib/games/index.ts';
 	import type { PreviewProps } from '#lib/types.ts';
 
 	// Card de um jogo na home. A mesma marcação serve aos dois layouts, trocados por CSS:
 	// Vitrine (≥ 40rem): o card inteiro é o link, a prévia roda no hover.
 	// Sanfona (< 40rem): a linha do jogo é um botão que abre o painel com prévia, descrição e "Jogar".
+	// Em manutenção: visual de desabilitado, sem link (Vitrine) e sem abrir (Sanfona), com o adesivo no canto.
 	interface Props {
 		game: GameInfo;
 		/** Componente da prévia (de `games/previews.ts`). */
@@ -29,10 +30,14 @@
 
 	let { game, preview: Preview, index, open, ontoggle, playMode }: Props = $props();
 
+	const maintenance = $derived(!isAvailable(game));
+
 	let hovered = $state(false);
 	let visible = $state(false);
+	/** Em manutenção a prévia fica parada no quadro final. */
 	const playing = $derived(
-		playMode === 'hover' ? hovered : playMode === 'visible' ? visible : open && visible
+		!maintenance &&
+			(playMode === 'hover' ? hovered : playMode === 'visible' ? visible : open && visible)
 	);
 
 	const panelId = $derived(`game-${game.id}-panel`);
@@ -52,7 +57,7 @@
 </script>
 
 <li
-	class={['game', game.color, { open }]}
+	class={['game', game.color, { open, maintenance }]}
 	style:--i={index}
 	onpointerenter={() => (hovered = true)}
 	onpointerleave={() => (hovered = false)}
@@ -61,7 +66,14 @@
 	{@attach watchVisibility}
 >
 	<!-- Sanfona: a linha do jogo abre e fecha o painel. -->
-	<button type="button" class="toggle" aria-expanded={open} aria-controls={panelId} onclick={ontoggle}>
+	<button
+		type="button"
+		class="toggle"
+		aria-expanded={open}
+		aria-controls={panelId}
+		disabled={maintenance}
+		onclick={ontoggle}
+	>
 		<span class="emoji" aria-hidden="true">{game.emoji}</span>
 		<span class="toggle-name">{game.name}</span>
 		<span class="toggle-chip"><Chip>{formatPlayerRange(game)}</Chip></span>
@@ -83,17 +95,26 @@
 				</div>
 				<h3 class="name">{game.name}</h3>
 				<p class="description" id={descriptionId}>{game.description}</p>
-				<a
-					class="play"
-					href={resolve(game.route)}
-					aria-label={`Jogar ${game.name}`}
-					aria-describedby={descriptionId}
-				>
-					Jogar <span class="arrow" aria-hidden="true">→</span>
-				</a>
+				{#if maintenance}
+					<!-- Só o visual do "Jogar" desabilitado; quem diz o motivo é o adesivo. -->
+					<span class="play off" aria-hidden="true">Jogar</span>
+				{:else}
+					<a
+						class="play"
+						href={resolve(game.route)}
+						aria-label={`Jogar ${game.name}`}
+						aria-describedby={descriptionId}
+					>
+						Jogar <span class="arrow" aria-hidden="true">→</span>
+					</a>
+				{/if}
 			</div>
 		</div>
 	</div>
+
+	{#if maintenance}
+		<span class="sticker">Em manutenção</span>
+	{/if}
 </li>
 
 <style>
@@ -127,6 +148,34 @@
 
 	.orange {
 		--card-bg: var(--orange);
+	}
+
+	/* Em manutenção: desabilitado do tema (fundo --bg, sem sombra, texto --ink-soft). Depois das cores, para vencê-las. */
+	.maintenance {
+		--card-bg: var(--bg);
+		box-shadow: none;
+		color: var(--ink-soft);
+	}
+
+	/* Adesivo torto no canto superior direito, por cima da borda (o "Novo!" da versão Adesivos do mockup). */
+	.sticker {
+		position: absolute;
+		top: -12px;
+		right: -12px;
+		z-index: 1;
+		padding: 0.2rem 0.7rem;
+		background: var(--yellow);
+		border: var(--border);
+		border-radius: var(--radius-pill);
+		box-shadow: var(--shadow-sm);
+		color: var(--ink);
+		font-size: 0.85rem;
+		font-weight: 700;
+		line-height: 1.3;
+		white-space: nowrap;
+		/* Menos inclinado que o "Novo!" (10deg): o texto é longo e a ponta esquerda subiria até o título da seção. */
+		transform: rotate(8deg);
+		pointer-events: none;
 	}
 
 	.emoji {
@@ -179,6 +228,13 @@
 		touch-action: manipulation;
 	}
 
+	.play.off {
+		background: var(--bg);
+		box-shadow: none;
+		color: var(--ink-soft);
+		cursor: not-allowed;
+	}
+
 	.arrow {
 		display: inline-block;
 		transition: transform 260ms var(--ease-spring);
@@ -207,6 +263,15 @@
 			text-align: left;
 			cursor: pointer;
 			touch-action: manipulation;
+		}
+
+		.toggle:disabled {
+			cursor: not-allowed;
+		}
+
+		/* Sem abrir, sem seta; ela só some (visibility) para as pessoas ficarem alinhadas com as outras linhas. */
+		.maintenance .chevron {
+			visibility: hidden;
 		}
 
 		/* O foco aparece no card: o contorno do botão sumiria em cima da borda preta. */
@@ -447,20 +512,24 @@
 		.game:active {
 			box-shadow: none;
 		}
+
+		.maintenance {
+			cursor: not-allowed;
+		}
 	}
 
 	@media (min-width: 40rem) and (hover: hover) {
-		.game:hover {
+		.game:not(.maintenance):hover {
 			box-shadow: var(--shadow-lg);
 		}
 	}
 
 	@media (min-width: 40rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-		.game:hover {
+		.game:not(.maintenance):hover {
 			transform: translate(-2px, -2px);
 		}
 
-		.game:hover .emoji {
+		.game:not(.maintenance):hover .emoji {
 			transform: rotate(-12deg) scale(1.12);
 		}
 
@@ -470,7 +539,7 @@
 	}
 
 	@media (min-width: 40rem) and (prefers-reduced-motion: no-preference) {
-		.game:active {
+		.game:not(.maintenance):active {
 			transform: translate(4px, 4px);
 		}
 	}

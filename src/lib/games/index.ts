@@ -16,6 +16,8 @@ export interface GameInfo {
 	maxPlayers: number;
 	/** Caminho da rota, relativo à raiz e com barra final (ex.: 'quiz/'). Tipado pelas rotas existentes. */
 	route: Path;
+	/** Em manutenção: na home o card aparece desabilitado, sem "Jogar", com a etiqueta "Em manutenção". */
+	maintenance?: boolean;
 }
 
 /** Registro central de jogos. A home lista exatamente esta ordem. */
@@ -28,7 +30,8 @@ export const games = [
 		color: 'pink',
 		minPlayers: 2,
 		maxPlayers: 8,
-		route: 'quiz/'
+		route: 'quiz/',
+		maintenance: true
 	},
 	{
 		id: 'se-passou',
@@ -73,6 +76,11 @@ export const games = [
 ] as const satisfies readonly GameInfo[];
 
 export type GameId = (typeof games)[number]['id'];
+
+/** Jogo que dá para jogar agora (fora de manutenção). */
+export function isAvailable(game: GameInfo): boolean {
+	return game.maintenance !== true;
+}
 
 export function getGame(id: GameId): GameInfo {
 	const game = games.find((g) => g.id === id);
