@@ -1,5 +1,5 @@
 import { shuffle, type Rng } from '#lib/utils/random.ts';
-import { MAX_WORD_LENGTH, MIN_RECEIVERS, dealRound, orientPair, sameWord } from './deal.ts';
+import { MIN_RECEIVERS, cleanCustomPair, dealRound, orientPair } from './deal.ts';
 import { impostorData } from './logic.ts';
 import type { Deal, Hand, ImpostorPair, ImpostorPhase, OrientedPair } from './types.ts';
 
@@ -106,14 +106,8 @@ export class ImpostorGame {
 	/** Par escrito pela pessoa de fora. Devolve false (e não muda nada) se for inválido. */
 	submitCustom(real: string, fake: string): boolean {
 		if (!this.#ready('custom')) return false;
-		const pair = { real: real.trim(), fake: fake.trim() };
-		const valid =
-			pair.real !== '' &&
-			pair.fake !== '' &&
-			pair.real.length <= MAX_WORD_LENGTH &&
-			pair.fake.length <= MAX_WORD_LENGTH &&
-			!sameWord(pair.real, pair.fake);
-		if (!valid) return false;
+		const pair = cleanCustomPair(real, fake);
+		if (!pair) return false;
 		this.pair = pair;
 		this.selectedImpostor = null;
 		this.#go('pick-impostor');

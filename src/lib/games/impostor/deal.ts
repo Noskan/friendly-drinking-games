@@ -18,6 +18,47 @@ export function sameWord(a: string, b: string): boolean {
 	return normalize(a) === normalize(b);
 }
 
+/** Chave do par independente da ordem e de maiúsculas: Messi/CR7 = cr7/messi. */
+export function pairKey(a: string, b: string): string {
+	return [a, b]
+		.map((word) => word.trim().toLocaleLowerCase())
+		.sort()
+		.join('\u0000');
+}
+
+/** Par escrito à mão: sem espaços nas pontas, não vazio, dentro do limite e com palavras diferentes. */
+export function cleanCustomPair(real: string, fake: string): OrientedPair | null {
+	const pair = { real: real.trim(), fake: fake.trim() };
+	const valid =
+		pair.real !== '' &&
+		pair.fake !== '' &&
+		pair.real.length <= MAX_WORD_LENGTH &&
+		pair.fake.length <= MAX_WORD_LENGTH &&
+		!sameWord(pair.real, pair.fake);
+	return valid ? pair : null;
+}
+
+/**
+ * Sorteia um par ainda não usado (`used` são chaves de `pairKey`). Quando todos já saíram, recomeça.
+ * Devolve o par e a lista de usados já com ele.
+ */
+export function drawPair(
+	pairs: readonly ImpostorPair[],
+	used: readonly string[],
+	rng: Rng = Math.random
+): { pair: ImpostorPair; used: string[] } {
+	if (pairs.length === 0) throw new Error('Impostor: nenhum par para sortear.');
+	const seen = new Set(used);
+	let pool = pairs.filter((p) => !seen.has(pairKey(p.a, p.b)));
+	let base: readonly string[] = used;
+	if (pool.length === 0) {
+		pool = [...pairs];
+		base = [];
+	}
+	const pair = pool[randomInt(pool.length, rng)] as ImpostorPair;
+	return { pair, used: [...base, pairKey(pair.a, pair.b)] };
+}
+
 /** Cara ou coroa: qual palavra do par é a real nesta rodada. */
 export function orientPair(pair: Pick<ImpostorPair, 'a' | 'b'>, rng: Rng = Math.random): OrientedPair {
 	return rng() < 0.5 ? { real: pair.a, fake: pair.b } : { real: pair.b, fake: pair.a };

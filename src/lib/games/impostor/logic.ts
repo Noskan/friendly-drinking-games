@@ -1,14 +1,6 @@
 import rawData from './data.json';
-import { MAX_WORD_LENGTH, sameWord } from './deal.ts';
+import { MAX_WORD_LENGTH, pairKey, sameWord } from './deal.ts';
 import type { ImpostorData } from './types.ts';
-
-/** Chave do par independente da ordem e de maiúsculas: Messi/CR7 = cr7/messi. */
-function pairKey(a: string, b: string): string {
-	return [a, b]
-		.map((word) => word.trim().toLocaleLowerCase())
-		.sort()
-		.join('\u0000');
-}
 
 /**
  * Garante em tempo de build que o data.json é consistente. O tipo do parâmetro

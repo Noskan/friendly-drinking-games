@@ -58,6 +58,7 @@ test('lixo vira null', () => {
 
 test('isRoomGameId', () => {
 	assert.equal(isRoomGameId('chutometro'), true);
+	assert.equal(isRoomGameId('impostor'), true);
 	assert.equal(isRoomGameId('paleta'), false);
 	assert.equal(isRoomGameId(3), false);
 });
