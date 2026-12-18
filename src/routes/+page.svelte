@@ -70,22 +70,35 @@
 </section>
 
 <style>
+	/* Celular: logo pequena ao lado do título; descrição e etiquetas embaixo, na largura toda. */
+	.intro {
+		display: grid;
+		grid-template-columns: 7rem minmax(0, 1fr);
+		align-items: center;
+		gap: var(--space-3) var(--space-4);
+	}
+
+	.pitch {
+		display: contents;
+	}
+
 	.logo img {
 		display: block;
 		width: 100%;
 		height: auto;
 	}
 
-	.pitch {
-		display: grid;
-		gap: var(--space-3);
-	}
-
 	.title {
+		font-size: 1.45rem;
 		font-weight: 700;
 		letter-spacing: -0.03em;
 		line-height: 1.05;
 		text-wrap: balance;
+	}
+
+	.lede,
+	.chips {
+		grid-column: 1 / -1;
 	}
 
 	.lede {
@@ -109,6 +122,7 @@
 
 	.games {
 		display: grid;
+		gap: var(--space-4);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -120,6 +134,8 @@
 		align-items: center;
 		justify-content: center;
 		gap: var(--space-2);
+		min-height: var(--tap-size);
+		padding: var(--space-3);
 		background: var(--bg);
 		border: 3px dashed var(--ink);
 		border-radius: var(--radius);
@@ -136,6 +152,26 @@
 		border-radius: var(--radius);
 		font-size: var(--text-lg);
 		line-height: 1;
+	}
+
+	/* Celular: título da seção só para leitor de tela (mesmo efeito da classe global .visually-hidden)
+	   e uma única vaga "Em breve". */
+	@media (width < 40rem) {
+		h2 {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+			border: 0;
+		}
+
+		.soon ~ .soon {
+			display: none;
+		}
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -155,10 +191,13 @@
 	/* ---------- Vitrine ---------- */
 	@media (min-width: 40rem) {
 		.intro {
-			display: grid;
 			grid-template-columns: auto 1fr;
-			align-items: center;
 			gap: var(--space-6);
+		}
+
+		.pitch {
+			display: grid;
+			gap: var(--space-3);
 		}
 
 		.logo img {

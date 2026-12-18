@@ -64,7 +64,7 @@
 	<button type="button" class="toggle" aria-expanded={open} aria-controls={panelId} onclick={ontoggle}>
 		<span class="emoji" aria-hidden="true">{game.emoji}</span>
 		<span class="toggle-name">{game.name}</span>
-		<Chip>{formatPlayerRange(game)}</Chip>
+		<span class="toggle-chip"><Chip>{formatPlayerRange(game)}</Chip></span>
 		<span class="chevron" aria-hidden="true"></span>
 	</button>
 
@@ -74,21 +74,24 @@
 		<Chip>{formatPlayerRange(game)}</Chip>
 	</div>
 
+	<!-- Sanfona: .panel anima a altura, .panel-inner corta o conteúdo, .panel-body tem o espaçamento. -->
 	<div class="panel" id={panelId}>
 		<div class="panel-inner">
-			<div class="screen">
-				<Preview {playing} />
+			<div class="panel-body">
+				<div class="screen">
+					<Preview {playing} />
+				</div>
+				<h3 class="name">{game.name}</h3>
+				<p class="description" id={descriptionId}>{game.description}</p>
+				<a
+					class="play"
+					href={resolve(game.route)}
+					aria-label={`Jogar ${game.name}`}
+					aria-describedby={descriptionId}
+				>
+					Jogar <span class="arrow" aria-hidden="true">→</span>
+				</a>
 			</div>
-			<h3 class="name">{game.name}</h3>
-			<p class="description" id={descriptionId}>{game.description}</p>
-			<a
-				class="play"
-				href={resolve(game.route)}
-				aria-label={`Jogar ${game.name}`}
-				aria-describedby={descriptionId}
-			>
-				Jogar <span class="arrow" aria-hidden="true">→</span>
-			</a>
 		</div>
 	</div>
 </li>
@@ -181,8 +184,179 @@
 		transition: transform 260ms var(--ease-spring);
 	}
 
-	.toggle {
-		display: none;
+	/* ---------- Sanfona (celular) ---------- */
+	@media (width < 40rem) {
+		.head,
+		.name {
+			display: none;
+		}
+
+		/* A linha do jogo: emoji, nome, pessoas e a seta. */
+		.toggle {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr) auto auto;
+			align-items: center;
+			gap: var(--space-2);
+			width: 100%;
+			min-height: var(--tap-size);
+			padding: var(--space-3);
+			background: none;
+			border: 0;
+			color: inherit;
+			font: inherit;
+			text-align: left;
+			cursor: pointer;
+			touch-action: manipulation;
+		}
+
+		/* O foco aparece no card: o contorno do botão sumiria em cima da borda preta. */
+		.toggle:focus-visible {
+			outline: none;
+		}
+
+		.game:has(.toggle:focus-visible) {
+			outline: 3px solid var(--ink);
+			outline-offset: 3px;
+		}
+
+		.emoji {
+			width: 2.5rem;
+			height: 2.5rem;
+			font-size: 1.25rem;
+		}
+
+		.toggle-name {
+			font-size: 1.35rem;
+			font-weight: 700;
+			line-height: 1.1;
+		}
+
+		.toggle-chip {
+			display: flex;
+		}
+
+		/* Seta em "V": aponta para baixo fechado e para cima aberto. */
+		.chevron {
+			width: 0.6rem;
+			height: 0.6rem;
+			margin: 0 0.3rem 0.3rem 0.1rem;
+			border-right: var(--border);
+			border-bottom: var(--border);
+			transform: rotate(45deg);
+			transition: transform 250ms var(--ease-spring);
+		}
+
+		.open .chevron {
+			margin-bottom: -0.2rem;
+			transform: rotate(-135deg);
+		}
+
+		/* Fechado: altura 0 e fora da árvore de acessibilidade (visibility), então o "Jogar" não recebe foco. */
+		.panel {
+			display: grid;
+			grid-template-rows: 0fr;
+		}
+
+		.panel-inner {
+			min-height: 0;
+			overflow: hidden;
+			opacity: 0;
+			visibility: hidden;
+		}
+
+		.open .panel {
+			grid-template-rows: 1fr;
+		}
+
+		.open .panel-inner {
+			opacity: 1;
+			visibility: visible;
+		}
+
+		.panel-body {
+			display: flex;
+			flex-direction: column;
+			gap: var(--space-3);
+			padding: 0 var(--space-3) var(--space-3);
+		}
+
+		.screen {
+			height: 8.75rem;
+		}
+	}
+
+	/* Telas bem estreitas (320px): o nome não cabe ao lado das pessoas, então elas descem para baixo dele. */
+	@media (width < 24rem) {
+		.toggle {
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			grid-template-areas:
+				'emoji name chevron'
+				'emoji chip chevron';
+			row-gap: var(--space-1);
+		}
+
+		.toggle .emoji {
+			grid-area: emoji;
+		}
+
+		.toggle-name {
+			grid-area: name;
+		}
+
+		.toggle-chip {
+			grid-area: chip;
+		}
+
+		.chevron {
+			grid-area: chevron;
+		}
+	}
+
+	@media (width < 40rem) and (hover: hover) {
+		.play:hover {
+			box-shadow: var(--shadow-md);
+		}
+	}
+
+	@media (width < 40rem) {
+		.play:active {
+			box-shadow: none;
+		}
+	}
+
+	/* Abre e fecha suave; ao fechar, o conteúdo some (visibility) só no fim da transição. */
+	@media (width < 40rem) and (prefers-reduced-motion: no-preference) {
+		.panel {
+			transition: grid-template-rows 220ms ease-out;
+		}
+
+		.panel-inner {
+			transition:
+				opacity 220ms ease-out,
+				visibility 0s linear 220ms;
+		}
+
+		.open .panel-inner {
+			transition:
+				opacity 220ms ease-out,
+				visibility 0s;
+		}
+
+		.play {
+			transition:
+				transform 120ms ease-out,
+				box-shadow 120ms ease-out;
+		}
+
+		.play:active {
+			transform: translate(2px, 2px);
+		}
+	}
+
+	@media (width < 40rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.play:hover {
+			transform: translate(-1px, -1px);
+		}
 	}
 
 	/* Entrada em cascata ao montar a home. */
@@ -202,6 +376,10 @@
 
 	/* ---------- Vitrine ---------- */
 	@media (min-width: 40rem) {
+		.toggle {
+			display: none;
+		}
+
 		.game {
 			gap: var(--space-3);
 			padding: var(--space-5);
@@ -229,7 +407,8 @@
 			flex: 1;
 		}
 
-		.panel-inner {
+		.panel-inner,
+		.panel-body {
 			display: flex;
 			flex: 1;
 			flex-direction: column;
