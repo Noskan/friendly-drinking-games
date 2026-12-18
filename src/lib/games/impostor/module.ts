@@ -3,7 +3,7 @@
 // Cada rodada é uma partida da sala: o carry leva rodada, turn e pares usados para a próxima.
 import type { GameModule } from '#lib/sala/module.ts';
 import type { Rng } from '#lib/utils/random.ts';
-import { dealRound, drawPair, orientPair } from './deal.ts';
+import { MIN_RECEIVERS, dealRound, drawPair, orientPair } from './deal.ts';
 import type {
 	ImpostorData,
 	ImpostorSalaAction,
@@ -34,6 +34,16 @@ export function createImpostorModule(data: ImpostorData): ImpostorModule {
 	function receivers(s: ImpostorSalaState): string[] {
 		return s.players.filter((p) => !p.left && p.id !== s.outId).map((p) => p.id);
 	}
+
+	const inRound = (s: ImpostorSalaState, id: string) => receivers(s).includes(id);
+
+	/** Todos os que recebem palavra e continuam na rodada já votaram. */
+	function allVoted(s: ImpostorSalaState): boolean {
+		const ids = receivers(s);
+		return ids.length > 0 && ids.every((id) => Object.hasOwn(s.votes, id));
+	}
+
+	const revealed = (s: ImpostorSalaState): ImpostorSalaState => ({ ...s, phase: 'reveal', turn: s.turn + 1 });
 
 	/** Sorteia o próximo par, já orientado, e marca como usado. */
 	function withPair(s: ImpostorSalaState, rng: Rng): ImpostorSalaState {
@@ -102,13 +112,47 @@ export function createImpostorModule(data: ImpostorData): ImpostorModule {
 			return { ...s, impostorId: deal.impostor, starterId: deal.starter };
 		},
 
-		act() {
-			return { ok: false, reason: 'ação desconhecida' };
+		act(s, by, action) {
+			const refuse = (reason: string) => ({ ok: false as const, reason });
+			if (action.turn !== s.turn) return refuse('a tela já mudou');
+			switch (action.type) {
+				case 'open-vote':
+					if (!by.isHost || s.phase !== 'talking') return refuse('só o anfitrião, na conversa');
+					return { ok: true, state: { ...s, phase: 'voting', turn: s.turn + 1 } };
+				case 'vote': {
+					if (s.phase !== 'voting') return refuse('fora da votação');
+					if (!inRound(s, by.id) || !inRound(s, action.target)) return refuse('fora da rodada');
+					const next = { ...s, votes: { ...s.votes, [by.id]: action.target } };
+					return { ok: true, state: allVoted(next) ? revealed(next) : next };
+				}
+				case 'reveal':
+					if (!by.isHost || s.phase !== 'voting') return refuse('só o anfitrião, na votação');
+					return { ok: true, state: revealed(s) };
+				default:
+					return refuse('ação fora de hora');
+			}
 		},
 
-		leave: (s) => s,
+		leave(s, playerId) {
+			if (!s.players.some((p) => p.id === playerId && !p.left)) return s;
+			const votes = { ...s.votes };
+			delete votes[playerId];
+			const next: ImpostorSalaState = {
+				...s,
+				votes,
+				players: s.players.map((p) => (p.id === playerId ? { ...p, left: true } : p))
+			};
+			if (next.phase !== 'talking' && next.phase !== 'voting') return next;
+			// Sem o impostor não há o que adivinhar; com menos de 3, não há jogo.
+			if (playerId === next.impostorId || receivers(next).length < MIN_RECEIVERS) return revealed(next);
+			if (next.phase === 'voting' && allVoted(next)) return revealed(next);
+			return next;
+		},
 
-		finish: (s) => s,
+		finish(s) {
+			if (s.phase === 'talking' || s.phase === 'voting') return revealed(s);
+			return s;
+		},
 
 		view(s, viewer) {
 			const me = s.players.find((p) => p.id === viewer.id);

@@ -163,3 +163,124 @@ test('parseCarry devolve sempre null', () => {
 	assert.equal(mod.parseCarry({ round: 1, turn: 1, used: [] }), null);
 });
 
+
+// Votação, saída e encerrar
+
+/** Conversa com o impostor fixado em `impostor`; o anfitrião é 'a'. */
+const talking = (ids: string[], impostor: string) => withImpostor(start(ids), impostor);
+const voting = (ids: string[], impostor: string) => act(talking(ids, impostor), host('a'), { type: 'open-vote' });
+const vote = (target: string): Move => ({ type: 'vote', target });
+
+test('open-vote: só o anfitrião, só na conversa', () => {
+	const s = talking(['a', 'b', 'c'], 'b');
+	refused(s, guest('b'), { type: 'open-vote' });
+	const v = act(s, host('a'), { type: 'open-vote' });
+	assert.equal(v.phase, 'voting');
+	assert.equal(v.turn, s.turn + 1);
+	refused(v, host('a'), { type: 'open-vote' });
+});
+
+test('vote: pode votar em si mesmo e trocar o voto', () => {
+	let s = voting(['a', 'b', 'c', 'd'], 'b');
+	s = act(s, guest('a'), vote('a'));
+	assert.deepEqual(s.votes, { a: 'a' });
+	s = act(s, guest('a'), vote('b'));
+	assert.deepEqual(s.votes, { a: 'b' });
+	assert.equal(s.phase, 'voting');
+});
+
+test('vote: revela sozinho quando todos votam', () => {
+	let s = voting(['a', 'b', 'c'], 'b');
+	s = act(s, guest('a'), vote('b'));
+	s = act(s, guest('b'), vote('c'));
+	assert.equal(s.phase, 'voting');
+	s = act(s, guest('c'), vote('b'));
+	assert.equal(s.phase, 'reveal');
+	assert.ok(mod.isOver(s));
+});
+
+test('vote: só quem está na rodada, em quem está na rodada, na votação', () => {
+	const s = voting(['a', 'b', 'c'], 'b');
+	refused(s, guest('a'), vote('z'));
+	refused(s, guest('z'), vote('a'));
+	refused(talking(['a', 'b', 'c'], 'b'), guest('a'), vote('b'));
+});
+
+test('reveal: só o anfitrião, na votação', () => {
+	let s = voting(['a', 'b', 'c'], 'b');
+	s = act(s, guest('b'), vote('a'));
+	refused(s, guest('b'), { type: 'reveal' });
+	refused(talking(['a', 'b', 'c'], 'b'), host('a'), { type: 'reveal' });
+	const r = act(s, host('a'), { type: 'reveal' });
+	assert.equal(r.phase, 'reveal');
+	assert.equal(r.turn, s.turn + 1);
+});
+
+test('turn velho é recusado', () => {
+	const s = talking(['a', 'b', 'c'], 'b');
+	assert.equal(mod.act(s, host('a'), { type: 'open-vote', turn: s.turn - 1 }, ctx()).ok, false);
+	const v = act(s, host('a'), { type: 'open-vote' });
+	assert.equal(mod.act(v, guest('b'), { type: 'vote', target: 'a', turn: s.turn }, ctx()).ok, false);
+});
+
+test('view: voto próprio, quem já votou e nada mais', () => {
+	const s = act(voting(['a', 'b', 'c'], 'b'), guest('a'), vote('b'));
+	assert.equal(mod.view(s, guest('a')).myVote, 'b');
+	const vc = mod.view(s, guest('c'));
+	assert.equal(vc.myVote, null);
+	assert.equal(vc.players.find((p) => p.id === 'a')?.voted, true);
+	assert.equal(vc.players.find((p) => p.id === 'c')?.voted, false);
+	assert.equal(vc.votes, null);
+	assert.equal(vc.impostorId, null);
+});
+
+test('view na revelação mostra par, impostor e votos', () => {
+	let s = voting(['a', 'b', 'c'], 'b');
+	s = act(s, guest('a'), vote('b'));
+	s = act(s, host('a'), { type: 'reveal' });
+	const v = mod.view(s, guest('c'));
+	assert.deepEqual(v.pair, s.pair);
+	assert.equal(v.impostorId, 'b');
+	assert.deepEqual(v.votes, { a: 'b' });
+});
+
+test('leave: apaga o voto de quem saiu e revela se o resto já votou', () => {
+	let s = voting(['a', 'b', 'c', 'd'], 'a');
+	s = act(s, guest('d'), vote('a'));
+	s = mod.leave(s, 'd');
+	assert.equal(Object.hasOwn(s.votes, 'd'), false);
+	assert.equal(s.players.find((p) => p.id === 'd')?.left, true);
+	assert.equal(s.phase, 'voting');
+	refused(s, guest('b'), vote('d'));
+
+	let t = voting(['a', 'b', 'c', 'd'], 'a');
+	t = act(t, guest('a'), vote('b'));
+	t = act(t, guest('b'), vote('a'));
+	t = act(t, guest('c'), vote('a'));
+	assert.equal(t.phase, 'voting');
+	t = mod.leave(t, 'd');
+	assert.equal(t.phase, 'reveal');
+});
+
+test('leave: impostor saindo revela na hora', () => {
+	const s = mod.leave(talking(['a', 'b', 'c', 'd'], 'a'), 'a');
+	assert.equal(s.phase, 'reveal');
+	assert.equal(s.players.find((p) => p.id === 'a')?.left, true);
+});
+
+test('leave: sobrando menos de 3 com palavra revela', () => {
+	assert.equal(mod.leave(talking(['a', 'b', 'c'], 'a'), 'b').phase, 'reveal');
+	assert.equal(mod.leave(talking(['a', 'b', 'c', 'd'], 'a'), 'b').phase, 'talking');
+});
+
+test('leave depois da revelação só marca quem saiu', () => {
+	const r = act(voting(['a', 'b', 'c'], 'b'), host('a'), { type: 'reveal' });
+	const s = mod.leave(r, 'c');
+	assert.equal(s.phase, 'reveal');
+	assert.equal(s.players.find((p) => p.id === 'c')?.left, true);
+});
+
+test('finish: conversa e votação viram revelação', () => {
+	assert.equal(mod.finish(talking(['a', 'b', 'c'], 'b')).phase, 'reveal');
+	assert.equal(mod.finish(voting(['a', 'b', 'c'], 'b')).phase, 'reveal');
+});
