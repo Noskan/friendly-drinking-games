@@ -111,9 +111,10 @@ export class Sala extends Server<Env> {
 			if (result.kicked.includes(conn.id)) this.#end(conn, 'removed');
 			else if (result.replaced.includes(conn.id)) this.#end(conn, 'replaced');
 		}
+		const now = Date.now();
 		for (const conn of this.getConnections()) {
 			if (conn.readyState !== WebSocket.OPEN) continue;
-			this.#send(conn, { t: 'state', state: roomSnapshot(result.state, conn.id, module) });
+			this.#send(conn, { t: 'state', state: roomSnapshot(result.state, conn.id, module, now) });
 		}
 	}
 

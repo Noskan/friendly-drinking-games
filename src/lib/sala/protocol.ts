@@ -66,6 +66,8 @@ export interface RoomSnapshot<View = unknown> {
 	members: MemberView[];
 	settings: unknown;
 	game: View | null;
+	/** Hora do servidor no envio (ms): os celulares acertam o relógio por ela. */
+	now: number;
 }
 
 export type ServerMessage = { t: 'state'; state: RoomSnapshot } | { t: 'error'; code: RoomErrorCode };

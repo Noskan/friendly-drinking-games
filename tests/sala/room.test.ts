@@ -303,15 +303,16 @@ test('connect/disconnect alternam connected', () => {
 test('roomSnapshot: me pelo clientId, nenhum clientId no snapshot, view com isHost', () => {
 	let room = presence(roomWith('Ana', 'Beto'), 'c2', 'disconnect');
 	room = send(room, 'c9', join('Beto', true)).state;
-	assert.equal(roomSnapshot(room, 'c1', fakeModule).game, null);
+	assert.equal(roomSnapshot(room, 'c1', fakeModule, 1234).game, null);
 	room = send(room, 'c1', { t: 'start' }).state;
 	const [ana, beto] = ids(room, 'Ana', 'Beto');
 
-	const host = roomSnapshot(room, 'c1', fakeModule);
+	const host = roomSnapshot(room, 'c1', fakeModule, 1234);
+	assert.equal(host.now, 1234);
 	assert.equal(host.me, ana);
 	assert.deepEqual((host.game as { viewer: unknown }).viewer, { id: ana, isHost: true });
 
-	const betoView = roomSnapshot(room, 'c9', fakeModule);
+	const betoView = roomSnapshot(room, 'c9', fakeModule, 1234);
 	assert.equal(betoView.me, beto);
 	assert.deepEqual((betoView.game as { viewer: unknown }).viewer, { id: beto, isHost: false });
 	assert.ok(betoView.members.every((m) => !('clientId' in m)));
@@ -319,7 +320,7 @@ test('roomSnapshot: me pelo clientId, nenhum clientId no snapshot, view com isHo
 	const json = JSON.stringify(betoView);
 	for (const secret of ['c1', 'c2', 'c9']) assert.ok(!json.includes(`"${secret}"`), secret);
 
-	const outsider = roomSnapshot(room, 'zz', fakeModule);
+	const outsider = roomSnapshot(room, 'zz', fakeModule, 1234);
 	assert.equal(outsider.me, null);
 	assert.deepEqual((outsider.game as { viewer: unknown }).viewer, { id: '', isHost: false });
 	assert.equal(outsider.code, 'KQUW');

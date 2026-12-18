@@ -2,6 +2,7 @@
 // filtrado para este celular), então a página só lê `snapshot` e manda mensagens com `send`.
 import PartySocket from 'partysocket';
 import { SALA_HOST } from '$app/env/public';
+import { addClockSample, clockOffset, type ClockSample } from './clock.ts';
 import {
 	PROTOCOL_VERSION,
 	ROOM_PARTY,
@@ -59,6 +60,8 @@ export class SalaClient<View = unknown> {
 	#onerror?: (code: RoomErrorCode) => void;
 	/** Só a primeira conexão cria: numa reconexão a sala já existe e `create` daria `taken`. */
 	#create: RoomGameId | undefined;
+	/** Medidas da diferença entre o relógio do servidor e o deste celular. */
+	#clock: ClockSample[] = [];
 
 	constructor(options: SalaClientOptions) {
 		this.code = options.code;
@@ -88,6 +91,10 @@ export class SalaClient<View = unknown> {
 		const msg = parseServerMessage(raw);
 		if (!msg) return;
 		if (msg.t === 'state') {
+			const at = Date.now();
+			if (typeof msg.state.now === 'number') {
+				this.#clock = addClockSample(this.#clock, { at, offset: msg.state.now - at });
+			}
 			this.snapshot = msg.state as RoomSnapshot<View>;
 			return;
 		}
@@ -104,6 +111,11 @@ export class SalaClient<View = unknown> {
 		if (this.status !== 'open') return false;
 		this.#socket.send(JSON.stringify(msg));
 		return true;
+	}
+
+	/** Hora do servidor agora (ms), pelo relógio deste celular acertado. Sem medida ainda, a hora do celular. */
+	serverNow(): number {
+		return Date.now() + clockOffset(this.#clock);
 	}
 
 	clearError() {
