@@ -19,6 +19,7 @@
 	import type { PaletaModeId, SwatchProps } from '#lib/games/paleta/types.ts';
 	import { pageTitle } from '#lib/site.ts';
 	import { listItem, screenIn, screenOut, settleTaps } from '#lib/utils/motion.ts';
+	import { keepScreenOn } from '#lib/utils/wakeLock.ts';
 
 	const info = getGame('paleta');
 	const game = new PaletaGame();
@@ -121,28 +122,8 @@
 
 	// Tela acesa durante a partida: entre um ajuste e o próximo passam ~14s sem toque.
 	$effect(() => {
-		if (game.stage !== 'playing' || !('wakeLock' in navigator)) return;
-		let active = true;
-		let sentinel: WakeLockSentinel | null = null;
-		const request = () =>
-			navigator.wakeLock
-				.request('screen')
-				.then((s) => {
-					if (active) sentinel = s;
-					else void s.release();
-				})
-				.catch(() => {});
-		// O navegador solta a trava quando a aba some; ao voltar, pede de novo.
-		const onVisibility = () => {
-			if (document.visibilityState === 'visible' && (!sentinel || sentinel.released)) void request();
-		};
-		void request();
-		document.addEventListener('visibilitychange', onVisibility);
-		return () => {
-			active = false;
-			document.removeEventListener('visibilitychange', onVisibility);
-			sentinel?.release().catch(() => {});
-		};
+		if (game.stage !== 'playing') return;
+		return keepScreenOn();
 	});
 	const points = (n: number) => n.toLocaleString('pt-BR');
 	const isLastRound = $derived(game.round + 1 >= game.rounds);
