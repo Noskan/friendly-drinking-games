@@ -24,7 +24,8 @@ npm run preview  # serve build/ localmente
 Rode `npm run check` e `npm run build` antes de dar uma tarefa por concluída.
 
 Testes de funções puras rodam direto no Node 24 (`node --test`, sem dependência): `npm run paleta:test`
-(`tests/paleta/`) e `npm run escudos:test` (`scripts/escudos/`). Ficam fora de `src/` porque o
+(`tests/paleta/`), `npm run previews:test` (`tests/previews/`, roteiros das prévias da home) e
+`npm run escudos:test` (`scripts/escudos/`). Ficam fora de `src/` porque o
 `svelte-check` não tem os tipos do Node. Figuras do Paleta (SVGs do Wikimedia Commons), mesmo código para as
 duas coleções: `npm run escudos:baixar` e `escudos:processar` (fonte em `scripts/escudos/fontes.json`);
 `npm run marcas:baixar` e `marcas:processar` (fonte em `scripts/marcas/fontes.json`). Em `fontes.json`, `tones`

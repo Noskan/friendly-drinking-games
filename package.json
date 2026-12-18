@@ -18,6 +18,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"paleta:test": "node --test tests/paleta/*.test.ts",
+		"previews:test": "node --test tests/previews/*.test.ts",
 		"escudos:test": "node --test scripts/escudos/*.test.ts",
 		"escudos:baixar": "node scripts/escudos/baixar.ts escudos",
 		"escudos:processar": "node scripts/escudos/processar.ts escudos",
