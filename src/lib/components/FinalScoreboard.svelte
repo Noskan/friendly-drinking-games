@@ -14,13 +14,15 @@
 		formatScore?: (entry: ScoreEntry) => string;
 		/** Coluna de pontos com marcação (ex.: copinhos de vida). Tem prioridade sobre formatScore. */
 		score?: Snippet<[ScoreEntry]>;
+		/** Nome de quem está vendo, para marcar a linha (sala: cada um no seu celular). */
+		me?: string;
 		/** Sem ele, não mostra "Jogar de novo" (ex.: numa sala, só o anfitrião recomeça). */
 		onplayagain?: () => void;
 		/** Se informado, mostra o botão para voltar ao setup de jogadores. */
 		onchangeplayers?: () => void;
 	}
 
-	let { entries, maxScore, formatScore, score, onplayagain, onchangeplayers }: Props = $props();
+	let { entries, maxScore, formatScore, score, me, onplayagain, onchangeplayers }: Props = $props();
 
 	const ranked = $derived(rankEntries(entries));
 	const winners = $derived(ranked.filter((entry) => entry.rank === 1));
@@ -65,6 +67,7 @@
 						<span class="visually-hidden">{entry.rank}º lugar:</span>
 					</span>
 					<span class="name">{entry.name}</span>
+					{#if entry.name === me}<Chip color="blue">você</Chip>{/if}
 					<span class="score">
 						{#if score}
 							{@render score(entry)}

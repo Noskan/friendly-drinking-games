@@ -286,7 +286,7 @@ export function syncPresence(state: RoomState, liveClientIds: ReadonlySet<string
 	};
 }
 
-export function roomSnapshot(state: RoomState, clientId: string, module: AnyGameModule): RoomSnapshot {
+export function roomSnapshot(state: RoomState, clientId: string, module: AnyGameModule, now: number): RoomSnapshot {
 	const me = state.members.find((m) => m.clientId === clientId)?.id ?? null;
 	const isHost = me !== null && me === state.hostId;
 	return {
@@ -297,7 +297,8 @@ export function roomSnapshot(state: RoomState, clientId: string, module: AnyGame
 		me,
 		members: state.members.map(({ id, name, connected, waiting }) => ({ id, name, connected, waiting })),
 		settings: state.settings,
-		game: state.game === null ? null : module.view(state.game, { id: me ?? '', isHost })
+		game: state.game === null ? null : module.view(state.game, { id: me ?? '', isHost }),
+		now
 	};
 }
 

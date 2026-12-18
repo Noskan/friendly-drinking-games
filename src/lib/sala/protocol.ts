@@ -8,7 +8,7 @@ export const MAX_MEMBERS = 12;
 /** Tamanho máximo de um nome (o cadastro de jogadores usa o mesmo limite). */
 export const MAX_NAME_LENGTH = 20;
 
-const ROOM_GAME_IDS = ['chutometro', 'impostor'] as const;
+const ROOM_GAME_IDS = ['chutometro', 'impostor', 'paleta'] as const;
 /** Jogos que rodam em sala no servidor. */
 export type RoomGameId = (typeof ROOM_GAME_IDS)[number];
 
@@ -66,6 +66,8 @@ export interface RoomSnapshot<View = unknown> {
 	members: MemberView[];
 	settings: unknown;
 	game: View | null;
+	/** Hora do servidor no envio (ms): os celulares acertam o relógio por ela. */
+	now: number;
 }
 
 export type ServerMessage = { t: 'state'; state: RoomSnapshot } | { t: 'error'; code: RoomErrorCode };

@@ -1,9 +1,9 @@
-import type { Snippet } from 'svelte';
 import type { Rng } from '#lib/utils/random.ts';
 import type { FiguraCollection } from './validarFiguras.ts';
 
-// Tipos do Paleta. Só tipos: os arquivos puros (color, code, modes, timeline) rodam direto no Node
-// nos testes, então nada de enum/namespace aqui.
+// Tipos do Paleta. Só tipos: os arquivos puros (color, modes, timeline, module) rodam direto no Node nos
+// testes e no servidor, então nada de enum/namespace nem import do Svelte aqui (o `SwatchProps`, que usa
+// `Snippet`, fica em `swatches.ts`).
 
 /** Cor em HSV, como as barras: `h` em graus [0, 360), `s` e `v` em [0, 1]. */
 export interface Hsv {
@@ -24,9 +24,6 @@ export type ScoreTier = 'teal' | 'yellow' | 'orange';
 /** Modos do Paleta. `brasileirao` (escudos da Série A) e `marcas` (logos) são modos de figura. */
 export type PaletaModeId = 'classico' | 'brasileirao' | 'marcas';
 
-/** Partida com código (relógio fixo, mesmas cores para todos) ou sozinho. */
-export type MatchKind = 'code' | 'solo';
-
 /** Uma rodada sorteada pelo modo. */
 export interface PaletaRound {
 	/** Cor-alvo: é o que a nota compara. */
@@ -43,71 +40,133 @@ export interface FiguraItem {
 	id: string;
 }
 
-/** Tempos de um modo, em ms. `null` = a fase espera o jogador (só no modo sozinho). */
+/** Tempos de um modo no jogo sozinho, em ms (na sala, o anfitrião escolhe memorizar e pintar). */
 export interface ModeTimings {
 	/** "Prepare-se, 3, 2, 1". */
 	countMs: number;
-	/** Memorização; 0 = o modo não tem essa fase. */
+	/** Memorização; 0 = o modo não tem essa fase (nem na sala). */
 	showMs: number;
-	adjustMs: { code: number; solo: number | null };
-	resultMs: { code: number; solo: number | null };
 }
 
 /** Lógica de um modo: sorteio, tempos e limites. O desenho fica num componente à parte. */
 export interface PaletaModeLogic {
 	id: PaletaModeId;
-	/** Nome no card de escolha e na tela do código. */
+	/** Nome no card de escolha e no resumo da sala. */
 	name: string;
 	/** Uma linha no card de escolha. */
 	blurb: string;
-	/** Número do modo dentro do código da partida. Nunca reaproveitar. */
-	codeIndex: number;
 	maxRounds: number;
 	timings: ModeTimings;
 	/** Sorteia as rodadas e a posição inicial das barras. Mesmo `rng`, mesmo resultado. */
 	draw(rounds: number, rng: Rng): { rounds: PaletaRound[]; starts: Hsv[] };
 }
 
-/** O que o código da partida carrega. */
-export interface MatchCode {
-	version: number;
-	modeIndex: number;
-	rounds: number;
-	seed: number;
-}
-
-export type DecodeResult = { ok: true; code: MatchCode } | { ok: false; reason: 'invalid' | 'version' };
-
 /** Fases de uma rodada, na ordem. `show` (memorização) só existe se o modo tiver `showMs > 0`. */
 export type RoundPhase = 'count' | 'show' | 'adjust' | 'result';
 
-/** Onde a partida está. `round` começa em 0; no `summary`, `round` = total e `remainingMs` = 0. */
-export interface TimelinePoint {
-	phase: RoundPhase | 'summary';
-	round: number;
-	remainingMs: number;
+/** Telas do jogo sozinho fora da rodada, mais `playing` (dentro da partida a tela é a fase). */
+export type PaletaStage = 'setup' | 'playing';
+
+/** O que a tela do jogo sozinho mostra. */
+export type PaletaScreen = 'setup' | RoundPhase | 'summary';
+
+// Sala (cada um no seu celular). Estado e visão são JSON puro: vão para o storage da sala e pela rede.
+
+/** O que o anfitrião escolhe na espera. Tempos em ms. */
+export interface PaletaSalaSettings {
+	mode: PaletaModeId;
+	rounds: number;
+	/** Memorizar (só vale no Clássico). */
+	showMs: number;
+	/** Pintar. */
+	adjustMs: number;
 }
 
-/** Telas fora da rodada, mais `playing` (dentro da partida a tela é a fase do relógio). */
-export type PaletaStage = 'home' | 'setup-solo' | 'setup-code' | 'created' | 'join' | 'ready' | 'playing';
+export interface PaletaSalaPlayer {
+	id: string;
+	name: string;
+	/** Saiu da sala durante a partida: some das rodadas seguintes e do placar. */
+	left: boolean;
+}
 
-/** O que a página mostra. */
-export type PaletaScreen = Exclude<PaletaStage, 'playing'> | RoundPhase | 'summary';
+/** `round` é o índice da rodada aberta: ação atrasada de outra rodada é recusada. */
+export type PaletaSalaAction = { type: 'lock'; round: number; guess: Hsv } | { type: 'close'; round: number };
 
-/** Por que o código digitado não entrou. */
-export type CodeError = 'invalid' | 'version';
+/** Uma rodada sorteada no `start`. */
+export interface PaletaSalaRound {
+	target: Rgb8;
+	item: FiguraItem | null;
+	label: string | null;
+	/** Posição inicial das barras, a mesma para todos. */
+	start: Hsv;
+}
 
-/** Props do componente que desenha a cor de um modo (prévia, memorização, resultado, resumo). */
-export interface SwatchProps {
-	/** Cor em CSS, de `rgb8ToCss`. */
-	color: string;
-	/** Dados extras da rodada (modos de figura: qual SVG). */
-	item?: unknown;
-	/**
-	 * `big`: ocupa o espaço do pai. `mini`: pedaço do par na linha do resumo. `demo`: miniatura da prévia
-	 * do modo, com borda fina, ocupando o espaço do pai.
-	 */
-	size: 'big' | 'mini' | 'demo';
-	/** Conteúdo por cima da cor (ex.: Chip "Decore essa cor"). */
-	children?: Snippet;
+export interface PaletaSalaClosed {
+	/** Hora do servidor em que a rodada fechou: o resultado começa aí. */
+	closedAt: number;
+	guesses: Record<string, Rgb8>;
+	scores: Record<string, number>;
+}
+
+export interface PaletaSalaState {
+	mode: PaletaModeId;
+	/** Efetivo: 0 nos modos sem memorização. */
+	showMs: number;
+	adjustMs: number;
+	startedAt: number;
+	plan: PaletaSalaRound[];
+	players: PaletaSalaPlayer[];
+	/** Rodadas fechadas, em ordem. A rodada aberta é a de índice `closed.length`. */
+	closed: PaletaSalaClosed[];
+	/** Palpites já travados na rodada aberta. */
+	open: Record<string, Rgb8>;
+	/** O anfitrião encerrou. */
+	finished: boolean;
+}
+
+export interface PaletaSalaOpenView {
+	index: number;
+	/** Hora do servidor do começo da contagem. */
+	startsAt: number;
+	item: FiguraItem | null;
+	label: string | null;
+	start: Hsv;
+	/** Só no Clássico (o celular agenda a memorização); null nos modos de figura. */
+	target: Rgb8 | null;
+	/** Quem já travou, na ordem dos jogadores. */
+	locked: string[];
+}
+
+export interface PaletaSalaResult {
+	id: string;
+	guess: Rgb8;
+	/** 1 = mais perto da cor certa; empate divide a posição (1, 1, 3). */
+	position: number;
+}
+
+export interface PaletaSalaClosedView {
+	index: number;
+	closedAt: number;
+	target: Rgb8;
+	item: FiguraItem | null;
+	label: string | null;
+	/** Ordenado pela posição (empate na ordem de entrada). */
+	results: PaletaSalaResult[];
+}
+
+export interface PaletaSalaView {
+	mode: PaletaModeId;
+	rounds: number;
+	showMs: number;
+	adjustMs: number;
+	startedAt: number;
+	players: PaletaSalaPlayer[];
+	/** Id de quem vê, ou null para quem não joga esta partida. */
+	me: string | null;
+	/** Null quando a partida acabou. */
+	open: PaletaSalaOpenView | null;
+	closed: PaletaSalaClosedView[];
+	/** Só quando a partida acabou: soma das notas de quem não saiu. */
+	totals: { id: string; score: number }[] | null;
+	finished: boolean;
 }

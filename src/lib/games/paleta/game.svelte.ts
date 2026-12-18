@@ -1,53 +1,46 @@
 import type { Rng } from '#lib/utils/random.ts';
-import { createSeededRng } from '#lib/utils/seeded.ts';
-import { CODE_VERSION, decodeMatchCode, encodeMatchCode, randomMatchSeed } from './code.ts';
+import { getMode } from './catalog.ts';
 import { hsvToRgb8, scoreColors } from './color.ts';
-import { classicMode, DEFAULT_ROUNDS, getMode, getModeByCodeIndex, MIN_ROUNDS } from './modes.ts';
-import { adjustsFinished, phaseAt, phaseSequence } from './timeline.ts';
+import { DEFAULT_ROUNDS, MIN_ROUNDS } from './modes.ts';
+import { phaseSequence } from './timeline.ts';
 import type {
-	CodeError,
 	Hsv,
-	MatchKind,
 	PaletaModeId,
 	PaletaModeLogic,
 	PaletaRound,
 	PaletaScreen,
 	PaletaStage,
 	Rgb8,
-	RoundPhase,
-	TimelinePoint
+	RoundPhase
 } from './types.ts';
 
 interface PaletaGameOptions {
-	/**
-	 * Relógio em ms. Padrão: `Date.now()`, que segue andando com o celular dormindo; `performance.now()`
-	 * pode parar durante o sono do aparelho e deixar o celular atrasado em relação ao grupo.
-	 */
+	/** Relógio em ms. Padrão: `Date.now()`. */
 	clock?: () => number;
-	/** Sorteio do modo sozinho e da semente de partidas novas. Padrão: `Math.random`. */
+	/** Sorteio das rodadas. Padrão: `Math.random`. */
 	random?: Rng;
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+/** Onde a partida está. `round` começa em 0; no `summary`, `round` = total e `remainingMs` = 0. */
+interface SoloPoint {
+	phase: RoundPhase | 'summary';
+	round: number;
+	remainingMs: number;
+}
+
 /**
- * Estado de uma partida do Paleta. Cada ação só vale no estado certo e ignora o resto, o que também
- * protege contra toque duplo.
- *
- * Partida com código: a fase é função do tempo desde o "Começar" (`phaseAt`); a página chama
- * `tick()` a cada quadro. Sozinho: contagem e memorização têm tempo; ajuste e resultado esperam o
- * jogador (`lock()`, `next()`).
+ * Partida do Paleta jogada sozinho. Contagem e memorização têm tempo; ajuste e resultado esperam o jogador
+ * (`lock()`, `next()`). A página chama `tick()` a cada quadro. Cada ação só vale no estado certo e ignora o
+ * resto, o que também protege contra toque duplo.
  */
 export class PaletaGame {
-	stage = $state<PaletaStage>('home');
-	kind = $state<MatchKind>('solo');
-	mode = $state.raw<PaletaModeLogic>(classicMode);
+	stage = $state<PaletaStage>('setup');
+	mode = $state.raw<PaletaModeLogic>(getMode('classico'));
 	/** Valor do slider de rodadas e total de rodadas da partida. */
 	rounds = $state(DEFAULT_ROUNDS);
-	code = $state<string | null>(null);
-	codeError = $state<CodeError | null>(null);
 	guess = $state<Hsv>({ h: 0, s: 0.5, v: 0.5 });
-	locked = $state(false);
 	guesses = $state<Rgb8[]>([]);
 	scores = $state<number[]>([]);
 	now = $state(0);
@@ -55,14 +48,8 @@ export class PaletaGame {
 
 	#clock: () => number;
 	#random: Rng;
-	#seed = 0;
-	/** Instante do "Começar" (partida com código). */
-	#startedAt = $state(0);
-	/** Rodada a que o palpite atual pertence (−1 antes da primeira). */
-	#guessRound = -1;
-	// Modo sozinho
-	#soloPhase = $state<RoundPhase | 'summary'>('count');
-	#soloRound = $state(0);
+	#phase = $state<RoundPhase | 'summary'>('count');
+	#round = $state(0);
 	#phaseStartedAt = $state(0);
 
 	constructor(options: PaletaGameOptions = {}) {
@@ -70,20 +57,15 @@ export class PaletaGame {
 		this.#random = options.random ?? Math.random;
 	}
 
-	point = $derived.by((): TimelinePoint | null => {
+	point = $derived.by((): SoloPoint | null => {
 		if (this.stage !== 'playing') return null;
-		if (this.kind === 'code') {
-			return phaseAt(this.mode.timings, this.rounds, this.now - this.#startedAt);
-		}
-		if (this.#soloPhase === 'summary') return { phase: 'summary', round: this.rounds, remainingMs: 0 };
-		const ms = this.#durationOf(this.#soloPhase);
+		if (this.#phase === 'summary') return { phase: 'summary', round: this.rounds, remainingMs: 0 };
+		const ms = this.#durationOf(this.#phase);
 		const remainingMs = ms === null ? 0 : clamp(ms - (this.now - this.#phaseStartedAt), 0, ms);
-		return { phase: this.#soloPhase, round: this.#soloRound, remainingMs };
+		return { phase: this.#phase, round: this.#round, remainingMs };
 	});
 
-	screen = $derived<PaletaScreen>(
-		this.stage === 'playing' && this.point ? this.point.phase : (this.stage as Exclude<PaletaStage, 'playing'>)
-	);
+	screen = $derived<PaletaScreen>(this.stage === 'playing' && this.point ? this.point.phase : 'setup');
 
 	round = $derived(this.point?.round ?? 0);
 
@@ -109,198 +91,90 @@ export class PaletaGame {
 	/** Partida em andamento: sair perde a partida. */
 	inMatch = $derived(this.stage === 'playing' && this.point?.phase !== 'summary');
 
-	openSolo() {
-		this.#open('setup-solo');
-	}
-
-	openCreate() {
-		this.#open('setup-code');
-	}
-
-	openJoin() {
-		this.#open('join');
-	}
-
-	back() {
-		if (!['setup-solo', 'setup-code', 'created', 'join', 'ready'].includes(this.stage)) return;
-		this.#goHome();
-	}
-
 	/** Escolhe o modo no setup. As rodadas ficam dentro do máximo do modo novo. */
 	setMode(id: PaletaModeId) {
-		if (this.stage !== 'setup-solo' && this.stage !== 'setup-code') return;
+		if (this.stage !== 'setup') return;
 		this.mode = getMode(id);
 		this.rounds = clamp(this.rounds, MIN_ROUNDS, this.mode.maxRounds);
 	}
 
 	setRounds(n: number) {
-		if (this.stage !== 'setup-solo' && this.stage !== 'setup-code') return;
+		if (this.stage !== 'setup') return;
 		this.rounds = clamp(Math.round(n), MIN_ROUNDS, this.mode.maxRounds);
 	}
 
-	startSolo() {
-		if (this.stage !== 'setup-solo') return;
-		this.kind = 'solo';
-		this.#resetMatch(this.mode.draw(this.rounds, this.#random));
+	start() {
+		if (this.stage !== 'setup') return;
+		this.plan = this.mode.draw(this.rounds, this.#random);
+		this.guesses = [];
+		this.scores = [];
 		this.now = this.#clock();
 		this.stage = 'playing';
-		this.#startSoloRound(0);
-	}
-
-	createMatch() {
-		if (this.stage !== 'setup-code') return;
-		this.#seed = randomMatchSeed(this.#random);
-		this.code = encodeMatchCode({
-			version: CODE_VERSION,
-			modeIndex: this.mode.codeIndex,
-			rounds: this.rounds,
-			seed: this.#seed
-		});
-		this.stage = 'created';
-	}
-
-	joinMatch(input: string): boolean {
-		if (this.stage !== 'join') return false;
-		const result = decodeMatchCode(input);
-		if (!result.ok) {
-			this.codeError = result.reason;
-			return false;
-		}
-		const mode = getModeByCodeIndex(result.code.modeIndex);
-		if (!mode || result.code.rounds > mode.maxRounds) {
-			this.codeError = 'invalid';
-			return false;
-		}
-		this.mode = mode;
-		this.rounds = result.code.rounds;
-		this.#seed = result.code.seed;
-		this.code = encodeMatchCode(result.code);
-		this.codeError = null;
-		this.stage = 'ready';
-		return true;
-	}
-
-	begin() {
-		if (this.stage !== 'created' && this.stage !== 'ready') return;
-		this.kind = 'code';
-		this.#resetMatch(this.mode.draw(this.rounds, createSeededRng(this.#seed)));
-		this.#startedAt = this.#clock();
-		this.stage = 'playing';
-		this.tick(this.#startedAt);
+		this.#startRound(0);
 	}
 
 	tick(now: number = this.#clock()) {
 		if (this.stage !== 'playing') return;
 		this.now = now;
-		if (this.kind === 'code') this.#syncCode();
-		else this.#advanceSolo();
+		this.#advance();
 	}
 
 	setGuess(c: Hsv) {
-		if (this.screen !== 'adjust' || this.locked) return;
+		if (this.screen !== 'adjust') return;
 		this.guess = c;
 	}
 
 	lock() {
-		if (this.screen !== 'adjust' || this.locked) return;
-		if (this.kind === 'code') {
-			this.locked = true;
-			return;
-		}
-		this.#record(this.#soloRound, this.guess);
-		this.#enterSolo('result');
+		if (this.screen !== 'adjust') return;
+		const target = this.plan?.rounds[this.#round]?.target;
+		if (!target || this.scores.length !== this.#round) return;
+		const rgb = hsvToRgb8(this.guess);
+		this.guesses.push(rgb);
+		this.scores.push(scoreColors(target, rgb));
+		this.#enter('result');
 	}
 
 	next() {
-		if (this.stage !== 'playing' || this.kind !== 'solo' || this.#soloPhase !== 'result') return;
-		if (this.#soloRound + 1 >= this.rounds) this.#soloPhase = 'summary';
-		else this.#startSoloRound(this.#soloRound + 1);
+		if (this.stage !== 'playing' || this.#phase !== 'result') return;
+		if (this.#round + 1 >= this.rounds) this.#phase = 'summary';
+		else this.#startRound(this.#round + 1);
 	}
 
+	/** Volta à escolha de modo e rodadas. O modo escolhido fica. */
 	playAgain() {
-		this.#goHome();
-	}
-
-	#open(stage: 'setup-solo' | 'setup-code' | 'join') {
-		if (this.stage !== 'home') return;
-		this.codeError = null;
-		this.stage = stage;
-	}
-
-	/** Volta ao início. O modo escolhido fica, para "Jogar de novo" não voltar ao clássico. */
-	#goHome() {
-		this.stage = 'home';
-		this.code = null;
-		this.codeError = null;
-		this.#resetMatch(null);
-	}
-
-	#resetMatch(plan: { rounds: PaletaRound[]; starts: Hsv[] } | null) {
-		this.plan = plan;
+		this.stage = 'setup';
+		this.plan = null;
 		this.guesses = [];
 		this.scores = [];
-		this.locked = false;
-		this.#guessRound = -1;
 	}
 
 	#durationOf(phase: RoundPhase): number | null {
-		return phaseSequence(this.mode.timings, this.kind).find((p) => p.phase === phase)?.ms ?? null;
+		return phaseSequence(this.mode.timings).find((p) => p.phase === phase)?.ms ?? null;
 	}
 
 	#startRound(r: number) {
+		this.#round = r;
 		const start = this.plan?.starts[r];
 		if (start) this.guess = { ...start };
-		this.locked = false;
-		this.#guessRound = r;
+		this.#enter('count');
 	}
 
-	/** Fecha a rodada `i` com o palpite `hsv`. */
-	#record(i: number, hsv: Hsv) {
-		const target = this.plan?.rounds[i]?.target;
-		if (!target || this.scores.length !== i) return;
-		const rgb = hsvToRgb8(hsv);
-		this.guesses.push(rgb);
-		this.scores.push(scoreColors(target, rgb));
-	}
-
-	/** Partida com código: dá nota às rodadas cujo ajuste acabou e entra na rodada do relógio. */
-	#syncCode() {
-		const point = this.point;
-		const plan = this.plan;
-		if (!point || !plan) return;
-		const finished = adjustsFinished(point, this.rounds);
-		while (this.scores.length < finished) {
-			const i = this.scores.length;
-			const start = plan.starts[i];
-			const hsv = i === this.#guessRound ? this.guess : start;
-			if (!hsv) break;
-			this.#record(i, hsv);
-		}
-		if (point.phase !== 'summary' && point.round > this.#guessRound) this.#startRound(point.round);
-	}
-
-	#startSoloRound(r: number) {
-		this.#soloRound = r;
-		this.#startRound(r);
-		this.#enterSolo('count');
-	}
-
-	#enterSolo(phase: RoundPhase | 'summary') {
-		this.#soloPhase = phase;
+	#enter(phase: RoundPhase | 'summary') {
+		this.#phase = phase;
 		this.#phaseStartedAt = this.#clock();
 	}
 
-	/** Sozinho: passa das fases com tempo (contagem, memorização) quando o tempo acaba. */
-	#advanceSolo() {
-		const sequence = phaseSequence(this.mode.timings, 'solo');
+	/** Passa das fases com tempo (contagem, memorização) quando o tempo acaba. */
+	#advance() {
+		const sequence = phaseSequence(this.mode.timings);
 		for (;;) {
-			const index = sequence.findIndex((p) => p.phase === this.#soloPhase);
+			const index = sequence.findIndex((p) => p.phase === this.#phase);
 			const current = sequence[index];
 			const following = sequence[index + 1];
 			if (!current || current.ms === null || !following) return;
 			if (this.now - this.#phaseStartedAt < current.ms) return;
 			this.#phaseStartedAt += current.ms;
-			this.#soloPhase = following.phase;
+			this.#phase = following.phase;
 		}
 	}
 }

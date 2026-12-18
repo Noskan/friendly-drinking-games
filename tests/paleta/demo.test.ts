@@ -63,7 +63,6 @@ test('pickDemo: clássico sorteia uma cor da faixa do jogo', () => {
 test('pickDemo: modo de figura traz a figura e a cor dela', () => {
 	const mode = createFigurasMode({
 		id: 'brasileirao',
-		codeIndex: 1,
 		name: 'Teste',
 		blurb: 'Teste',
 		collection: 'escudos',
