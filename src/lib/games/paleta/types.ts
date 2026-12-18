@@ -103,8 +103,11 @@ export interface SwatchProps {
 	color: string;
 	/** Dados extras da rodada (modos de figura: qual SVG). */
 	item?: unknown;
-	/** `big`: ocupa o espaço do pai. `mini`: pedaço do par na linha do resumo. */
-	size: 'big' | 'mini';
+	/**
+	 * `big`: ocupa o espaço do pai. `mini`: pedaço do par na linha do resumo. `demo`: miniatura da prévia
+	 * do modo, com borda fina, ocupando o espaço do pai.
+	 */
+	size: 'big' | 'mini' | 'demo';
 	/** Conteúdo por cima da cor (ex.: Chip "Decore essa cor"). */
 	children?: Snippet;
 }

@@ -10,13 +10,15 @@
 	import { getGame } from '#lib/games/index.ts';
 	import ClassicSwatch from '#lib/games/paleta/ClassicSwatch.svelte';
 	import FiguraSwatch, { preloadFiguras } from '#lib/games/paleta/FiguraSwatch.svelte';
-	import { hsvToRgb8, rgb8ToCss, scoreReaction, scoreTier } from '#lib/games/paleta/color.ts';
+	import ModeDemo from '#lib/games/paleta/ModeDemo.svelte';
+	import { HUE_TRACK, hsvToRgb8, rgb8ToCss, scoreReaction, scoreTier } from '#lib/games/paleta/color.ts';
+	import { pickDemo } from '#lib/games/paleta/demo.ts';
 	import { PaletaGame } from '#lib/games/paleta/game.svelte.ts';
 	import { MIN_ROUNDS, MODES } from '#lib/games/paleta/modes.ts';
 	import { countdownLabel, formatSeconds } from '#lib/games/paleta/timeline.ts';
 	import type { PaletaModeId, SwatchProps } from '#lib/games/paleta/types.ts';
 	import { pageTitle } from '#lib/site.ts';
-	import { screenIn, screenOut, settleTaps } from '#lib/utils/motion.ts';
+	import { listItem, screenIn, screenOut, settleTaps } from '#lib/utils/motion.ts';
 
 	const info = getGame('paleta');
 	const game = new PaletaGame();
@@ -37,6 +39,13 @@
 	$effect(() => {
 		const plan = game.plan;
 		if (plan) preloaders[game.mode.id]?.(plan.rounds.map((r) => r.item));
+	});
+
+	/** Prévia de cada modo na tela de escolha: um exemplo sorteado a cada carregamento da página. */
+	const demos = new Map(MODES.map((mode) => [mode.id, pickDemo(mode, Math.random)]));
+	$effect(() => {
+		if (game.screen !== 'setup-solo' && game.screen !== 'setup-code') return;
+		for (const [id, demo] of demos) preloaders[id]?.([demo.item]);
 	});
 
 	/** Dentro da partida a tela muda a cada fase e a cada rodada. */
@@ -143,7 +152,6 @@
 	const satValue = $derived(Math.round(game.guess.s * 100));
 	const briValue = $derived(Math.round(game.guess.v * 100));
 	const hsvCss = (h: number, s: number, v: number) => rgb8ToCss(hsvToRgb8({ h, s, v }));
-	const HUE_TRACK = 'linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)';
 	const satTrack = $derived(
 		`linear-gradient(to right, ${hsvCss(game.guess.h, 0, game.guess.v)}, ${hsvCss(game.guess.h, 1, game.guess.v)})`
 	);
@@ -218,21 +226,29 @@
 						<legend class="label">Modo</legend>
 						{#each MODES as mode (mode.id)}
 							{@const selected = game.mode.id === mode.id}
-							<label class={['mode', { selected }]}>
-								<input
-									class="visually-hidden"
-									type="radio"
-									name="paleta-mode"
-									value={mode.id}
-									checked={selected}
-									onchange={() => game.setMode(mode.id)}
-								/>
-								<span class="mode-dot" aria-hidden="true"></span>
-								<span class="mode-text">
-									<span class="mode-name">{mode.name}</span>
-									<span class="mode-blurb">{mode.blurb}</span>
-								</span>
-							</label>
+							{@const demo = demos.get(mode.id)}
+							<div class={['mode', { selected }]}>
+								<label class="mode-choice">
+									<input
+										class="visually-hidden"
+										type="radio"
+										name="paleta-mode"
+										value={mode.id}
+										checked={selected}
+										onchange={() => game.setMode(mode.id)}
+									/>
+									<span class="mode-dot" aria-hidden="true"></span>
+									<span class="mode-text">
+										<span class="mode-name">{mode.name}</span>
+										<span class="mode-blurb">{mode.blurb}</span>
+									</span>
+								</label>
+								{#if selected && demo}
+									<div class="mode-demo" transition:listItem>
+										<ModeDemo swatch={swatches[mode.id]} {demo} />
+									</div>
+								{/if}
+							</div>
 						{/each}
 					</fieldset>
 					<div class="field">
@@ -581,16 +597,25 @@
 	}
 
 	.mode {
+		--dot-size: 1.25rem;
+		background: var(--white);
+		border: var(--border);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow-sm);
+	}
+
+	.mode-choice {
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
 		min-height: var(--tap-size);
 		padding: var(--space-3) var(--space-4);
-		background: var(--white);
-		border: var(--border);
-		border-radius: var(--radius);
-		box-shadow: var(--shadow-sm);
 		cursor: pointer;
+	}
+
+	/* Prévia só no modo escolhido, alinhada ao texto. O espaço fica no padding para o slide levar junto. */
+	.mode-demo {
+		padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + var(--dot-size) + var(--space-3));
 	}
 
 	.mode.selected {
@@ -604,8 +629,8 @@
 
 	.mode-dot {
 		flex-shrink: 0;
-		width: 1.25rem;
-		height: 1.25rem;
+		width: var(--dot-size);
+		height: var(--dot-size);
 		background: var(--white);
 		border: var(--border-thin);
 		border-radius: var(--radius-pill);
