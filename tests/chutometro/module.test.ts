@@ -33,16 +33,20 @@ function start(...ids: string[]): ChutometroState {
 	);
 }
 
-function act(state: ChutometroState, by: Viewer, action: ChutometroAction): ChutometroState {
-	const r = mod.act(state, by, action, ctx());
-	assert.ok(r.ok, `ação recusada: ${JSON.stringify(action)}`);
+/** Ação sem o turn: os helpers usam o da pergunta na tela, como a página faz. */
+type Move = { type: 'guess'; value: number } | { type: 'reveal' } | { type: 'skip' } | { type: 'next' };
+const onTurn = (state: ChutometroState, move: Move): ChutometroAction => ({ ...move, turn: state.turn });
+
+function act(state: ChutometroState, by: Viewer, move: Move): ChutometroState {
+	const r = mod.act(state, by, onTurn(state, move), ctx());
+	assert.ok(r.ok, `ação recusada: ${JSON.stringify(move)}`);
 	return r.state;
 }
 
-const refused = (state: ChutometroState, by: Viewer, action: ChutometroAction) =>
-	assert.equal(mod.act(state, by, action, ctx()).ok, false, JSON.stringify(action));
+const refused = (state: ChutometroState, by: Viewer, move: Move) =>
+	assert.equal(mod.act(state, by, onTurn(state, move), ctx()).ok, false, JSON.stringify(move));
 
-const guess = (value: number): ChutometroAction => ({ type: 'guess', value });
+const guess = (value: number): Move => ({ type: 'guess', value });
 const lives = (s: ChutometroState) => Object.fromEntries(s.players.map((p) => [p.id, p.lives]));
 
 test('start: 3 vidas, rodada 1, guessing, pergunta registrada no histórico', () => {
@@ -151,6 +155,23 @@ test('skip: nova pergunta, chutes zerados, mesma rodada', () => {
 	assert.equal(s.history.used.length, 2);
 });
 
+test('ação de uma pergunta que já passou é recusada (ex.: chute que ficou na fila sem conexão)', () => {
+	let s = start('a', 'b', 'c');
+	assert.equal(s.turn, 1);
+	const stale = s.turn;
+	s = act(s, host('a'), { type: 'skip' });
+	assert.equal(s.turn, 2);
+	assert.equal(mod.act(s, guest('b'), { type: 'guess', value: 5, turn: stale }, ctx()).ok, false);
+	s = act(s, guest('a'), guess(1));
+	s = act(s, host('a'), { type: 'reveal' });
+	assert.equal(mod.act(s, host('a'), { type: 'next', turn: stale }, ctx()).ok, false);
+	s = act(s, host('a'), { type: 'next' });
+	assert.equal(s.turn, 3);
+	assert.equal(mod.view(s, guest('b')).turn, 3);
+	assert.equal(mod.act(s, guest('c'), { type: 'guess', value: 5, turn: 2 }, ctx()).ok, false);
+	assert.equal(mod.act(s, guest('c'), { type: 'guess', value: 5, turn: 3 }, ctx()).ok, true);
+});
+
 test('next: revealed → guessing rodada 2; com 1 vivo → end', () => {
 	let s = start('a', 'b', 'c');
 	refused(s, host('a'), { type: 'next' });
@@ -233,11 +254,20 @@ test('view: history só para o anfitrião; espectador tem isPlayer false', () =>
 });
 
 test('parseAction / parseCarry / parseSettings recusam formas erradas', () => {
-	assert.deepEqual(mod.parseAction({ type: 'guess', value: 3 }), { type: 'guess', value: 3 });
-	assert.deepEqual(mod.parseAction({ type: 'reveal' }), { type: 'reveal' });
-	assert.deepEqual(mod.parseAction({ type: 'skip' }), { type: 'skip' });
-	assert.deepEqual(mod.parseAction({ type: 'next' }), { type: 'next' });
-	for (const raw of [null, 'guess', { type: 'guess', value: '3' }, { type: 'guess', value: Infinity }, { type: 'x' }]) {
+	assert.deepEqual(mod.parseAction({ type: 'guess', value: 3, turn: 2 }), { type: 'guess', value: 3, turn: 2 });
+	assert.deepEqual(mod.parseAction({ type: 'reveal', turn: 1 }), { type: 'reveal', turn: 1 });
+	assert.deepEqual(mod.parseAction({ type: 'skip', turn: 1 }), { type: 'skip', turn: 1 });
+	assert.deepEqual(mod.parseAction({ type: 'next', turn: 1 }), { type: 'next', turn: 1 });
+	for (const raw of [
+		null,
+		'guess',
+		{ type: 'guess', value: '3', turn: 1 },
+		{ type: 'guess', value: Infinity, turn: 1 },
+		{ type: 'guess', value: 3 },
+		{ type: 'reveal' },
+		{ type: 'next', turn: 1.5 },
+		{ type: 'x', turn: 1 }
+	]) {
 		assert.equal(mod.parseAction(raw), null, JSON.stringify(raw));
 	}
 	assert.deepEqual(mod.parseSettings({}), {});

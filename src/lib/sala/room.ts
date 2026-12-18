@@ -1,8 +1,10 @@
 // Regras da sala, independentes de jogo: entrar, sair, anfitrião, presença, começar e jogar de novo.
 // Funções puras: o Durable Object guarda o estado, chama reduceRoom e manda roomSnapshot para cada um.
 import type { AnyGameModule, ModuleCtx } from './module.ts';
+import type { Rng } from '#lib/utils/random.ts';
 import {
 	MAX_MEMBERS,
+	PROTOCOL_VERSION,
 	isRoomGameId,
 	type ClientMessage,
 	type RoomErrorCode,
@@ -11,11 +13,21 @@ import {
 	type RoomStage
 } from './protocol.ts';
 
-/** Versão do formato salvo no storage do Durable Object. Formato diferente zera a sala. */
-const ROOM_VERSION = 1;
+/**
+ * Versão do formato salvo no storage do Durable Object: a mesma do protocolo, para que subir
+ * PROTOCOL_VERSION (mudança incompatível no protocolo, no estado da sala ou no de um jogo) zere as
+ * salas salvas em vez de deixá-las quebradas.
+ */
+const ROOM_VERSION = PROTOCOL_VERSION;
+
+/** Quantas lápides a sala guarda (as mais antigas saem). */
+const MAX_GONE = 24;
 
 export interface Member {
-	/** Id do lugar: nasce igual ao clientId de quem entrou e nunca muda. O jogo usa este id. */
+	/**
+	 * Id do lugar, sorteado pelo servidor e público (vai para todo mundo no snapshot). Nunca muda; o jogo
+	 * usa este id. Não é o clientId: esse é o segredo do aparelho e não sai do servidor.
+	 */
 	id: string;
 	/** Aparelho que ocupa o lugar agora (muda quando alguém assume um lugar desconectado). */
 	clientId: string;
@@ -24,13 +36,26 @@ export interface Member {
 	waiting: boolean;
 }
 
+/** Aparelho que perdeu o lugar desconectado: recebe o aviso quando voltar. */
+export interface Gone {
+	clientId: string;
+	code: 'replaced' | 'removed';
+}
+
 export interface RoomState {
-	v: 1;
+	v: number;
 	code: string;
 	gameId: RoomGameId;
 	stage: RoomStage;
-	/** Id do lugar do anfitrião. Vazio quando a sala esvaziou: quem entrar primeiro assume. */
+	/**
+	 * Id do lugar do anfitrião. Vazio antes de quem criou entrar e quando a sala esvazia (aí quem
+	 * entrar primeiro assume).
+	 */
 	hostId: string;
+	/** clientId de quem criou, até entrar (vira anfitrião). */
+	creator: string | null;
+	/** Lápides: avisos pendentes para quem perdeu o lugar sem estar conectado. */
+	gone: Gone[];
 	/** Na ordem de entrada. */
 	members: Member[];
 	game: unknown | null;
@@ -49,9 +74,9 @@ export interface RoomResult {
 	state: RoomState;
 	/** Erro para quem mandou a mensagem. */
 	error?: RoomErrorCode;
-	/** clientIds a desconectar com 'removed' (tirados pelo anfitrião). */
+	/** clientIds a desconectar com 'removed' (tirados pelo anfitrião, agora ou ao voltar). */
 	kicked: string[];
-	/** clientIds a desconectar com 'replaced' (alguém assumiu o lugar deles). */
+	/** clientIds a desconectar com 'replaced' (alguém assumiu o lugar deles, agora ou ao voltar). */
 	replaced: string[];
 }
 
@@ -61,7 +86,9 @@ export function createRoom(code: string, module: AnyGameModule, creatorClientId:
 		code,
 		gameId: module.id,
 		stage: 'lobby',
-		hostId: creatorClientId,
+		hostId: '',
+		creator: creatorClientId,
+		gone: [],
 		members: [],
 		game: null,
 		carry: undefined,
@@ -79,6 +106,22 @@ function fail(state: RoomState, error: RoomErrorCode): RoomResult {
 }
 
 const sameName = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
+
+const SEAT_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
+
+/** Id de lugar novo, diferente dos que já existem na sala. */
+function newSeatId(state: RoomState, rng: Rng): string {
+	for (;;) {
+		let id = '';
+		for (let i = 0; i < 10; i++) id += SEAT_ALPHABET[Math.floor(rng() * SEAT_ALPHABET.length)];
+		if (!state.members.some((m) => m.id === id)) return id;
+	}
+}
+
+function addGone(state: RoomState, entry: Gone): RoomState {
+	const gone = [...state.gone.filter((g) => g.clientId !== entry.clientId), entry];
+	return { ...state, gone: gone.slice(-MAX_GONE) };
+}
 
 /** Fecha a partida quando o jogo diz que acabou. */
 function settleGame(state: RoomState, module: AnyGameModule): RoomState {
@@ -102,7 +145,7 @@ function setConnected(state: RoomState, clientId: string, connected: boolean): R
 	};
 }
 
-function join(state: RoomState, clientId: string, name: string, reclaim: boolean): RoomResult {
+function join(state: RoomState, clientId: string, name: string, reclaim: boolean, rng: Rng): RoomResult {
 	const self = state.members.find((m) => m.clientId === clientId);
 	if (self) {
 		// Reconexão. Na espera e no placar dá para trocar o nome, se estiver livre.
@@ -121,16 +164,28 @@ function join(state: RoomState, clientId: string, name: string, reclaim: boolean
 		if (other.connected) return fail(state, 'name-taken');
 		if (!reclaim) return fail(state, 'name-offline');
 		const member = { ...other, clientId, connected: true };
-		return ok(
-			{ ...state, members: state.members.map((m) => (m.id === other.id ? member : m)) },
-			{ replaced: [other.clientId] }
-		);
+		const next = { ...state, members: state.members.map((m) => (m.id === other.id ? member : m)) };
+		// O dono antigo está desconectado: o aviso fica guardado para quando ele voltar.
+		return ok(addGone(next, { clientId: other.clientId, code: 'replaced' }), { replaced: [other.clientId] });
 	}
 
 	if (state.members.length >= MAX_MEMBERS) return fail(state, 'full');
-	const member: Member = { id: clientId, clientId, name, connected: true, waiting: state.stage === 'playing' };
-	const hostId = state.hostId === '' ? member.id : state.hostId;
-	return ok({ ...state, hostId, members: [...state.members, member] });
+	const member: Member = {
+		id: newSeatId(state, rng),
+		clientId,
+		name,
+		connected: true,
+		waiting: state.stage === 'playing'
+	};
+	const isCreator = state.creator === clientId;
+	const becomesHost = state.hostId === '' && (state.creator === null || isCreator);
+	return ok({
+		...state,
+		hostId: becomesHost ? member.id : state.hostId,
+		creator: isCreator ? null : state.creator,
+		gone: state.gone.filter((g) => g.clientId !== clientId),
+		members: [...state.members, member]
+	});
 }
 
 function handleMessage(
@@ -140,7 +195,7 @@ function handleMessage(
 	module: AnyGameModule,
 	ctx: ModuleCtx
 ): RoomResult {
-	if (msg.t === 'join') return join({ ...state, lastActivity: ctx.now }, clientId, msg.name, msg.reclaim);
+	if (msg.t === 'join') return join({ ...state, lastActivity: ctx.now }, clientId, msg.name, msg.reclaim, ctx.rng);
 
 	const member = state.members.find((m) => m.clientId === clientId);
 	if (!member) return fail(state, 'invalid');
@@ -154,7 +209,10 @@ function handleMessage(
 		case 'remove': {
 			const target = s.members.find((m) => m.id === msg.memberId);
 			if (!isHost || !target || target.id === member.id) return fail(state, 'invalid');
-			return ok(removeMember(s, target.id, module), { kicked: [target.clientId] });
+			let next = removeMember(s, target.id, module);
+			// Desconectado: o aviso fica guardado para quando voltar (senão ficaria em "Entrando na sala…").
+			if (!target.connected) next = addGone(next, { clientId: target.clientId, code: 'removed' });
+			return ok(next, { kicked: [target.clientId] });
 		}
 
 		case 'start': {
@@ -201,13 +259,31 @@ function handleMessage(
 
 export function reduceRoom(state: RoomState, event: RoomEvent, module: AnyGameModule, ctx: ModuleCtx): RoomResult {
 	switch (event.type) {
-		case 'connect':
+		case 'connect': {
+			const gone = state.gone.find((g) => g.clientId === event.clientId);
+			if (gone) {
+				const next = { ...state, gone: state.gone.filter((g) => g !== gone) };
+				return ok(next, gone.code === 'removed' ? { kicked: [gone.clientId] } : { replaced: [gone.clientId] });
+			}
 			return ok(setConnected(state, event.clientId, true));
+		}
 		case 'disconnect':
 			return ok(setConnected(state, event.clientId, false));
 		case 'message':
 			return handleMessage(state, event.clientId, event.msg, module, ctx);
 	}
+}
+
+/**
+ * Presença a partir das conexões abertas. Num deploy ou reinício as conexões caem sem o aviso de
+ * fechamento chegar: ao acordar, a sala confere quem continua conectado.
+ */
+export function syncPresence(state: RoomState, liveClientIds: ReadonlySet<string>): RoomState {
+	if (state.members.every((m) => m.connected === liveClientIds.has(m.clientId))) return state;
+	return {
+		...state,
+		members: state.members.map((m) => ({ ...m, connected: liveClientIds.has(m.clientId) }))
+	};
 }
 
 export function roomSnapshot(state: RoomState, clientId: string, module: AnyGameModule): RoomSnapshot {
@@ -244,6 +320,12 @@ function isMember(value: unknown): value is Member {
 	);
 }
 
+function isGone(value: unknown): value is Gone {
+	return (
+		isRecord(value) && typeof value.clientId === 'string' && (value.code === 'replaced' || value.code === 'removed')
+	);
+}
+
 const STAGES: readonly RoomStage[] = ['lobby', 'playing', 'ended'];
 
 /** Lê o estado salvo. Formato antigo, quebrado ou ausente vira null (a sala recomeça do zero). */
@@ -262,6 +344,9 @@ export function parseRoom(raw: string | null | undefined): RoomState | null {
 		!isRoomGameId(data.gameId) ||
 		!STAGES.includes(data.stage as RoomStage) ||
 		typeof data.hostId !== 'string' ||
+		(data.creator !== null && typeof data.creator !== 'string') ||
+		!Array.isArray(data.gone) ||
+		!data.gone.every(isGone) ||
 		!Array.isArray(data.members) ||
 		!data.members.every(isMember) ||
 		typeof data.lastActivity !== 'number'
@@ -274,6 +359,8 @@ export function parseRoom(raw: string | null | undefined): RoomState | null {
 		gameId: data.gameId,
 		stage: data.stage as RoomStage,
 		hostId: data.hostId,
+		creator: data.creator as string | null,
+		gone: data.gone,
 		members: data.members,
 		game: data.game ?? null,
 		carry: data.carry,

@@ -29,6 +29,10 @@
 	const local = () => localStorage;
 
 	type LocalScreen = 'inicio' | 'codigo' | 'nome';
+	/** Ação do jogo sem o turn, que vem da pergunta na tela. */
+	type Move = {
+		[K in ChutometroAction['type']]: Omit<Extract<ChutometroAction, { type: K }>, 'turn'>;
+	}[ChutometroAction['type']];
 	type FatalError = Extract<RoomErrorCode, 'not-found' | 'version' | 'replaced' | 'removed'>;
 
 	const FATAL_TEXT: Record<FatalError, string> = {
@@ -139,12 +143,15 @@
 		fatal = null;
 		notice = null;
 		lastCode = code;
+		if (!nameInput) nameInput = loadName(local);
 		setHash(code);
 		const next: SalaClient<ChutometroView> = new SalaClient<ChutometroView>({
 			code,
 			clientId: loadClientId(local),
 			create: create ? 'chutometro' : undefined,
 			onopen: () => {
+				// Já tinha lugar: o snapshot novo confirma (ou a sala avisa que o lugar foi perdido).
+				if (next.me) joinName = null;
 				if (joinName === null || next.me) return;
 				next.send({ t: 'join', name: joinName, reclaim: false });
 				if (creating) {
@@ -249,14 +256,17 @@
 		client?.close();
 	}
 
-	function act(action: ChutometroAction) {
+	function act(move: Move) {
+		if (!client || !view) return;
 		notice = null;
-		client?.send({ t: 'game', action });
+		if (!client.send({ t: 'game', action: { ...move, turn: view.turn } })) {
+			notice = 'Sem conexão. Tente de novo quando voltar.';
+		}
 	}
 
 	function sendGuess(event: SubmitEvent) {
 		event.preventDefault();
-		if (parsedGuess === null) return;
+		if (parsedGuess === null || client?.status !== 'open') return;
 		act({ type: 'guess', value: parsedGuess });
 		guessInput = '';
 	}
@@ -543,7 +553,7 @@
 
 					{#if !canGuess}
 						<Card color="blue" padding="md">
-							<p class="strong">Você tá fora. Assiste aí.</p>
+							<p class="strong">Você tá fora. Assista aí.</p>
 						</Card>
 					{:else if view.myGuess !== null}
 						<Card color="teal" padding="md">
@@ -574,7 +584,9 @@
 									Ninguém vê seu chute até revelar.
 								{/if}
 							</p>
-							<Button block type="submit" disabled={parsedGuess === null}>Enviar</Button>
+							<Button block type="submit" disabled={parsedGuess === null || client?.status !== 'open'}>
+								Enviar
+							</Button>
 						</form>
 					{/if}
 

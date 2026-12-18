@@ -212,7 +212,10 @@ Jogo em que cada um joga no próprio celular, com o estado no servidor. Modelo: 
    puras (`start`, `act`, `leave`, `finish`, `view`, `isOver`, `carry`, os `parse*`). O servidor é a
    autoridade: `view` filtra o que cada celular pode ver (nada de resposta ou chute alheio antes da hora).
    O estado tem de ser JSON puro (sem `undefined`, `Map`, `Date`): é salvo no storage da sala. Dados (JSON)
-   entram por parâmetro, como `createChutometroModule(data)`.
+   entram por parâmetro, como `createChutometroModule(data)`. Os ids de jogador são os ids de lugar
+   (sorteados pelo servidor e públicos); o clientId é o segredo do aparelho e nunca sai do servidor.
+   Ações que dependem do que estava na tela levam uma marca (no Chutômetro, `turn`) para o servidor
+   recusar a que chegar atrasada.
 2. **Testes** em `tests/<id>/` (`node --test`), incluídos em `sala:test`.
 3. **Servidor**: adicione o id em `ROOM_GAME_IDS` (`#lib/sala/protocol.ts`) e o módulo em `MODULES`
    (`server/modules.ts`, o único lugar que importa o `data.json`).

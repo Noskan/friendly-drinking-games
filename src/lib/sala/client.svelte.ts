@@ -96,9 +96,14 @@ export class SalaClient<View = unknown> {
 		this.#onerror?.(msg.code);
 	}
 
-	send(msg: ClientMessage) {
-		if (this.status === 'closed') return;
+	/**
+	 * Manda só com a conexão aberta e diz se mandou. Sem fila: uma ação guardada enquanto o celular
+	 * estava sem conexão chegaria depois, quando a tela dos outros já mudou.
+	 */
+	send(msg: ClientMessage): boolean {
+		if (this.status !== 'open') return false;
 		this.#socket.send(JSON.stringify(msg));
+		return true;
 	}
 
 	clearError() {

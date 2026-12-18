@@ -37,6 +37,8 @@ export interface ChutometroState {
 	phase: ChutometroPhase;
 	players: ChutometroPlayer[];
 	round: number;
+	/** Conta as perguntas mostradas (sobe ao pular e na próxima rodada). Toda ação traz o turn que viu. */
+	turn: number;
 	questionId: string;
 	/** Chutes da rodada por id do lugar. Nunca sai na visão de outra pessoa antes de revelar. */
 	guesses: Record<string, number>;
@@ -46,11 +48,15 @@ export interface ChutometroState {
 	restarted: boolean;
 }
 
+/**
+ * `turn` é o da pergunta que estava na tela: ação de pergunta que já passou (ex.: chute que ficou na
+ * fila enquanto o celular estava sem conexão) é recusada.
+ */
 export type ChutometroAction =
-	| { type: 'guess'; value: number }
-	| { type: 'reveal' }
-	| { type: 'skip' }
-	| { type: 'next' };
+	| { type: 'guess'; value: number; turn: number }
+	| { type: 'reveal'; turn: number }
+	| { type: 'skip'; turn: number }
+	| { type: 'next'; turn: number };
 
 /** O Chutômetro não tem escolhas de partida (a vaga existe para outros jogos). */
 export type ChutometroSettings = Record<string, never>;
@@ -67,6 +73,7 @@ export interface ChutometroQuestionView {
 export interface ChutometroView {
 	phase: ChutometroPhase;
 	round: number;
+	turn: number;
 	question: ChutometroQuestionView;
 	restarted: boolean;
 	players: (ChutometroPlayer & { sent: boolean })[];

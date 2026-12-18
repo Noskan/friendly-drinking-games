@@ -79,7 +79,8 @@
 			previous = mark.labelY;
 		}
 		let next = height - PAD + GAP;
-		for (const mark of marks.toReversed()) {
+		// [...].reverse() e não toReversed(): este não existe no Safari do iOS 15.
+		for (const mark of [...marks].reverse()) {
 			mark.labelY = Math.min(mark.labelY, next - GAP);
 			next = mark.labelY;
 		}

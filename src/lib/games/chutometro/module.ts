@@ -44,6 +44,7 @@ export function createChutometroModule(data: SePassouData): ChutometroModule {
 		const drawn = drawQuestion(data.questions, s.history, rng);
 		return {
 			...s,
+			turn: s.turn + 1,
 			questionId: drawn.question.id,
 			history: drawn.history,
 			restarted: drawn.restarted,
@@ -88,16 +89,17 @@ export function createChutometroModule(data: SePassouData): ChutometroModule {
 		},
 
 		parseAction(raw) {
-			if (!isRecord(raw)) return null;
+			if (!isRecord(raw) || !Number.isInteger(raw.turn)) return null;
+			const turn = raw.turn as number;
 			switch (raw.type) {
 				case 'guess':
 					return typeof raw.value === 'number' && Number.isFinite(raw.value)
-						? { type: 'guess', value: raw.value }
+						? { type: 'guess', value: raw.value, turn }
 						: null;
 				case 'reveal':
 				case 'skip':
 				case 'next':
-					return { type: raw.type };
+					return { type: raw.type, turn };
 				default:
 					return null;
 			}
@@ -114,6 +116,7 @@ export function createChutometroModule(data: SePassouData): ChutometroModule {
 					left: false
 				})),
 				round: 1,
+				turn: 0,
 				questionId: '',
 				guesses: {},
 				result: null,
@@ -125,6 +128,7 @@ export function createChutometroModule(data: SePassouData): ChutometroModule {
 
 		act(s, by, action, ctx) {
 			const refuse = (reason: string) => ({ ok: false as const, reason });
+			if (action.turn !== s.turn) return refuse('a pergunta já mudou');
 			switch (action.type) {
 				case 'guess': {
 					if (s.phase !== 'guessing') return refuse('fora da hora de chutar');
@@ -181,6 +185,7 @@ export function createChutometroModule(data: SePassouData): ChutometroModule {
 			return {
 				phase: s.phase,
 				round: s.round,
+				turn: s.turn,
 				question,
 				restarted: s.restarted,
 				players: s.players.map((p) => ({ ...p, sent: hasGuess(s, p.id) })),

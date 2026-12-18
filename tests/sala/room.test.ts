@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createSeededRng } from '#lib/utils/seeded.ts';
-import type { ClientMessage } from '#lib/sala/protocol.ts';
+import { PROTOCOL_VERSION, type ClientMessage } from '#lib/sala/protocol.ts';
 import {
 	createRoom,
 	parseRoom,
 	reduceRoom,
 	roomSnapshot,
 	serializeRoom,
+	syncPresence,
 	type RoomResult,
 	type RoomState
 } from '#lib/sala/room.ts';
@@ -36,14 +37,24 @@ function roomWith(...names: string[]): RoomState {
 
 const game = (state: RoomState) => state.game as FakeState;
 
-test('createRoom: espera, criador anfitrião, sem membros', () => {
+/** Id do lugar de quem tem esse nome (o id é sorteado pelo servidor, não é o clientId). */
+function idOf(state: RoomState, name: string): string {
+	const member = state.members.find((m) => m.name === name);
+	assert.ok(member, `sem membro ${name}`);
+	return member.id;
+}
+const ids = (state: RoomState, ...names: string[]) => names.map((name) => idOf(state, name));
+
+test('createRoom: espera, criador guardado até entrar, sem membros', () => {
 	const room = createRoom('KQUW', fakeModule, 'c1', 500);
 	assert.deepEqual(room, {
-		v: 1,
+		v: PROTOCOL_VERSION,
 		code: 'KQUW',
 		gameId: 'chutometro',
 		stage: 'lobby',
-		hostId: 'c1',
+		hostId: '',
+		creator: 'c1',
+		gone: [],
 		members: [],
 		game: null,
 		carry: undefined,
@@ -52,17 +63,37 @@ test('createRoom: espera, criador anfitrião, sem membros', () => {
 	});
 });
 
-test('join: entra conectado e fora da espera', () => {
+test('join: entra conectado e fora da espera; o id do lugar é sorteado, nunca o clientId', () => {
 	const r = send(createRoom('KQUW', fakeModule, 'c1', 500), 'c1', join('Ana'));
 	assert.equal(r.error, undefined);
-	assert.deepEqual(r.state.members, [{ id: 'c1', clientId: 'c1', name: 'Ana', connected: true, waiting: false }]);
+	const [ana] = r.state.members;
+	assert.ok(ana);
+	assert.deepEqual({ ...ana, id: 'x' }, { id: 'x', clientId: 'c1', name: 'Ana', connected: true, waiting: false });
+	assert.notEqual(ana.id, 'c1');
+	assert.match(ana.id, /^[0-9a-z]{10}$/);
+	assert.equal(r.state.hostId, ana.id);
+	assert.equal(r.state.creator, null);
 	assert.equal(r.state.lastActivity, 1000);
+});
+
+test('join: ids de lugar nunca se repetem, mesmo com o mesmo sorteio', () => {
+	const room = roomWith('Ana', 'Beto', 'Caio', 'Duda');
+	assert.equal(new Set(room.members.map((m) => m.id)).size, 4);
+});
+
+test('criador vira anfitrião mesmo se outra pessoa entrar antes dele', () => {
+	let room = createRoom('KQUW', fakeModule, 'c1', 500);
+	room = send(room, 'c2', join('Beto')).state;
+	assert.equal(room.hostId, '');
+	room = send(room, 'c1', join('Ana')).state;
+	assert.equal(room.hostId, idOf(room, 'Ana'));
 });
 
 test('join de quem já é membro reconecta; na espera troca o nome se estiver livre', () => {
 	let room = presence(roomWith('Ana', 'Beto'), 'c2', 'disconnect');
+	const betoId = idOf(room, 'Beto');
 	room = send(room, 'c2', join('Bia')).state;
-	assert.deepEqual(room.members[1], { id: 'c2', clientId: 'c2', name: 'Bia', connected: true, waiting: false });
+	assert.deepEqual(room.members[1], { id: betoId, clientId: 'c2', name: 'Bia', connected: true, waiting: false });
 	const r = send(room, 'c2', join('ana'));
 	assert.equal(r.error, 'name-taken');
 	assert.equal(r.state.members[1]?.name, 'Bia');
@@ -76,14 +107,61 @@ test('join: nome em uso por alguém conectado → name-taken', () => {
 
 test('join: nome de alguém desconectado → name-offline; com reclaim assume o lugar', () => {
 	const room = presence(roomWith('Ana', 'Beto'), 'c2', 'disconnect');
+	const betoId = idOf(room, 'Beto');
 	const ask = send(room, 'c9', join('beto'));
 	assert.equal(ask.error, 'name-offline');
 	assert.equal(ask.state.members.length, 2);
 	const r = send(room, 'c9', join('Beto', true));
 	assert.equal(r.error, undefined);
-	assert.deepEqual(r.state.members[1], { id: 'c2', clientId: 'c9', name: 'Beto', connected: true, waiting: false });
+	assert.deepEqual(r.state.members[1], { id: betoId, clientId: 'c9', name: 'Beto', connected: true, waiting: false });
 	assert.deepEqual(r.replaced, ['c2']);
+	assert.deepEqual(r.state.gone, [{ clientId: 'c2', code: 'replaced' }]);
 	assert.equal(r.state.members.length, 2);
+});
+
+test('lápide: quem perdeu o lugar desconectado recebe o aviso ao voltar, uma vez só', () => {
+	let room = presence(roomWith('Ana', 'Beto', 'Caio'), 'c2', 'disconnect');
+	room = send(room, 'c9', join('Beto', true)).state;
+	room = presence(room, 'c3', 'disconnect');
+	const removed = send(room, 'c1', { t: 'remove', memberId: idOf(room, 'Caio') });
+	assert.deepEqual(removed.state.gone, [
+		{ clientId: 'c2', code: 'replaced' },
+		{ clientId: 'c3', code: 'removed' }
+	]);
+	room = removed.state;
+
+	const back = reduceRoom(room, { type: 'connect', clientId: 'c2' }, fakeModule, ctx());
+	assert.deepEqual(back.replaced, ['c2']);
+	assert.deepEqual(back.state.gone, [{ clientId: 'c3', code: 'removed' }]);
+	const caio = reduceRoom(back.state, { type: 'connect', clientId: 'c3' }, fakeModule, ctx());
+	assert.deepEqual(caio.kicked, ['c3']);
+	assert.deepEqual(caio.state.gone, []);
+	// Depois do aviso, o mesmo aparelho entra de novo como recém-chegado.
+	const again = reduceRoom(caio.state, { type: 'connect', clientId: 'c3' }, fakeModule, ctx());
+	assert.deepEqual(again.kicked, []);
+	assert.equal(send(again.state, 'c3', join('Caio')).state.members.length, 3);
+});
+
+test('lápides guardam no máximo as 24 mais recentes', () => {
+	let room = roomWith('Ana');
+	for (let i = 0; i < 30; i++) {
+		room = send(room, `x${i}`, join(`P${i}`)).state;
+		room = presence(room, `x${i}`, 'disconnect');
+		room = send(room, 'c1', { t: 'remove', memberId: idOf(room, `P${i}`) }).state;
+	}
+	assert.equal(room.gone.length, 24);
+	assert.equal(room.gone[0]?.clientId, 'x6');
+});
+
+test('syncPresence: connected vem das conexões vivas (servidor reiniciado)', () => {
+	const room = roomWith('Ana', 'Beto', 'Caio');
+	const synced = syncPresence(room, new Set(['c2']));
+	assert.deepEqual(
+		synced.members.map((m) => m.connected),
+		[false, true, false]
+	);
+	const same = syncPresence(synced, new Set(['c2']));
+	assert.equal(same, synced);
 });
 
 test('join: 13ª pessoa → full', () => {
@@ -97,7 +175,7 @@ test('join com partida em andamento → waiting', () => {
 	const room = send(roomWith('Ana', 'Beto'), 'c1', { t: 'start' }).state;
 	const r = send(room, 'c3', join('Caio'));
 	assert.equal(r.state.members[2]?.waiting, true);
-	assert.deepEqual(game(r.state).players, ['c1', 'c2']);
+	assert.deepEqual(game(r.state).players, ids(room, 'Ana', 'Beto'));
 });
 
 test('start: só anfitrião, mínimo 2, inclui desconectado e quem esperava', () => {
@@ -107,12 +185,12 @@ test('start: só anfitrião, mínimo 2, inclui desconectado e quem esperava', ()
 	assert.equal(notHost.state.stage, 'lobby');
 	room = send(room, 'c1', { t: 'start' }).state;
 	assert.equal(room.stage, 'playing');
-	assert.deepEqual(game(room).players, ['c1', 'c2', 'c3']);
+	assert.deepEqual(game(room).players, ids(room, 'Ana', 'Beto', 'Caio'));
 	// Caio-2 chega no meio, espera e entra na próxima.
 	room = send(room, 'c4', join('Duda')).state;
 	room = send(room, 'c1', { t: 'game', action: { type: 'end' } }).state;
 	room = send(room, 'c1', { t: 'start' }).state;
-	assert.deepEqual(game(room).players, ['c1', 'c2', 'c3', 'c4']);
+	assert.deepEqual(game(room).players, ids(room, 'Ana', 'Beto', 'Caio', 'Duda'));
 	assert.equal(room.members[3]?.waiting, false);
 });
 
@@ -147,39 +225,44 @@ test('finish: só anfitrião, só em playing', () => {
 });
 
 test('leave na espera remove; anfitrião saindo passa o posto ao próximo da lista', () => {
-	const room = send(roomWith('Ana', 'Beto', 'Caio'), 'c1', { t: 'leave' }).state;
+	const before = roomWith('Ana', 'Beto', 'Caio');
+	const room = send(before, 'c1', { t: 'leave' }).state;
 	assert.deepEqual(
 		room.members.map((m) => m.id),
-		['c2', 'c3']
+		ids(before, 'Beto', 'Caio')
 	);
-	assert.equal(room.hostId, 'c2');
+	assert.equal(room.hostId, idOf(before, 'Beto'));
 });
 
 test('sala esvaziada: quem entra primeiro vira anfitrião', () => {
 	let room = send(roomWith('Ana'), 'c1', { t: 'leave' }).state;
 	assert.deepEqual(room.members, []);
 	room = send(room, 'c5', join('Eva')).state;
-	assert.equal(room.hostId, 'c5');
+	assert.equal(room.hostId, idOf(room, 'Eva'));
 });
 
 test('leave na partida chama module.leave e tira da lista', () => {
 	let room = send(roomWith('Ana', 'Beto', 'Caio'), 'c1', { t: 'start' }).state;
+	const caio = idOf(room, 'Caio');
 	room = send(room, 'c3', { t: 'leave' }).state;
-	assert.deepEqual(game(room).left, ['c3']);
+	assert.deepEqual(game(room).left, [caio]);
 	assert.equal(room.members.length, 2);
 });
 
 test('remove: só anfitrião, nunca ele mesmo; na partida chama module.leave; kicked traz o clientId', () => {
-	let room = send(roomWith('Ana', 'Beto', 'Caio'), 'c1', { t: 'start' }).state;
-	assert.equal(send(room, 'c2', { t: 'remove', memberId: 'c3' }).error, 'invalid');
-	assert.equal(send(room, 'c1', { t: 'remove', memberId: 'c1' }).error, 'invalid');
+	const room = send(roomWith('Ana', 'Beto', 'Caio'), 'c1', { t: 'start' }).state;
+	const [ana, beto, caio] = ids(room, 'Ana', 'Beto', 'Caio');
+	assert.equal(send(room, 'c2', { t: 'remove', memberId: caio ?? '' }).error, 'invalid');
+	assert.equal(send(room, 'c1', { t: 'remove', memberId: ana ?? '' }).error, 'invalid');
 	assert.equal(send(room, 'c1', { t: 'remove', memberId: 'zz' }).error, 'invalid');
-	const r = send(room, 'c1', { t: 'remove', memberId: 'c2' });
+	const r = send(room, 'c1', { t: 'remove', memberId: beto ?? '' });
 	assert.deepEqual(r.kicked, ['c2']);
-	assert.deepEqual(game(r.state).left, ['c2']);
+	// Conectado: o aviso vai na hora, sem lápide.
+	assert.deepEqual(r.state.gone, []);
+	assert.deepEqual(game(r.state).left, [beto]);
 	assert.deepEqual(
 		r.state.members.map((m) => m.id),
-		['c1', 'c3']
+		[ana, caio]
 	);
 });
 
@@ -217,27 +300,31 @@ test('connect/disconnect alternam connected', () => {
 	assert.deepEqual(presence(room, 'zz', 'disconnect'), room);
 });
 
-test('roomSnapshot: me pelo clientId, sem clientId nos membros, view com isHost', () => {
+test('roomSnapshot: me pelo clientId, nenhum clientId no snapshot, view com isHost', () => {
 	let room = presence(roomWith('Ana', 'Beto'), 'c2', 'disconnect');
 	room = send(room, 'c9', join('Beto', true)).state;
 	assert.equal(roomSnapshot(room, 'c1', fakeModule).game, null);
 	room = send(room, 'c1', { t: 'start' }).state;
+	const [ana, beto] = ids(room, 'Ana', 'Beto');
 
 	const host = roomSnapshot(room, 'c1', fakeModule);
-	assert.equal(host.me, 'c1');
-	assert.deepEqual((host.game as { viewer: unknown }).viewer, { id: 'c1', isHost: true });
+	assert.equal(host.me, ana);
+	assert.deepEqual((host.game as { viewer: unknown }).viewer, { id: ana, isHost: true });
 
-	const beto = roomSnapshot(room, 'c9', fakeModule);
-	assert.equal(beto.me, 'c2');
-	assert.deepEqual((beto.game as { viewer: unknown }).viewer, { id: 'c2', isHost: false });
-	assert.ok(beto.members.every((m) => !('clientId' in m)));
+	const betoView = roomSnapshot(room, 'c9', fakeModule);
+	assert.equal(betoView.me, beto);
+	assert.deepEqual((betoView.game as { viewer: unknown }).viewer, { id: beto, isHost: false });
+	assert.ok(betoView.members.every((m) => !('clientId' in m)));
+	// O clientId é o segredo do aparelho: quem souber o do anfitrião entra como ele.
+	const json = JSON.stringify(betoView);
+	for (const secret of ['c1', 'c2', 'c9']) assert.ok(!json.includes(`"${secret}"`), secret);
 
 	const outsider = roomSnapshot(room, 'zz', fakeModule);
 	assert.equal(outsider.me, null);
 	assert.deepEqual((outsider.game as { viewer: unknown }).viewer, { id: '', isHost: false });
 	assert.equal(outsider.code, 'KQUW');
 	assert.equal(outsider.stage, 'playing');
-	assert.equal(outsider.hostId, 'c1');
+	assert.equal(outsider.hostId, ana);
 });
 
 test('parseRoom(serializeRoom(s)) devolve o mesmo estado; v diferente, lixo e null → null', () => {
@@ -245,7 +332,9 @@ test('parseRoom(serializeRoom(s)) devolve o mesmo estado; v diferente, lixo e nu
 	assert.deepEqual(parseRoom(serializeRoom(lobby)), lobby);
 	const playing = send(lobby, 'c1', { t: 'start' }).state;
 	assert.deepEqual(parseRoom(serializeRoom(playing)), playing);
-	assert.equal(parseRoom(JSON.stringify({ ...lobby, v: 2 })), null);
+	assert.equal(parseRoom(JSON.stringify({ ...lobby, v: PROTOCOL_VERSION + 1 })), null);
+	assert.equal(parseRoom(JSON.stringify({ ...lobby, gone: [{ clientId: 1 }] })), null);
+	assert.equal(parseRoom(JSON.stringify({ ...lobby, creator: 3 })), null);
 	assert.equal(parseRoom(JSON.stringify({ ...lobby, members: 'x' })), null);
 	assert.equal(parseRoom('lixo'), null);
 	assert.equal(parseRoom(null), null);

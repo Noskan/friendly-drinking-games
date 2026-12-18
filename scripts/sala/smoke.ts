@@ -9,6 +9,7 @@ const TIMEOUT_MS = 8000;
 
 interface GameView {
 	phase: string;
+	turn: number;
 	result: { entries: unknown[] } | null;
 }
 
@@ -91,31 +92,51 @@ async function main() {
 	const ana = await Phone.open(code, idA, { create: 'chutometro' });
 	ana.send({ t: 'join', name: 'Ana', reclaim: false });
 	ana.send({ t: 'carry', carry: { used: [], cycle: [] } });
-	await ana.state('Ana na sala', (s) => s.me === idA && s.hostId === idA);
+	const anaState = await ana.state('Ana na sala', (s) => s.me !== null && s.hostId === s.me);
+	if (anaState.t !== 'state') throw new Error('estado esperado');
+	if (JSON.stringify(anaState.state).includes(idA)) throw new Error('clientId vazou no snapshot');
 	ok(`criou a sala ${code} e entrou como anfitriã`);
 
 	const beto = await Phone.open(code, idB);
 	beto.send({ t: 'join', name: 'Beto', reclaim: false });
-	await beto.state('Beto na sala', (s) => s.me === idB && s.members.length === 2);
+	await beto.state('Beto na sala', (s) => s.me !== null && s.members.length === 2);
 	ok('segunda pessoa entrou');
 
 	const beto2 = await Phone.open(code, idB);
 	await beto.error('replaced');
-	await beto2.state('Beto de novo', (s) => s.me === idB);
+	await beto2.state('Beto de novo', (s) => s.me !== null && s.members.length === 2);
 	ok('mesmo aparelho em outra aba: a conexão antiga recebe replaced');
 
 	ana.send({ t: 'start' });
-	await ana.state('partida começou', (s) => s.stage === 'playing' && game(s)?.phase === 'guessing');
+	const started = await ana.state('partida começou', (s) => s.stage === 'playing' && game(s)?.phase === 'guessing');
+	const turn = started.t === 'state' ? (game(started.state)?.turn ?? 0) : 0;
 	ok('partida começou');
 
-	ana.send({ t: 'game', action: { type: 'guess', value: 1 } });
-	beto2.send({ t: 'game', action: { type: 'guess', value: 2 } });
+	beto2.send({ t: 'game', action: { type: 'guess', value: 9, turn: turn - 1 } });
+	await beto2.error('invalid');
+	ok('chute com turn velho é recusado');
+	ana.send({ t: 'game', action: { type: 'guess', value: 1, turn } });
+	beto2.send({ t: 'game', action: { type: 'guess', value: 2, turn } });
 	await ana.state('revelou', (s) => game(s)?.phase === 'revealed' && game(s)?.result?.entries.length === 2);
 	ok('os dois chutaram e a rodada revelou sozinha');
 
-	ana.close();
-	await beto2.state('Ana desconectada', (s) => s.members.some((m) => m.id === idA && !m.connected));
+	const idC = uid('c');
+	let carla = await Phone.open(code, idC);
+	carla.send({ t: 'join', name: 'Carla', reclaim: false });
+	const carlaState = await ana.state('Carla esperando', (s) => s.members.some((m) => m.name === 'Carla'));
+	const carlaSeat = carlaState.t === 'state' ? carlaState.state.members.find((m) => m.name === 'Carla')?.id : undefined;
+	if (!carlaSeat) throw new Error('sem lugar da Carla');
+	carla.close();
+	await ana.state('Carla offline', (s) => s.members.some((m) => m.id === carlaSeat && !m.connected));
 	ok('fechar a conexão marca a pessoa como desconectada');
+	ana.send({ t: 'remove', memberId: carlaSeat });
+	await ana.state('Carla fora', (s) => !s.members.some((m) => m.id === carlaSeat));
+	carla = await Phone.open(code, idC);
+	await carla.error('removed');
+	carla.close();
+	ok('tirada desconectada: ao voltar recebe removed');
+
+	ana.close();
 	beto2.close();
 
 	const lost = await Phone.open(generateRoomCode(), uid('c'));

@@ -15,6 +15,7 @@ import {
 	reduceRoom,
 	roomSnapshot,
 	serializeRoom,
+	syncPresence,
 	type RoomEvent,
 	type RoomState
 } from '#lib/sala/room.ts';
@@ -37,7 +38,16 @@ export class Sala extends Server<Env> {
 	#room: RoomState | null = null;
 
 	override async onStart() {
-		this.#room = parseRoom(await this.ctx.storage.get<string>(STORAGE_KEY));
+		const saved = parseRoom(await this.ctx.storage.get<string>(STORAGE_KEY));
+		if (!saved) {
+			this.#room = null;
+			return;
+		}
+		// Depois de um deploy ou reinício as conexões caíram sem onClose: a presença salva estaria velha.
+		const live = new Set<string>();
+		for (const conn of this.getConnections()) if (conn.readyState === WebSocket.OPEN) live.add(conn.id);
+		this.#room = syncPresence(saved, live);
+		if (this.#room !== saved) await this.ctx.storage.put(STORAGE_KEY, serializeRoom(this.#room));
 	}
 
 	override async onConnect(conn: Connection, { request }: ConnectionContext) {
