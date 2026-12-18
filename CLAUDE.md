@@ -24,7 +24,7 @@ npm run check    # svelte-check (tipos + diagnósticos Svelte)
 npm run build    # gera build/
 npm run preview  # serve build/ localmente
 
-npm run sala:test     # testes da sala, do Chutômetro e do Impostor (node --test)
+npm run sala:test     # testes da sala e dos módulos do Chutômetro, do Impostor e do Paleta (node --test)
 npm run server:dev    # servidor de salas local (wrangler dev, porta 8787, aceita a rede de casa)
 npm run server:check  # tipos do servidor (tsc com server/tsconfig.json)
 npm run server:types  # regenera server/worker-configuration.d.ts depois de mudar wrangler.jsonc
@@ -93,7 +93,7 @@ src/
       Lives.svelte            # vidas em copinhos (assets/shot.webp), apagados quando perdidas; ou copinho + número no placar
     utils/
       random.ts               # shuffle, randomInt, tipo Rng
-      seeded.ts               # gerador com semente (mesma sequência em todo aparelho)
+      seeded.ts               # gerador com semente (sorteios que se repetem, nos testes)
       ranking.ts              # ranking com empates (1, 1, 3)
       motion.ts               # transições de tela/listas + settleTaps (toque duplo)
       scene.ts                # roteiro de cena em loop das prévias (defineScript, stateAt)
@@ -108,6 +108,7 @@ src/
       protocol.ts             # mensagens cliente ↔ servidor, erros, PROTOCOL_VERSION
       module.ts               # contrato GameModule que cada jogo de sala implementa
       room.ts                 # regras puras da sala (entrar, começar, sair, tirar, anfitrião…)
+      clock.ts                # diferença entre o relógio do servidor e o do celular (SalaClient.serverNow())
       identity.ts             # id do celular e nome salvos no localStorage
       client.svelte.ts        # SalaClient: conexão da página com a sala (runes)
       session.svelte.ts       # SalaSession: conexão, criar/entrar, nome, erros, avisos, link, tela acesa (só do site)
@@ -123,13 +124,21 @@ src/
         data.json             # perguntas
         logic.ts              # funções puras + validação do data.json
         game.svelte.ts        # classe QuizGame com o estado da partida (runes)
-      paleta/                 # modos Clássico (só sorteia cores), Brasileirão Série A (escudos) e Marcas (logos)
-        types.ts              # cores, modos, código, relógio, SwatchProps
+      paleta/                 # modos Clássico (só sorteia cores), Brasileirão Série A (escudos) e Marcas (logos);
+                              #   joga em sala (cada um no seu celular) ou sozinho
+        types.ts              # cores, modos, estado/ações/visão da sala
         color.ts              # HSV/RGB/Lab, ΔE2000 e nota (0–1000)
-        code.ts               # código da partida (versão, modo, rodadas, semente)
-        modes.ts              # modos (sorteio, tempos, limite de rodadas) e registro por codeIndex
-        timeline.ts           # fase da partida a partir do tempo desde o "Começar"
-        game.svelte.ts        # classe PaletaGame (runes)
+        modes.ts              # modos (sorteio, tempos, limite de rodadas): createModes(figuras), sem JSON
+        catalog.ts            # MODES com as figuras dos JSONs (site, testes e server/modules.ts)
+        timeline.ts           # fases do jogo sozinho e calendário da sala (fase pela hora do servidor, avisos do celular)
+        module.ts             # createPaletaModule(figuras): GameModule do modo sala
+        text.ts               # textos curtos da sala ("Faltam Beto e Lia")
+        game.svelte.ts        # classe PaletaGame do modo sozinho (runes)
+        PaletaSala.svelte     # modo sala
+        PaletaSolo.svelte     # modo sozinho
+        ModePicker, PickerField, SettingsSummary, Countdown, TimerBar, MemorizeScreen, PaintScreen,
+        ResultPair, RoundRow, RoundDialog, Mural (.svelte)  # peças de tela (Mural e SettingsSummary só na sala)
+        swatches.ts           # SwatchProps, desenho de cada modo (SWATCHES) e pré-carga das figuras (só do site)
         ClassicSwatch.svelte  # desenho da cor do modo clássico
         FiguraSwatch.svelte   # escudo ou logo inline com a região vazada pintada pela cor
         demo.ts               # prévia do modo na escolha: exemplo sorteado e vaivém da matiz
@@ -159,7 +168,7 @@ src/
     +page.svelte              # home: cabeçalho + cards com prévia (Vitrine no computador, Sanfona no celular)
     +error.svelte             # 404 / erro
     quiz/+page.svelte         # página do Quiz
-    paleta/+page.svelte       # página do Paleta (sozinho e partida com código)
+    paleta/+page.svelte       # página do Paleta: monta PaletaSala ou PaletaSolo
     chutometro/+page.svelte   # página do Chutômetro (sala no servidor)
     impostor/+page.svelte     # página do Impostor: monta ImpostorSala ou ImpostorLocal
 server/                       # Worker do servidor de salas
@@ -172,7 +181,7 @@ scripts/sala/smoke.ts         # teste de ponta a ponta do servidor
 static/
   .nojekyll                   # GitHub Pages não processa com Jekyll
 tests/previews/               # roteiros das prévias e conteúdo conferido contra cada data.json (node --test)
-tests/sala/, tests/chutometro/, tests/impostor/  # sala e módulos de jogo (npm run sala:test)
+tests/sala/, tests/chutometro/, tests/impostor/  # sala e módulos de jogo (npm run sala:test, com tests/paleta/module.test.ts)
 .github/workflows/deploy.yml  # servidor (Cloudflare) e depois site (Pages) a cada push na main
 ```
 
@@ -261,6 +270,17 @@ Jogo em que cada um joga no próprio celular, com o estado no servidor. Modelo: 
 Jogo com os dois modos (um celular só e sala): modelo é o Impostor. Um componente por modo
 (`ImpostorLocal`, `ImpostorSala`), a página escolhe qual montar, e o núcleo puro (`deal.ts`) e as peças de
 tela ficam compartilhados. Nada de código comentado para "desligar" um modo.
+
+Jogo de sala **com tempo**: modelo é o Paleta. O servidor não tem despertador (a sala hiberna entre mensagens),
+então:
+- O estado guarda horários na hora do servidor (`ctx.now`), e a fase é função pura da visão e de
+  `client.serverNow()` (`salaPhaseAt`), chamada a cada quadro. Nunca use `Date.now()` do celular para isso
+- No prazo, o celular manda sozinho o que falta (`salaDuty`: o palpite e o aviso para fechar a rodada). O
+  servidor confere a hora, com folga para as mensagens em trânsito, e é ele que fecha
+- Toda ação leva a rodada, e o registro do que o celular já mandou leva a partida (`startedAt`): "Jogar de novo"
+  repete os números das rodadas
+- `leave` e `finish` não recebem a hora: se alguém sai e todos os que restam já jogaram, quem fecha a rodada é o
+  aviso dos celulares
 
 O que o servidor importa (`src/lib/sala/*.ts` menos `client.svelte.ts` e `session.svelte.ts`, e o `module.ts`/regras de cada
 jogo) não pode importar Svelte, `$app`, `#lib/components` nem JSON: roda no Worker e no `node --test`.
