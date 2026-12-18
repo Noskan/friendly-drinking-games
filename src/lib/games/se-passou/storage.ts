@@ -13,40 +13,7 @@ export const MATCH_KEY = 'rodada:se-passou:match';
 /** Versão do formato salvo. Formato diferente é ignorado (vira histórico vazio / sem partida). */
 const VERSION = 1;
 
-/** O mínimo de Storage que o jogo usa. */
-export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
-
-/**
- * Como chegar no storage. É uma função porque o próprio acesso a `window.localStorage`
- * lança SecurityError quando o navegador bloqueia dados do site: chamamos dentro do try.
- */
-export type StorageGetter = () => KeyValueStorage | undefined;
-
-/** Lê uma chave. Sem storage ou com erro (modo privado, bloqueio), devolve null. */
-export function readItem(getStorage: StorageGetter, key: string): string | null {
-	try {
-		return getStorage()?.getItem(key) ?? null;
-	} catch {
-		return null;
-	}
-}
-
-/** Grava uma chave. Se o navegador recusar (cota, modo privado), segue só em memória. */
-export function writeItem(getStorage: StorageGetter, key: string, value: string): void {
-	try {
-		getStorage()?.setItem(key, value);
-	} catch {
-		// Sem onde salvar: vale só até o próximo reload.
-	}
-}
-
-export function removeItem(getStorage: StorageGetter, key: string): void {
-	try {
-		getStorage()?.removeItem(key);
-	} catch {
-		// Nada a fazer.
-	}
-}
+export { readItem, removeItem, writeItem, type KeyValueStorage, type StorageGetter } from '#lib/utils/storage.ts';
 
 function parseJson(raw: string | null): unknown {
 	if (raw === null) return undefined;

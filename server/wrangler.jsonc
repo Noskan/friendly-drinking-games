@@ -1,0 +1,16 @@
+// Servidor de salas (Cloudflare Workers + Durable Objects). Deploy pelo CI: .github/workflows/deploy.yml.
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	"name": "rodada-salas",
+	"main": "index.ts",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true,
+	"durable_objects": {
+		"bindings": [{ "name": "Sala", "class_name": "Sala" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
+	"vars": {
+		// Origens aceitas, separadas por vírgula ("*" libera tudo; em dev vem de server/.dev.vars).
+		"ALLOWED_ORIGINS": "https://lucascbernardoni1.github.io"
+	}
+}

@@ -1,10 +1,11 @@
 import { browser } from '$app/env';
+import { MAX_NAME_LENGTH } from '#lib/sala/protocol.ts';
+
+/** Tamanho máximo de um nome (o cadastro também limita o input a isso). Mesmo limite das salas. */
+export { MAX_NAME_LENGTH };
 
 /** Chave do localStorage onde a lista de jogadores fica salva. */
 export const STORAGE_KEY = 'rodada:players';
-
-/** Tamanho máximo de um nome (o cadastro também limita o input a isso). */
-export const MAX_NAME_LENGTH = 20;
 
 /** O mínimo de Storage que a lista usa (facilita trocar por outro armazenamento). */
 type NameStorage = Pick<Storage, 'getItem' | 'setItem'>;

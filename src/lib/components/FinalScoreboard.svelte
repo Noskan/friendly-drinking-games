@@ -11,7 +11,8 @@
 		maxScore?: number;
 		/** Texto da coluna de pontos, quando "pontos" não faz sentido no jogo (ex.: "saiu na rodada 5"). */
 		formatScore?: (entry: ScoreEntry) => string;
-		onplayagain: () => void;
+		/** Sem ele, não mostra "Jogar de novo" (ex.: numa sala, só o anfitrião recomeça). */
+		onplayagain?: () => void;
 		/** Se informado, mostra o botão para voltar ao setup de jogadores. */
 		onchangeplayers?: () => void;
 	}
@@ -70,12 +71,16 @@
 		{/each}
 	</ol>
 
-	<div class="actions">
-		<Button block onclick={onplayagain}>Jogar de novo</Button>
-		{#if onchangeplayers}
-			<Button block variant="white" onclick={onchangeplayers}>Trocar jogadores</Button>
-		{/if}
-	</div>
+	{#if onplayagain || onchangeplayers}
+		<div class="actions">
+			{#if onplayagain}
+				<Button block onclick={onplayagain}>Jogar de novo</Button>
+			{/if}
+			{#if onchangeplayers}
+				<Button block variant="white" onclick={onchangeplayers}>Trocar jogadores</Button>
+			{/if}
+		</div>
+	{/if}
 </section>
 
 <style>

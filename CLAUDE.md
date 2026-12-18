@@ -11,6 +11,10 @@ Site estático de mini games para jogar com amigos passando o celular. Hospedado
 - Sem bibliotecas de UI. CSS próprio; os tokens (cores, bordas, sombras, espaçamentos, raios, tipografia) ficam em `src/app.css` como variáveis CSS
 - Fonte Space Grotesk self-hosted via `@fontsource/space-grotesk` (pesos 400, 500 e 700, importados em `src/routes/+layout.svelte`)
 - Tema claro neo-brutalista (ver [Design](#design)), mobile-first, retrato
+- **Servidor de salas** (jogos em que cada um usa o próprio celular): Cloudflare Workers + Durable Objects com
+  **PartyServer** (`server/`, Worker `rodada-salas`), cliente **partysocket** no site. Endereço do servidor na
+  variável pública `SALA_HOST` (`src/env.ts`, lida com `$app/env/public`); vazia, o site usa
+  `<hostname da página>:8787`, o `wrangler dev` local. O CI publica o servidor antes do site
 
 Comandos:
 
@@ -19,7 +23,18 @@ npm run dev      # servidor local
 npm run check    # svelte-check (tipos + diagnósticos Svelte)
 npm run build    # gera build/
 npm run preview  # serve build/ localmente
+
+npm run sala:test     # testes da sala e do Chutômetro (node --test)
+npm run server:dev    # servidor de salas local (wrangler dev, porta 8787, aceita a rede de casa)
+npm run server:check  # tipos do servidor (tsc com server/tsconfig.json)
+npm run server:types  # regenera server/worker-configuration.d.ts depois de mudar wrangler.jsonc
+npm run server:deploy # publica o Worker (normalmente é o CI que faz)
+npm run server:smoke  # 2 "celulares" jogam uma rodada; padrão ws://localhost:8787, ou passe wss://…
 ```
+
+Testar com celulares na rede de casa: copie `server/.dev.vars.example` para `server/.dev.vars` (libera
+qualquer origem), rode `npm run server:dev` e `npm run dev -- --host`, e abra no celular o endereço de rede
+que o Vite mostra (o site procura o servidor no mesmo IP, porta 8787).
 
 Rode `npm run check` e `npm run build` antes de dar uma tarefa por concluída.
 
@@ -62,6 +77,7 @@ são os hex do SVG que viram a região vazada e `target` é o gabarito, quando a
 src/
   app.css                     # tokens CSS + estilos globais (.stage, .visually-hidden, página parada com <dialog> aberto)
   app.html
+  env.ts                      # variáveis de ambiente (SALA_HOST)
   lib/
     site.ts                   # nome do site e helper de <title>
     types.ts                  # tipos compartilhados (ScoreEntry, RankedEntry, AccentColor, SurfaceColor, ButtonVariant, PreviewProps)
@@ -81,8 +97,18 @@ src/
       motion.ts               # transições de tela/listas + settleTaps (toque duplo)
       scene.ts                # roteiro de cena em loop das prévias (defineScript, stateAt)
       previewClock.svelte.ts  # relógio das prévias (rAF, pausa com a aba escondida, parado com movimento reduzido)
+      storage.ts              # localStorage/sessionStorage tolerante (modo privado, cota)
+      format.ts               # números e datas em pt-BR
+      wakeLock.ts             # keepScreenOn(): tela acesa (Paleta e salas)
     home/
       GameCard.svelte         # card de jogo da home: Vitrine (≥ 40rem) e Sanfona (celular) na mesma marcação
+    sala/                     # sala genérica do servidor (todo jogo de sala usa)
+      code.ts                 # código de 4 letras
+      protocol.ts             # mensagens cliente ↔ servidor, erros, PROTOCOL_VERSION
+      module.ts               # contrato GameModule que cada jogo de sala implementa
+      room.ts                 # regras puras da sala (entrar, começar, sair, tirar, anfitrião…)
+      identity.ts             # id do celular e nome salvos no localStorage
+      client.svelte.ts        # SalaClient: conexão da página com a sala (runes)
     games/
       index.ts                # REGISTRO CENTRAL de jogos (a home lê daqui)
       previews.ts             # prévia de cada jogo na home (só a home importa; jogo sem prévia quebra o check)
@@ -109,6 +135,11 @@ src/
         svgIds.ts             # sufixo por instância nos ids do SVG inline
         escudos/              # gerado por escudos:processar (não editar à mão): SVGs + escudos.json
         marcas/               # gerado por marcas:processar (não editar à mão): SVGs + marcas.json
+      chutometro/             # jogo de sala; perguntas do Se passou
+        types.ts              # estado, ações e visão
+        rules.ts              # quem perde, leitura do chute, régua, placar
+        module.ts             # createChutometroModule(data): GameModule usado pelo servidor
+        Regua.svelte          # régua da revelação
   routes/
     +layout.ts                # prerender + trailingSlash
     +layout.svelte            # importa app.css, contêiner da página
@@ -116,10 +147,18 @@ src/
     +error.svelte             # 404 / erro
     quiz/+page.svelte         # página do Quiz
     paleta/+page.svelte       # página do Paleta (sozinho e partida com código)
+    chutometro/+page.svelte   # página do Chutômetro (sala no servidor)
+server/                       # Worker do servidor de salas
+  index.ts                    # confere origem e código, entrega a conexão ao Durable Object
+  sala.ts                     # Durable Object Sala: guarda o estado, chama room.ts, manda snapshots
+  modules.ts                  # jogos de sala que o servidor conhece (aqui entram os data.json)
+  wrangler.jsonc              # config do Worker (binding Sala, ALLOWED_ORIGINS)
+  worker-configuration.d.ts   # gerado por server:types
+scripts/sala/smoke.ts         # teste de ponta a ponta do servidor
 static/
   .nojekyll                   # GitHub Pages não processa com Jekyll
 tests/previews/               # roteiros das prévias e conteúdo conferido contra cada data.json (node --test)
-.github/workflows/deploy.yml  # build + deploy no Pages a cada push na main
+.github/workflows/deploy.yml  # servidor (Cloudflare) e depois site (Pages) a cada push na main
 ```
 
 ## Como adicionar um jogo novo
@@ -179,6 +218,31 @@ Exemplo com um jogo de id `mimica`.
    - Entrada em `src/lib/games/previews.ts`: o tipo exige uma por jogo do registro, então o `npm run check` falha sem ela
 
 5. **Verifique**: `npm run check && npm run build && npm run previews:test` e confirme que existe `build/mimica/index.html`.
+
+## Como adicionar um jogo de sala
+
+Jogo em que cada um joga no próprio celular, com o estado no servidor. Modelo: o Chutômetro.
+
+1. **Módulo** (`src/lib/games/<id>/module.ts`): implemente `GameModule` de `#lib/sala/module.ts` com funções
+   puras (`start`, `act`, `leave`, `finish`, `view`, `isOver`, `carry`, os `parse*`). O servidor é a
+   autoridade: `view` filtra o que cada celular pode ver (nada de resposta ou chute alheio antes da hora).
+   O estado tem de ser JSON puro (sem `undefined`, `Map`, `Date`): é salvo no storage da sala. Dados (JSON)
+   entram por parâmetro, como `createChutometroModule(data)`. Os ids de jogador são os ids de lugar
+   (sorteados pelo servidor e públicos); o clientId é o segredo do aparelho e nunca sai do servidor.
+   Ações que dependem do que estava na tela levam uma marca (no Chutômetro, `turn`) para o servidor
+   recusar a que chegar atrasada.
+2. **Testes** em `tests/<id>/` (`node --test`), incluídos em `sala:test`.
+3. **Servidor**: adicione o id em `ROOM_GAME_IDS` (`#lib/sala/protocol.ts`) e o módulo em `MODULES`
+   (`server/modules.ts`, o único lugar que importa o `data.json`).
+4. **Página**: use `SalaClient` (`#lib/sala/client.svelte.ts`) com `loadClientId`/`loadName` de
+   `#lib/sala/identity.ts`; a tela sai de `client.snapshot` (sala) e `client.game` (visão do módulo). Ações:
+   `client.send({ t: 'game', action })`. Link da sala no hash (`<rota>/#CÓDIGO`) e `keepScreenOn()` enquanto
+   estiver na sala.
+5. **Registro** em `src/lib/games/index.ts`, como os outros jogos.
+
+O que o servidor importa (`src/lib/sala/*.ts` menos o `client.svelte.ts`, e o `module.ts`/regras de cada
+jogo) não pode importar Svelte, `$app`, `#lib/components` nem JSON: roda no Worker e no `node --test`.
+Mudança incompatível no protocolo ou no formato do estado salvo sobe `PROTOCOL_VERSION`.
 
 ## Design
 

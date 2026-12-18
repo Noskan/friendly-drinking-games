@@ -32,3 +32,6 @@ scripts/marcas/conferencia.html
 
 # Worktrees do Claude Code
 .claude/worktrees/
+
+# Variáveis locais do servidor de salas (wrangler dev)
+server/.dev.vars

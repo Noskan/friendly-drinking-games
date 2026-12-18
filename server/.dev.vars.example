@@ -1,0 +1,3 @@
+# Copie para server/.dev.vars (ignorado pelo git) para o `npm run server:dev` aceitar o site local
+# e celulares na rede de casa.
+ALLOWED_ORIGINS=*
