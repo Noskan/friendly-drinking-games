@@ -1,0 +1,434 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
+	import Button from '#lib/components/Button.svelte';
+	import Card from '#lib/components/Card.svelte';
+	import Chip from '#lib/components/Chip.svelte';
+	import GameHeader from '#lib/components/GameHeader.svelte';
+	import { getGame } from '#lib/games/index.ts';
+	import { SalaSession } from '#lib/sala/session.svelte.ts';
+	import SalaAguardando from '#lib/sala/ui/SalaAguardando.svelte';
+	import SalaAnfitriaoFora from '#lib/sala/ui/SalaAnfitriaoFora.svelte';
+	import SalaAviso from '#lib/sala/ui/SalaAviso.svelte';
+	import SalaEntrada from '#lib/sala/ui/SalaEntrada.svelte';
+	import SalaEspera from '#lib/sala/ui/SalaEspera.svelte';
+	import SalaMembros from '#lib/sala/ui/SalaMembros.svelte';
+	import { joinNames } from '#lib/utils/format.ts';
+	import { screenIn, screenOut, settleTaps } from '#lib/utils/motion.ts';
+	import PickList from './PickList.svelte';
+	import type { ImpostorSalaAction, ImpostorSalaView } from './types.ts';
+	import { summarizeVotes } from './votes.ts';
+	import WordPair from './WordPair.svelte';
+
+	interface Props {
+		/** "Jogar num celular só": a página troca para o modo de passar o celular. */
+		onlocal: () => void;
+	}
+
+	let { onlocal }: Props = $props();
+
+	const info = getGame('impostor');
+	const session = new SalaSession<ImpostorSalaView>({
+		gameId: 'impostor',
+		route: resolve('impostor/'),
+		minPlayers: info.minPlayers
+	});
+
+	type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+	/** Ação sem o turn, que vem da tela. */
+	type Move = DistributiveOmit<ImpostorSalaAction, 'turn'>;
+
+	const view = $derived(session.view);
+	const memberCount = $derived(session.snapshot?.members.length ?? 0);
+	/** Alguém de fora precisa de mais 3 recebendo palavra. */
+	const canSitOut = $derived(memberCount > info.minPlayers);
+
+	const screen = $derived.by(() => {
+		const s = session.screen;
+		if (s === 'jogo' && view) {
+			if (view.phase === 'choosing') return 'escolhendo';
+			return view.phase === 'voting' ? 'votacao' : 'conversa';
+		}
+		if (s === 'fim' && view) return view.phase === 'cancelled' ? 'cancelada' : 'revelacao';
+		return s;
+	});
+
+	/** Cada mudança da rodada (par novo, votação aberta, revelação) troca a tela. */
+	const screenKey = $derived(view && (session.screen === 'jogo' || session.screen === 'fim') ? `${screen}-${view.turn}` : screen);
+
+	/** Quem recebe palavra e continua na rodada, na ordem de entrada. */
+	const voters = $derived(view?.players.filter((p) => !p.out && !p.left) ?? []);
+	const missingVotes = $derived(voters.filter((p) => !p.voted));
+	const outPlayer = $derived(view?.players.find((p) => p.out) ?? null);
+
+	// Seleção e "trocar voto" valem só para a tela em que foram tocados (o turn muda a cada passo da rodada).
+	let pickedOn = $state<{ turn: number; id: string } | null>(null);
+	const picked = $derived(pickedOn && view && pickedOn.turn === view.turn ? pickedOn.id : null);
+	let changingOn = $state<number | null>(null);
+	const changing = $derived(view !== null && changingOn === view.turn);
+
+	onMount(() => session.mount());
+
+	function nameOf(id: string | null): string {
+		return view?.players.find((p) => p.id === id)?.name ?? '';
+	}
+
+	function act(move: Move) {
+		if (!view) return;
+		session.send({ ...move, turn: view.turn });
+	}
+
+	function pick(id: string) {
+		if (view) pickedOn = { turn: view.turn, id };
+	}
+
+	function sendVote() {
+		if (!picked) return;
+		act({ type: 'vote', target: picked });
+		pickedOn = null;
+		changingOn = null;
+	}
+
+	function revealNow() {
+		const names = missingVotes.map((p) => p.name);
+		const verb = names.length === 1 ? 'votou' : 'votaram';
+		if (confirm(`Revelar agora? ${joinNames(names)} ainda não ${verb}.`)) act({ type: 'reveal' });
+	}
+
+	function startRound() {
+		session.start({ outId: null });
+	}
+</script>
+
+<GameHeader
+	title={info.name}
+	color={info.color}
+	confirmLeave={session.snapshot?.stage === 'playing' && view !== null && view.role !== 'watching'}
+	leaveMessage="Sair da sala? Você sai da rodada também."
+	onleave={() => session.leave()}
+>
+	{#if session.client?.status === 'reconnecting'}
+		<Chip color="orange">Reconectando…</Chip>
+	{:else if view && session.snapshot && session.snapshot.stage !== 'lobby'}
+		<Chip>Rodada {view.round}</Chip>
+	{/if}
+</GameHeader>
+
+{#snippet roundActions(first: boolean)}
+	{#if session.isHost}
+		<div class="actions">
+			<Button block disabled={memberCount < info.minPlayers} onclick={startRound}>
+				{first ? 'Começar' : 'Próxima rodada'}
+			</Button>
+			{#if memberCount < info.minPlayers}
+				<p class="hint">Precisa de pelo menos {info.minPlayers} pessoas. Mande o link pra galera.</p>
+			{/if}
+			<Button block variant="white" disabled={!canSitOut}>Alguém fica de fora</Button>
+			{#if !canSitOut}
+				<p class="hint">Precisa de 4 pessoas pra alguém ficar de fora.</p>
+			{/if}
+		</div>
+	{:else}
+		<p class="lead">
+			{first ? `Esperando ${session.hostName} começar.` : `Esperando ${session.hostName} começar a próxima.`}
+		</p>
+	{/if}
+{/snippet}
+
+{#snippet voteStatus(v: ImpostorSalaView)}
+	<section class="block" aria-labelledby="voted-title">
+		<h3 id="voted-title">Já votaram ({voters.length - missingVotes.length}/{voters.length})</h3>
+		<ul class="rows">
+			{#each voters as player (player.id)}
+				<li class="row">
+					<span class="status" aria-hidden="true">{player.voted ? '✓' : '…'}</span>
+					<span class="name">{player.name}</span>
+					<span class="visually-hidden">{player.voted ? 'já votou' : 'ainda não votou'}</span>
+					{#if session.isHost && player.id !== session.snapshot?.me}
+						<Button variant="white" onclick={() => session.removeMember(player)}>Tirar</Button>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+		{#if v.phase === 'voting' && session.isHost && missingVotes.length > 0}
+			<Button block variant="yellow" onclick={revealNow}>Revelar agora</Button>
+		{/if}
+	</section>
+{/snippet}
+
+<div class="stage">
+	{#key screenKey}
+		<div class="screen" in:screenIn out:screenOut {@attach settleTaps}>
+			{#if screen === 'inicio' || screen === 'codigo' || screen === 'nome' || screen === 'conectando' || screen === 'erro'}
+				<SalaEntrada {session}>
+					{#snippet intro()}
+						<Card color={info.color} padding="xl">
+							<p class="lead">
+								Todo mundo recebe a mesma palavra. Menos um, que nem sabe disso. Cada um vê a sua no próprio
+								celular.
+							</p>
+						</Card>
+					{/snippet}
+					{#snippet extra()}
+						<Button block variant="white" onclick={onlocal}>Jogar num celular só</Button>
+					{/snippet}
+				</SalaEntrada>
+			{:else if screen === 'espera'}
+				<SalaEspera {session}>
+					{#snippet actions()}
+						{@render roundActions(true)}
+					{/snippet}
+				</SalaEspera>
+			{:else if screen === 'aguardando'}
+				<SalaAguardando {session} text="Rodada em andamento. Você entra na próxima." />
+			{:else if screen === 'conversa' && view}
+				<section class="flow">
+					<SalaAnfitriaoFora {session} />
+					{#if view.role === 'player'}
+						<!-- Igual para todo mundo: só a palavra muda. Nada que diga se é a real ou a falsa. -->
+						<Card padding="xl">
+							<div class="centered">
+								<p class="label">Sua palavra</p>
+								<p class="big">{view.myWord}</p>
+								<p class="lead"><strong>{nameOf(view.starterId)}</strong> começa perguntando.</p>
+								{#if outPlayer}
+									<Chip>{outPlayer.name} tá de fora nessa</Chip>
+								{/if}
+							</div>
+						</Card>
+					{/if}
+					<SalaAviso {session} />
+					{#if session.isHost}
+						<Button block onclick={() => act({ type: 'open-vote' })}>Hora de votar</Button>
+					{:else}
+						<p class="soft">Perguntem, desconfiem e, quando a galera topar, {session.hostName} abre a votação.</p>
+					{/if}
+				</section>
+			{:else if screen === 'votacao' && view}
+				<section class="flow">
+					<SalaAnfitriaoFora {session} />
+					{#if view.role === 'player'}
+						{#if view.myVote !== null && !changing}
+							<Card color="teal" padding="md">
+								<p class="strong">Você votou em {nameOf(view.myVote)}.</p>
+							</Card>
+							<Button block variant="white" onclick={() => (changingOn = view.turn)}>Trocar voto</Button>
+						{:else}
+							<div class="intro">
+								<h2 class="title">Quem é o impostor?</h2>
+								<p class="soft">Ninguém vê seu voto até revelar.</p>
+							</div>
+							<PickList
+								items={voters.map((p) => ({
+									id: p.id,
+									label: p.id === session.snapshot?.me ? `${p.name} (você)` : p.name
+								}))}
+								selected={picked}
+								onpick={pick}
+							/>
+							{#if picked}
+								<Button block onclick={sendVote}>Votar em {nameOf(picked)}</Button>
+							{/if}
+						{/if}
+					{/if}
+					<SalaAviso {session} />
+					{@render voteStatus(view)}
+				</section>
+			{:else if screen === 'revelacao' && view && view.pair}
+				{@const summary = summarizeVotes(view.players, view.votes ?? {}, view.impostorId)}
+				{@const impostor = view.players.find((p) => p.id === view.impostorId)}
+				{@const hasVotes = Object.keys(view.votes ?? {}).length > 0}
+				<section class="flow">
+					<SalaAnfitriaoFora {session} />
+					<Card color={info.color} padding="xl">
+						<div class="centered">
+							<p class="label">O impostor era</p>
+							<p class="big">{impostor?.name ?? ''}</p>
+							{#if impostor?.left}
+								<p class="lead">{impostor.name} saiu.</p>
+							{/if}
+						</div>
+						<WordPair pair={view.pair} />
+					</Card>
+					{#if hasVotes}
+						<ol class="cards">
+							{#each summary.cards as card (card.id)}
+								<Card as="li" padding="md">
+									<div class="vote-head">
+										<span class="name">{card.name}</span>
+										{#if card.impostor}<Chip color="yellow">impostor</Chip>{/if}
+										{#if card.left}<Chip>saiu</Chip>{/if}
+										<span class="count">
+											{card.voters.length === 1 ? '1 voto' : `${card.voters.length} votos`}
+										</span>
+									</div>
+									{#if card.voters.length > 0}
+										<div class="voters">
+											{#each card.voters as voter (voter)}
+												<Chip>{voter}</Chip>
+											{/each}
+										</div>
+									{/if}
+								</Card>
+							{/each}
+						</ol>
+						{#if summary.missing.length > 0}
+							<p class="soft">Não votou: {joinNames(summary.missing)}</p>
+						{/if}
+					{/if}
+					<SalaAviso {session} />
+					{@render roundActions(false)}
+					<SalaMembros {session} />
+				</section>
+			{:else if screen === 'cancelada'}
+				<section class="flow">
+					<SalaAnfitriaoFora {session} />
+					<Card color={info.color} padding="xl">
+						<p class="big">Rodada cancelada.</p>
+					</Card>
+					<SalaAviso {session} />
+					{@render roundActions(false)}
+					<SalaMembros {session} />
+				</section>
+			{/if}
+		</div>
+	{/key}
+</div>
+
+<style>
+	.screen,
+	.flow {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+	}
+
+	.actions {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.centered {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-3);
+		text-align: center;
+	}
+
+	.intro {
+		display: grid;
+		gap: var(--space-2);
+	}
+
+	.title {
+		font-size: var(--text-2xl);
+		line-height: 1.1;
+	}
+
+	.label {
+		font-size: var(--text-sm);
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+	}
+
+	.big {
+		max-width: 100%;
+		font-size: var(--text-display);
+		font-weight: 700;
+		line-height: 1;
+		overflow-wrap: anywhere;
+	}
+
+	.lead {
+		font-size: var(--text-lg);
+		font-weight: 500;
+	}
+
+	.strong {
+		font-weight: 700;
+	}
+
+	/* Texto secundário sobre o fundo da página. */
+	.soft,
+	.hint {
+		color: var(--ink-soft);
+		font-size: var(--text-sm);
+	}
+
+	.actions .hint {
+		text-align: center;
+	}
+
+	h3 {
+		font-size: var(--text-lg);
+	}
+
+	/* minmax(0, 1fr): sem isso a trilha cresce até o nome inteiro (nowrap) e a linha passa da tela. */
+	.block {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-3);
+	}
+
+	.rows,
+	.cards {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		min-height: var(--tap-size);
+		padding: var(--space-2) var(--space-4);
+		background: var(--white);
+		border: var(--border);
+		border-radius: var(--radius);
+	}
+
+	.name {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		font-weight: 500;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.status {
+		width: 1.25rem;
+		font-weight: 700;
+		text-align: center;
+	}
+
+	.vote-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.vote-head .name {
+		font-size: var(--text-lg);
+		font-weight: 700;
+	}
+
+	.count {
+		font-weight: 700;
+		white-space: nowrap;
+	}
+
+	.voters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1);
+	}
+</style>

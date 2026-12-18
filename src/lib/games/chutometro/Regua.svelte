@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { joinNames } from '#lib/utils/format.ts';
 	import { formatValue, rulerPercent, toCents } from './rules.ts';
 	import type { RoundResult } from './types.ts';
 
@@ -22,11 +23,6 @@
 		/** Posição do marcador na faixa e do rótulo ao lado (px a partir do topo). */
 		y: number;
 		labelY: number;
-	}
-
-	function joinNames(names: string[]): string {
-		if (names.length <= 1) return names.join('');
-		return `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`;
 	}
 
 	const layout = $derived.by(() => {

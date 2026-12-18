@@ -24,7 +24,7 @@ npm run check    # svelte-check (tipos + diagnósticos Svelte)
 npm run build    # gera build/
 npm run preview  # serve build/ localmente
 
-npm run sala:test     # testes da sala e do Chutômetro (node --test)
+npm run sala:test     # testes da sala, do Chutômetro e do Impostor (node --test)
 npm run server:dev    # servidor de salas local (wrangler dev, porta 8787, aceita a rede de casa)
 npm run server:check  # tipos do servidor (tsc com server/tsconfig.json)
 npm run server:types  # regenera server/worker-configuration.d.ts depois de mudar wrangler.jsonc
@@ -143,6 +143,15 @@ src/
         rules.ts              # quem perde, leitura do chute, régua, placar
         module.ts             # createChutometroModule(data): GameModule usado pelo servidor
         Regua.svelte          # régua da revelação
+      impostor/               # dois modos: um celular só (passando) e sala (cada um no seu, votação no app)
+        types.ts              # pares, estado do modo local e estado/ações/visão do modo sala
+        deal.ts               # sorteio puro: par, quem é o impostor, quem começa, par escrito, baralho
+        game.svelte.ts        # classe ImpostorGame do modo local (runes)
+        module.ts             # createImpostorModule(data): GameModule do modo sala (cada rodada = uma partida)
+        votes.ts              # resumo dos votos da revelação
+        ImpostorLocal.svelte  # modo de passar o celular
+        ImpostorSala.svelte   # modo sala
+        WordPair.svelte, PickList.svelte, CustomPairForm.svelte  # peças dos dois modos
   routes/
     +layout.ts                # prerender + trailingSlash
     +layout.svelte            # importa app.css, contêiner da página
@@ -151,6 +160,7 @@ src/
     quiz/+page.svelte         # página do Quiz
     paleta/+page.svelte       # página do Paleta (sozinho e partida com código)
     chutometro/+page.svelte   # página do Chutômetro (sala no servidor)
+    impostor/+page.svelte     # página do Impostor: monta ImpostorSala ou ImpostorLocal
 server/                       # Worker do servidor de salas
   index.ts                    # confere origem e código, entrega a conexão ao Durable Object
   sala.ts                     # Durable Object Sala: guarda o estado, chama room.ts, manda snapshots
@@ -161,6 +171,7 @@ scripts/sala/smoke.ts         # teste de ponta a ponta do servidor
 static/
   .nojekyll                   # GitHub Pages não processa com Jekyll
 tests/previews/               # roteiros das prévias e conteúdo conferido contra cada data.json (node --test)
+tests/sala/, tests/chutometro/, tests/impostor/  # sala e módulos de jogo (npm run sala:test)
 .github/workflows/deploy.yml  # servidor (Cloudflare) e depois site (Pages) a cada push na main
 ```
 
@@ -245,6 +256,10 @@ Jogo em que cada um joga no próprio celular, com o estado no servidor. Modelo: 
    Ações: `session.send(action)`; começar: `session.start(settings?)`.
 5. **Registro** em `src/lib/games/index.ts` e **prévia da home**, como os outros jogos (passos 3 e 4 de
    "Como adicionar um jogo novo").
+
+Jogo com os dois modos (um celular só e sala): modelo é o Impostor. Um componente por modo
+(`ImpostorLocal`, `ImpostorSala`), a página escolhe qual montar, e o núcleo puro (`deal.ts`) e as peças de
+tela ficam compartilhados. Nada de código comentado para "desligar" um modo.
 
 O que o servidor importa (`src/lib/sala/*.ts` menos `client.svelte.ts` e `session.svelte.ts`, e o `module.ts`/regras de cada
 jogo) não pode importar Svelte, `$app`, `#lib/components` nem JSON: roda no Worker e no `node --test`.

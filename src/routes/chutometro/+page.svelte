@@ -21,7 +21,7 @@
 	import SalaMembros from '#lib/sala/ui/SalaMembros.svelte';
 	import { pageTitle } from '#lib/site.ts';
 	import type { ScoreEntry } from '#lib/types.ts';
-	import { formatAsOf } from '#lib/utils/format.ts';
+	import { formatAsOf, joinNames } from '#lib/utils/format.ts';
 	import { screenIn, screenOut, settleTaps } from '#lib/utils/motion.ts';
 	import { readItem, writeItem } from '#lib/utils/storage.ts';
 
@@ -102,11 +102,6 @@
 		if (parsedGuess === null || session.client?.status !== 'open') return;
 		act({ type: 'guess', value: parsedGuess });
 		guessInput = '';
-	}
-
-	function joinNames(names: string[]): string {
-		if (names.length <= 1) return names.join('');
-		return `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`;
 	}
 
 	function revealNow() {

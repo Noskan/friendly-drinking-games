@@ -11,3 +11,9 @@ export function formatAsOf(iso: string): string {
 	const [year = '', month = '', day = ''] = iso.split('-');
 	return `${day}/${month}/${year.slice(-2)}`;
 }
+
+/** Lista de nomes em pt-BR: "Ana", "Ana e Beto", "Ana, Beto e Caio". */
+export function joinNames(names: readonly string[]): string {
+	if (names.length <= 1) return names.join('');
+	return `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`;
+}
