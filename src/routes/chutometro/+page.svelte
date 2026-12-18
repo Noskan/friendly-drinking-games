@@ -11,8 +11,14 @@
 	import type { ChutometroAction, ChutometroView, RoundEntry } from '#lib/games/chutometro/types.ts';
 	import { getGame } from '#lib/games/index.ts';
 	import { HISTORY_KEY, serializeHistory } from '#lib/games/se-passou/storage.ts';
-	import { MAX_NAME_LENGTH, type MemberView } from '#lib/sala/protocol.ts';
-	import { SALA_FATAL_TEXT, SalaSession } from '#lib/sala/session.svelte.ts';
+	import type { MemberView } from '#lib/sala/protocol.ts';
+	import { SalaSession } from '#lib/sala/session.svelte.ts';
+	import SalaAguardando from '#lib/sala/ui/SalaAguardando.svelte';
+	import SalaAnfitriaoFora from '#lib/sala/ui/SalaAnfitriaoFora.svelte';
+	import SalaAviso from '#lib/sala/ui/SalaAviso.svelte';
+	import SalaEntrada from '#lib/sala/ui/SalaEntrada.svelte';
+	import SalaEspera from '#lib/sala/ui/SalaEspera.svelte';
+	import SalaMembros from '#lib/sala/ui/SalaMembros.svelte';
 	import { pageTitle } from '#lib/site.ts';
 	import type { ScoreEntry } from '#lib/types.ts';
 	import { formatAsOf } from '#lib/utils/format.ts';
@@ -177,45 +183,6 @@
 	{/if}
 </GameHeader>
 
-{#snippet noticeCard()}
-	{#if session.notice}
-		<Card color="orange" padding="md" role="alert">
-			<p class="strong">{session.notice}</p>
-		</Card>
-	{/if}
-{/snippet}
-
-{#snippet hostAway()}
-	{#if host && !host.connected && !isHost}
-		<Card color="yellow" padding="md" role="status">
-			<p class="strong">Esperando {host.name} voltar.</p>
-		</Card>
-	{/if}
-{/snippet}
-
-{#snippet members()}
-	{#if snapshot}
-		<section class="block" aria-labelledby="members-title">
-			<h3 id="members-title">Quem tá na sala ({snapshot.members.length})</h3>
-			<ul class="rows">
-				{#each snapshot.members as member (member.id)}
-					<li class={['row', { dim: !member.connected }]}>
-						<span class="name">{member.name}</span>
-						<span class="tags">
-							{#if member.id === snapshot.hostId}<Chip color="yellow">anfitrião(ã)</Chip>{/if}
-							{#if member.id === snapshot.me}<Chip color="blue">você</Chip>{/if}
-							{#if !member.connected}<Chip color="orange">offline</Chip>{/if}
-						</span>
-						{#if isHost && member.id !== snapshot.me}
-							<Button variant="white" onclick={() => removeMember(member)}>Tirar</Button>
-						{/if}
-					</li>
-				{/each}
-			</ul>
-		</section>
-	{/if}
-{/snippet}
-
 {#snippet questionCard(v: ChutometroView)}
 	<Card>
 		<div class="meta">
@@ -234,123 +201,24 @@
 <div class="stage">
 	{#key screenKey}
 		<div class="screen" in:screenIn out:screenOut {@attach settleTaps}>
-			{#if screen === 'inicio'}
-				<section class="flow">
-					<Card color="pink" padding="xl">
-						<p class="lead">
-							Cada um chuta no próprio celular. A régua mostra todo mundo e a resposta: quem ficar mais
-							longe perde vida.
-						</p>
-					</Card>
-					<div class="actions">
-						<Button block onclick={() => session.openName()}>Criar sala</Button>
-						<Button
-							block
-							variant="white"
-							onclick={() => session.openCode()}>Entrar com código</Button
-						>
-					</div>
-				</section>
-			{:else if screen === 'codigo'}
-				<form class="flow" onsubmit={(event) => session.submitCode(event)}>
-					<div class="field">
-						<label class="label" for="sala-code">Código da sala</label>
-						<input
-							id="sala-code"
-							class="code-input"
-							bind:value={session.codeInput}
-							autocapitalize="characters"
-							autocomplete="off"
-							spellcheck="false"
-							maxlength="9"
-							enterkeyhint="go"
-						/>
-					</div>
-					{@render noticeCard()}
-					<div class="actions">
-						<Button block type="submit">Entrar</Button>
-						<Button block variant="white" onclick={() => session.goHome()}>Voltar</Button>
-					</div>
-				</form>
-			{:else if screen === 'nome'}
-				<form class="flow" onsubmit={(event) => session.submitName(event)}>
-					<div class="field">
-						<label class="label" for="sala-name">Seu nome</label>
-						<input
-							id="sala-name"
-							class="text-input"
-							bind:value={session.nameInput}
-							maxlength={MAX_NAME_LENGTH}
-							autocomplete="nickname"
-							autocapitalize="words"
-							enterkeyhint="done"
-						/>
-						<p class="hint">É assim que a galera vai te ver na sala.</p>
-					</div>
-					{@render noticeCard()}
-					<div class="actions">
-						<Button block type="submit">{session.client ? 'Entrar' : 'Criar sala'}</Button>
-						<Button block variant="white" onclick={() => session.goHome()}>Voltar</Button>
-					</div>
-				</form>
-			{:else if screen === 'conectando'}
-				<section class="flow">
-					<p class="lead" role="status">
-						{session.client?.status === 'reconnecting' ? 'Sem conexão. Tentando de novo…' : 'Entrando na sala…'}
-					</p>
-					<Button block variant="white" onclick={() => session.goHome()}>Voltar</Button>
-				</section>
-			{:else if screen === 'erro' && session.fatal}
-				<section class="flow">
-					<Card color="orange" padding="xl" role="alert">
-						<p class="big">{SALA_FATAL_TEXT[session.fatal]}</p>
-					</Card>
-					<div class="actions">
-						{#if session.fatal === 'version'}
-							<Button block onclick={() => location.reload()}>Recarregar</Button>
-						{:else if session.fatal === 'removed' && session.lastCode}
-							{@const code = session.lastCode}
-							<Button block onclick={() => session.connect(code)}>Entrar de novo</Button>
-						{/if}
-						<Button block variant="white" onclick={() => session.goHome()}>Voltar pro início</Button>
-					</div>
-				</section>
-			{:else if screen === 'espera' && snapshot}
-				<section class="flow">
-					{@render hostAway()}
-					<Card>
-						<div class="code-card">
-							<p class="label">Sala</p>
-							<p class="code">{snapshot.code}</p>
-						</div>
-					</Card>
-					{#if session.canShare}
-						<Button block variant="white" onclick={() => session.shareLink()}>
-							{session.copied ? 'Link copiado' : 'Compartilhar link'}
-						</Button>
-					{/if}
-					{@render members()}
-					{@render noticeCard()}
-					{#if isHost}
-						<Button block disabled={snapshot.members.length < info.minPlayers} onclick={start}>Começar</Button>
-						{#if snapshot.members.length < info.minPlayers}
-							<p class="hint">Precisa de pelo menos {info.minPlayers} pessoas. Mande o link pra galera.</p>
-						{/if}
-					{:else}
-						<p class="lead">Esperando {hostName} começar.</p>
-					{/if}
-				</section>
+			{#if screen === 'inicio' || screen === 'codigo' || screen === 'nome' || screen === 'conectando' || screen === 'erro'}
+				<SalaEntrada {session}>
+					{#snippet intro()}
+						<Card color="pink" padding="xl">
+							<p class="lead">
+								Cada um chuta no próprio celular. A régua mostra todo mundo e a resposta: quem ficar mais
+								longe perde vida.
+							</p>
+						</Card>
+					{/snippet}
+				</SalaEntrada>
+			{:else if screen === 'espera'}
+				<SalaEspera {session} />
 			{:else if screen === 'aguardando'}
-				<section class="flow">
-					{@render hostAway()}
-					<Card color="blue" padding="xl">
-						<p class="big">Partida em andamento. Você entra na próxima.</p>
-					</Card>
-					{@render members()}
-				</section>
+				<SalaAguardando {session} text="Partida em andamento. Você entra na próxima." />
 			{:else if screen === 'rodada' && view}
 				<section class="flow">
-					{@render hostAway()}
+					<SalaAnfitriaoFora {session} />
 					{@render questionCard(view)}
 
 					{#if !canGuess}
@@ -414,7 +282,7 @@
 						{/if}
 					</section>
 
-					{@render noticeCard()}
+					<SalaAviso {session} />
 					{#if isHost}
 						<div class="actions">
 							{#if missing.length > 0}
@@ -428,7 +296,7 @@
 			{:else if screen === 'revelacao' && view && view.result}
 				{@const result = view.result}
 				<section class="flow">
-					{@render hostAway()}
+					<SalaAnfitriaoFora {session} />
 					{@render questionCard(view)}
 					<Card color="teal">
 						<p class="label">Resposta</p>
@@ -462,7 +330,7 @@
 						</Card>
 					{/if}
 
-					{@render noticeCard()}
+					<SalaAviso {session} />
 					{#if isHost}
 						<div class="footer">
 							<Button block onclick={() => act({ type: 'next' })}>
@@ -476,13 +344,13 @@
 				</section>
 			{:else if screen === 'fim' && view}
 				<section class="flow">
-					{@render hostAway()}
+					<SalaAnfitriaoFora {session} />
 					<FinalScoreboard entries={finalEntries} formatScore={scoreText} onplayagain={isHost ? start : undefined} />
-					{@render noticeCard()}
+					<SalaAviso {session} />
 					{#if !isHost}
 						<p class="lead">Esperando {hostName} começar outra.</p>
 					{/if}
-					{@render members()}
+					<SalaMembros {session} />
 				</section>
 			{/if}
 		</div>
@@ -502,12 +370,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-3);
-	}
-
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
 	}
 
 	.label {
@@ -543,22 +405,6 @@
 		font-size: var(--text-lg);
 	}
 
-	.code-card {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--space-2);
-		text-align: center;
-	}
-
-	.code {
-		font-size: var(--text-display);
-		font-weight: 700;
-		line-height: 1;
-		letter-spacing: 0.08em;
-	}
-
-	.code-input,
 	.text-input {
 		min-width: 0;
 		min-height: var(--tap-size);
@@ -570,14 +416,6 @@
 		font-size: var(--text-base);
 	}
 
-	.code-input {
-		font-size: var(--text-xl);
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-
-	.code-input:focus-visible,
 	.text-input:focus-visible {
 		outline: 3px solid var(--blue);
 		outline-offset: 3px;
@@ -643,10 +481,6 @@
 		border-radius: var(--radius);
 	}
 
-	.row.dim {
-		background: var(--bg);
-	}
-
 	.name {
 		flex: 1;
 		min-width: 0;
@@ -654,13 +488,6 @@
 		font-weight: 500;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-
-	.tags {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: var(--space-1);
 	}
 
 	.status {
