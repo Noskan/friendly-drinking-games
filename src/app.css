@@ -34,6 +34,9 @@
 	--shadow: 4px 4px 0 var(--ink);
 	--shadow-lg: 6px 6px 0 var(--ink);
 
+	/* Movimento. Mola: passa um pouco do ponto e volta (hover dos cards da home, prévias, sanfona). */
+	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
 	/* Tipografia */
 	--font-sans:
 		'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
