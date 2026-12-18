@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Button from '#lib/components/Button.svelte';
 	import Card from '#lib/components/Card.svelte';
@@ -12,78 +11,45 @@
 	import type { ChutometroAction, ChutometroView, RoundEntry } from '#lib/games/chutometro/types.ts';
 	import { getGame } from '#lib/games/index.ts';
 	import { HISTORY_KEY, serializeHistory } from '#lib/games/se-passou/storage.ts';
-	import { SalaClient } from '#lib/sala/client.svelte.ts';
-	import { generateRoomCode, normalizeRoomCode } from '#lib/sala/code.ts';
-	import { loadClientId, loadName, saveName } from '#lib/sala/identity.ts';
-	import { MAX_MEMBERS, MAX_NAME_LENGTH, type MemberView, type RoomErrorCode } from '#lib/sala/protocol.ts';
+	import { MAX_NAME_LENGTH, type MemberView } from '#lib/sala/protocol.ts';
+	import { SALA_FATAL_TEXT, SalaSession } from '#lib/sala/session.svelte.ts';
 	import { pageTitle } from '#lib/site.ts';
 	import type { ScoreEntry } from '#lib/types.ts';
 	import { formatAsOf } from '#lib/utils/format.ts';
 	import { screenIn, screenOut, settleTaps } from '#lib/utils/motion.ts';
 	import { readItem, writeItem } from '#lib/utils/storage.ts';
-	import { keepScreenOn } from '#lib/utils/wakeLock.ts';
 
 	const info = getGame('chutometro');
 	const ROUTE = resolve('chutometro/');
 	// Os getters só são chamados no navegador (ações e onMount), nunca no prerender.
 	const local = () => localStorage;
 
-	type LocalScreen = 'inicio' | 'codigo' | 'nome';
 	/** Ação do jogo sem o turn, que vem da pergunta na tela. */
 	type Move = {
 		[K in ChutometroAction['type']]: Omit<Extract<ChutometroAction, { type: K }>, 'turn'>;
 	}[ChutometroAction['type']];
-	type FatalError = Extract<RoomErrorCode, 'not-found' | 'version' | 'replaced' | 'removed'>;
 
-	const FATAL_TEXT: Record<FatalError, string> = {
-		'not-found': 'Essa sala não existe. Confira o código.',
-		version: 'O site atualizou. Recarregue a página.',
-		replaced: 'Seu lugar na sala foi aberto em outra aba ou aparelho.',
-		removed: 'Você saiu da sala.'
-	};
+	const session = new SalaSession<ChutometroView>({
+		gameId: 'chutometro',
+		route: ROUTE,
+		minPlayers: info.minPlayers,
+		initialCarry: savedHistory
+	});
 
-	const NOTICE_TEXT: Partial<Record<RoomErrorCode, string>> = {
-		full: `Sala cheia: no máximo ${MAX_MEMBERS} pessoas.`,
-		'name-taken': 'Já tem alguém com esse nome na sala.',
-		'not-enough': 'Precisa de pelo menos 2 pessoas pra começar.'
-	};
-
-	let client = $state<SalaClient<ChutometroView> | null>(null);
-	let localScreen = $state<LocalScreen>('inicio');
-	let fatal = $state<FatalError | null>(null);
-	/** Código da última sala (para "Entrar de novo" depois de ser tirado). */
-	let lastCode = $state<string | null>(null);
-	/** Aviso na tela atual (erro não terminal). Some na próxima ação. */
-	let notice = $state<string | null>(null);
-	/** Nome confirmado e ainda não visto na sala: na reconexão, o `join` vai de novo. */
-	let joinName = $state<string | null>(null);
-	/** Criando a sala (o primeiro `join` leva também o histórico de perguntas). */
-	let creating = $state(false);
-
-	let nameInput = $state('');
-	let codeInput = $state('');
 	let guessInput = $state('');
-	let canShare = $state(false);
-	let copied = $state(false);
-	let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
-	const snapshot = $derived(client?.snapshot ?? null);
-	const view = $derived(client?.game ?? null);
-	const me = $derived(client?.me ?? null);
-	const host = $derived(client?.host ?? null);
-	const isHost = $derived(client?.isHost ?? false);
-	const hostName = $derived(host?.name ?? 'quem criou');
-	const inRoom = $derived(client !== null && client.status !== 'closed');
+	const snapshot = $derived(session.snapshot);
+	const view = $derived(session.view);
+	const host = $derived(session.host);
+	const isHost = $derived(session.isHost);
+	const hostName = $derived(session.hostName);
+	const me = $derived(session.me);
 
 	const screen = $derived.by(() => {
-		if (fatal) return 'erro';
-		if (!client) return localScreen;
-		if (!snapshot) return 'conectando';
-		if (!me) return joinName !== null ? 'conectando' : 'nome';
-		if (snapshot.stage === 'lobby') return 'espera';
-		if (snapshot.stage === 'ended') return 'fim';
-		if (me.waiting || !view) return 'aguardando';
-		return view.phase === 'guessing' ? 'rodada' : view.phase === 'revealed' ? 'revelacao' : 'fim';
+		if (session.screen === 'jogo' && view) {
+			return view.phase === 'guessing' ? 'rodada' : view.phase === 'revealed' ? 'revelacao' : 'fim';
+		}
+		return session.screen;
 	});
 
 	/** Chave das transições: pergunta nova (inclusive ao pular) troca a tela. */
@@ -100,21 +66,7 @@
 	const canGuess = $derived(myPlayer !== null && myPlayer.lives > 0);
 	const parsedGuess = $derived(parseGuess(guessInput));
 
-	onMount(() => {
-		canShare = typeof navigator.share === 'function' || typeof navigator.clipboard?.writeText === 'function';
-		const code = normalizeRoomCode(decodeURIComponent(location.hash.slice(1)));
-		if (code) connect(code);
-		return () => {
-			clearTimeout(copiedTimer);
-			client?.close();
-		};
-	});
-
-	// Tela acesa o tempo todo dentro da sala (espera, partida e placar).
-	$effect(() => {
-		if (!inRoom) return;
-		return keepScreenOn();
-	});
+	onMount(() => session.mount());
 
 	// O anfitrião guarda o histórico de perguntas no aparelho, junto com o do Se passou.
 	$effect(() => {
@@ -134,139 +86,14 @@
 		}
 	}
 
-	function setHash(code: string | null) {
-		replaceState(code ? `${ROUTE}#${code}` : ROUTE, {});
-	}
-
-	function connect(code: string, create = false) {
-		client?.close();
-		fatal = null;
-		notice = null;
-		lastCode = code;
-		if (!nameInput) nameInput = loadName(local);
-		setHash(code);
-		const next: SalaClient<ChutometroView> = new SalaClient<ChutometroView>({
-			code,
-			clientId: loadClientId(local),
-			create: create ? 'chutometro' : undefined,
-			onopen: () => {
-				// Já tinha lugar: o snapshot novo confirma (ou a sala avisa que o lugar foi perdido).
-				if (next.me) joinName = null;
-				if (joinName === null || next.me) return;
-				next.send({ t: 'join', name: joinName, reclaim: false });
-				if (creating) {
-					const carry = savedHistory();
-					if (carry) next.send({ t: 'carry', carry });
-					creating = false;
-				}
-			},
-			onerror: (error) => handleError(next, error)
-		});
-		client = next;
-	}
-
-	function handleError(from: SalaClient<ChutometroView>, error: RoomErrorCode) {
-		if (from !== client) return;
-		from.clearError();
-		switch (error) {
-			case 'taken':
-				// Código sorteado já em uso: outro, sem a pessoa perceber.
-				creating = true;
-				connect(generateRoomCode(), true);
-				return;
-			case 'not-found':
-			case 'version':
-			case 'replaced':
-			case 'removed':
-				fatal = error;
-				joinName = null;
-				return;
-			case 'name-offline': {
-				const name = joinName ?? nameInput.trim();
-				if (confirm(`Já tem alguém chamado ${name} na sala, desconectado. É você?`)) {
-					from.send({ t: 'join', name, reclaim: true });
-				} else {
-					joinName = null;
-					notice = 'Então escolha outro nome.';
-				}
-				return;
-			}
-			case 'name-taken':
-			case 'full':
-				joinName = null;
-				notice = NOTICE_TEXT[error] ?? null;
-				return;
-			case 'not-enough':
-				notice = NOTICE_TEXT[error] ?? null;
-				return;
-			case 'invalid':
-				// Ação fora de hora (ex.: dois toques): o próximo snapshot já põe a tela no lugar.
-				return;
-		}
-	}
-
-	function goHome() {
-		client?.close();
-		client = null;
-		fatal = null;
-		notice = null;
-		joinName = null;
-		creating = false;
-		localScreen = 'inicio';
-		setHash(null);
-	}
-
-	function openName() {
-		notice = null;
-		nameInput = loadName(local);
-		localScreen = 'nome';
-	}
-
-	function submitName(event: SubmitEvent) {
-		event.preventDefault();
-		const name = nameInput.trim().slice(0, MAX_NAME_LENGTH).trim();
-		if (!name) {
-			notice = 'Escreva seu nome.';
-			return;
-		}
-		notice = null;
-		saveName(local, name);
-		joinName = name;
-		if (!client) {
-			creating = true;
-			connect(generateRoomCode(), true);
-		} else {
-			client.send({ t: 'join', name, reclaim: false });
-		}
-	}
-
-	function submitCode(event: SubmitEvent) {
-		event.preventDefault();
-		const code = normalizeRoomCode(codeInput);
-		if (!code) {
-			notice = 'O código tem 4 letras.';
-			return;
-		}
-		nameInput = loadName(local);
-		connect(code);
-	}
-
-	function leave() {
-		if (client && me) client.send({ t: 'leave' });
-		client?.close();
-	}
-
 	function act(move: Move) {
-		if (!client || !view) return;
-		notice = null;
-		if (!client.send({ t: 'game', action: { ...move, turn: view.turn } })) {
-			notice = 'Sem conexão. Tente de novo quando voltar.';
-		}
+		if (!view) return;
+		session.send({ ...move, turn: view.turn });
 	}
 
 	function sendGuess(event: SubmitEvent) {
 		event.preventDefault();
-		if (parsedGuess === null || client?.status !== 'open') return;
+		if (parsedGuess === null || session.client?.status !== 'open') return;
 		act({ type: 'guess', value: parsedGuess });
 		guessInput = '';
 	}
@@ -291,37 +118,15 @@
 	}
 
 	function finish() {
-		if (confirm('Encerrar a partida agora? O placar fica como está.')) client?.send({ t: 'finish' });
+		if (confirm('Encerrar a partida agora? O placar fica como está.')) session.sendRoom({ t: 'finish' });
 	}
 
 	function removeMember(member: Pick<MemberView, 'id' | 'name'>) {
-		if (confirm(`Tirar ${member.name} da sala?`)) client?.send({ t: 'remove', memberId: member.id });
+		session.removeMember(member);
 	}
 
 	function start() {
-		notice = null;
-		client?.send({ t: 'start' });
-	}
-
-	async function shareLink() {
-		if (!client) return;
-		const url = `${new URL(ROUTE, location.origin).href}#${client.code}`;
-		if (typeof navigator.share === 'function') {
-			try {
-				await navigator.share({ url });
-			} catch {
-				// Cancelado: nada a fazer.
-			}
-			return;
-		}
-		try {
-			await navigator.clipboard.writeText(url);
-			copied = true;
-			clearTimeout(copiedTimer);
-			copiedTimer = setTimeout(() => (copied = false), 2000);
-		} catch {
-			// Sem permissão: o código grande na tela basta.
-		}
+		session.start();
 	}
 
 	function hearts(lives: number): string {
@@ -363,9 +168,9 @@
 	color={info.color}
 	confirmLeave={snapshot?.stage === 'playing' && me !== null}
 	leaveMessage="Sair da sala? Na partida, isso conta como desistência."
-	onleave={leave}
+	onleave={() => session.leave()}
 >
-	{#if client?.status === 'reconnecting'}
+	{#if session.client?.status === 'reconnecting'}
 		<Chip color="orange">Reconectando…</Chip>
 	{:else if view && snapshot?.stage === 'playing'}
 		<Chip>Rodada {view.round}</Chip>
@@ -373,9 +178,9 @@
 </GameHeader>
 
 {#snippet noticeCard()}
-	{#if notice}
+	{#if session.notice}
 		<Card color="orange" padding="md" role="alert">
-			<p class="strong">{notice}</p>
+			<p class="strong">{session.notice}</p>
 		</Card>
 	{/if}
 {/snippet}
@@ -438,25 +243,22 @@
 						</p>
 					</Card>
 					<div class="actions">
-						<Button block onclick={openName}>Criar sala</Button>
+						<Button block onclick={() => session.openName()}>Criar sala</Button>
 						<Button
 							block
 							variant="white"
-							onclick={() => {
-								notice = null;
-								localScreen = 'codigo';
-							}}>Entrar com código</Button
+							onclick={() => session.openCode()}>Entrar com código</Button
 						>
 					</div>
 				</section>
 			{:else if screen === 'codigo'}
-				<form class="flow" onsubmit={submitCode}>
+				<form class="flow" onsubmit={(event) => session.submitCode(event)}>
 					<div class="field">
 						<label class="label" for="sala-code">Código da sala</label>
 						<input
 							id="sala-code"
 							class="code-input"
-							bind:value={codeInput}
+							bind:value={session.codeInput}
 							autocapitalize="characters"
 							autocomplete="off"
 							spellcheck="false"
@@ -467,17 +269,17 @@
 					{@render noticeCard()}
 					<div class="actions">
 						<Button block type="submit">Entrar</Button>
-						<Button block variant="white" onclick={goHome}>Voltar</Button>
+						<Button block variant="white" onclick={() => session.goHome()}>Voltar</Button>
 					</div>
 				</form>
 			{:else if screen === 'nome'}
-				<form class="flow" onsubmit={submitName}>
+				<form class="flow" onsubmit={(event) => session.submitName(event)}>
 					<div class="field">
 						<label class="label" for="sala-name">Seu nome</label>
 						<input
 							id="sala-name"
 							class="text-input"
-							bind:value={nameInput}
+							bind:value={session.nameInput}
 							maxlength={MAX_NAME_LENGTH}
 							autocomplete="nickname"
 							autocapitalize="words"
@@ -487,30 +289,30 @@
 					</div>
 					{@render noticeCard()}
 					<div class="actions">
-						<Button block type="submit">{client ? 'Entrar' : 'Criar sala'}</Button>
-						<Button block variant="white" onclick={goHome}>Voltar</Button>
+						<Button block type="submit">{session.client ? 'Entrar' : 'Criar sala'}</Button>
+						<Button block variant="white" onclick={() => session.goHome()}>Voltar</Button>
 					</div>
 				</form>
 			{:else if screen === 'conectando'}
 				<section class="flow">
 					<p class="lead" role="status">
-						{client?.status === 'reconnecting' ? 'Sem conexão. Tentando de novo…' : 'Entrando na sala…'}
+						{session.client?.status === 'reconnecting' ? 'Sem conexão. Tentando de novo…' : 'Entrando na sala…'}
 					</p>
-					<Button block variant="white" onclick={goHome}>Voltar</Button>
+					<Button block variant="white" onclick={() => session.goHome()}>Voltar</Button>
 				</section>
-			{:else if screen === 'erro' && fatal}
+			{:else if screen === 'erro' && session.fatal}
 				<section class="flow">
 					<Card color="orange" padding="xl" role="alert">
-						<p class="big">{FATAL_TEXT[fatal]}</p>
+						<p class="big">{SALA_FATAL_TEXT[session.fatal]}</p>
 					</Card>
 					<div class="actions">
-						{#if fatal === 'version'}
+						{#if session.fatal === 'version'}
 							<Button block onclick={() => location.reload()}>Recarregar</Button>
-						{:else if fatal === 'removed' && lastCode}
-							{@const code = lastCode}
-							<Button block onclick={() => connect(code)}>Entrar de novo</Button>
+						{:else if session.fatal === 'removed' && session.lastCode}
+							{@const code = session.lastCode}
+							<Button block onclick={() => session.connect(code)}>Entrar de novo</Button>
 						{/if}
-						<Button block variant="white" onclick={goHome}>Voltar pro início</Button>
+						<Button block variant="white" onclick={() => session.goHome()}>Voltar pro início</Button>
 					</div>
 				</section>
 			{:else if screen === 'espera' && snapshot}
@@ -522,9 +324,9 @@
 							<p class="code">{snapshot.code}</p>
 						</div>
 					</Card>
-					{#if canShare}
-						<Button block variant="white" onclick={shareLink}>
-							{copied ? 'Link copiado' : 'Compartilhar link'}
+					{#if session.canShare}
+						<Button block variant="white" onclick={() => session.shareLink()}>
+							{session.copied ? 'Link copiado' : 'Compartilhar link'}
 						</Button>
 					{/if}
 					{@render members()}
@@ -584,7 +386,7 @@
 									Ninguém vê seu chute até revelar.
 								{/if}
 							</p>
-							<Button block type="submit" disabled={parsedGuess === null || client?.status !== 'open'}>
+							<Button block type="submit" disabled={parsedGuess === null || session.client?.status !== 'open'}>
 								Enviar
 							</Button>
 						</form>
