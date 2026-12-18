@@ -26,3 +26,6 @@ vite.config.ts.timestamp-*
 # Folhas de conferência (geradas por npm run escudos:processar e marcas:processar)
 scripts/escudos/conferencia.html
 scripts/marcas/conferencia.html
+
+# Variáveis locais do servidor de salas (wrangler dev)
+server/.dev.vars

@@ -23,17 +23,26 @@
 		"escudos:processar": "node scripts/escudos/processar.ts escudos",
 		"marcas:baixar": "node scripts/escudos/baixar.ts marcas",
 		"marcas:processar": "node scripts/escudos/processar.ts marcas",
-		"sala:test": "node --test tests/sala/*.test.ts tests/chutometro/*.test.ts"
+		"sala:test": "node --test tests/sala/*.test.ts tests/chutometro/*.test.ts",
+		"server:dev": "wrangler dev -c server/wrangler.jsonc --ip 0.0.0.0",
+		"server:check": "tsc -p server/tsconfig.json",
+		"server:deploy": "wrangler deploy -c server/wrangler.jsonc",
+		"server:smoke": "node scripts/sala/smoke.ts",
+		"server:types": "wrangler types -c server/wrangler.jsonc server/worker-configuration.d.ts --include-runtime=false"
 	},
 	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20261216.1",
 		"@fontsource/space-grotesk": "^5.3.0",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.4.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.2",
+		"partyserver": "^0.5.10",
+		"partysocket": "^1.3.0",
 		"svelte": "^5.59.2",
 		"svelte-check": "^4.7.8",
 		"svgo": "^4.1.0",
 		"typescript": "^6.0.3",
-		"vite": "^8.4.0"
+		"vite": "^8.4.0",
+		"wrangler": "^4.176.0"
 	}
 }
