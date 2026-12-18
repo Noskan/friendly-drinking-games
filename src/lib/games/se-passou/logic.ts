@@ -1,3 +1,4 @@
+import { formatNumber } from '#lib/utils/format.ts';
 import rawData from './data.json';
 import type {
 	SePassouCategory,
@@ -105,12 +106,9 @@ export function getCategory(id: string): SePassouCategory {
 	return category;
 }
 
-// Separador de milhar só a partir de 5 dígitos: anos ficam "1888" e não "1.888".
-const numberFormat = new Intl.NumberFormat('pt-BR', { useGrouping: 'min2', maximumFractionDigits: 2 });
-
 /** Resposta pronta para exibir: "72 km/h", "384.400 km", "13,29 km", "1888". */
 export function formatAnswer(q: SePassouQuestion): string {
-	const value = numberFormat.format(q.answer);
+	const value = formatNumber(q.answer);
 	return q.unit ? `${value} ${q.unit}` : value;
 }
 

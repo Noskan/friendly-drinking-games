@@ -23,7 +23,7 @@
 		"escudos:processar": "node scripts/escudos/processar.ts escudos",
 		"marcas:baixar": "node scripts/escudos/baixar.ts marcas",
 		"marcas:processar": "node scripts/escudos/processar.ts marcas",
-		"sala:test": "node --test tests/sala/*.test.ts"
+		"sala:test": "node --test tests/sala/*.test.ts tests/chutometro/*.test.ts"
 	},
 	"devDependencies": {
 		"@fontsource/space-grotesk": "^5.3.0",
