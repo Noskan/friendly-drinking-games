@@ -98,21 +98,23 @@
 		translate: 0 -50%;
 	}
 
-	/* Distância do mais longe até a resposta: cresce a partir da resposta. */
+	/* Distância do mais longe até a resposta: cresce a partir da resposta. Com `scale`, não `transform`: no
+	   build, o minificador funde `translate` e `transform` da mesma regra num `transform` só, e o
+	   `transform` de `.lost` apagava a centralização (a barra descia meia altura). */
 	.distance {
 		position: absolute;
 		top: var(--y);
 		height: 0.65em;
 		background: var(--orange);
 		border-block: var(--border-thin);
-		transform: scaleX(0);
+		scale: 0 1;
 		transform-origin: right;
 		translate: 0 -50%;
 	}
 
 	.lost .distance {
-		transform: scaleX(1);
-		transition: transform 420ms var(--ease-spring);
+		scale: 1;
+		transition: scale 420ms var(--ease-spring);
 	}
 
 	.mark {
