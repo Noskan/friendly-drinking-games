@@ -2,11 +2,14 @@
 import { createChutometroModule } from '#lib/games/chutometro/module.ts';
 import { impostorData } from '#lib/games/impostor/logic.ts';
 import { createImpostorModule } from '#lib/games/impostor/module.ts';
+import { PALETA_FIGURAS } from '#lib/games/paleta/catalog.ts';
+import { createPaletaModule } from '#lib/games/paleta/module.ts';
 import { sePassouData } from '#lib/games/se-passou/logic.ts';
 import type { AnyGameModule } from '#lib/sala/module.ts';
 import type { RoomGameId } from '#lib/sala/protocol.ts';
 
 export const MODULES: Record<RoomGameId, AnyGameModule> = {
 	chutometro: createChutometroModule(sePassouData),
-	impostor: createImpostorModule(impostorData)
+	impostor: createImpostorModule(impostorData),
+	paleta: createPaletaModule(PALETA_FIGURAS)
 };
