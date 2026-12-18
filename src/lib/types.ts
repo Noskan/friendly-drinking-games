@@ -20,3 +20,9 @@ export type SurfaceColor = AccentColor | ExtraColor | 'white';
 
 /** Cores do Button. Laranja fica de fora: no tema ele significa erro. */
 export type ButtonVariant = 'pink' | 'yellow' | 'blue' | 'teal' | 'white';
+
+/** Props de toda prévia da home (`src/lib/games/<id>/Preview.svelte`). */
+export interface PreviewProps {
+	/** Cena rodando em loop; falso = quadro final parado. */
+	playing: boolean;
+}
