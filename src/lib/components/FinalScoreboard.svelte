@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { ScoreEntry } from '#lib/types.ts';
 	import { rankEntries } from '#lib/utils/ranking.ts';
 	import Button from './Button.svelte';
@@ -11,13 +12,15 @@
 		maxScore?: number;
 		/** Texto da coluna de pontos, quando "pontos" não faz sentido no jogo (ex.: "saiu na rodada 5"). */
 		formatScore?: (entry: ScoreEntry) => string;
+		/** Coluna de pontos com marcação (ex.: copinhos de vida). Tem prioridade sobre formatScore. */
+		score?: Snippet<[ScoreEntry]>;
 		/** Sem ele, não mostra "Jogar de novo" (ex.: numa sala, só o anfitrião recomeça). */
 		onplayagain?: () => void;
 		/** Se informado, mostra o botão para voltar ao setup de jogadores. */
 		onchangeplayers?: () => void;
 	}
 
-	let { entries, maxScore, formatScore, onplayagain, onchangeplayers }: Props = $props();
+	let { entries, maxScore, formatScore, score, onplayagain, onchangeplayers }: Props = $props();
 
 	const ranked = $derived(rankEntries(entries));
 	const winners = $derived(ranked.filter((entry) => entry.rank === 1));
@@ -62,7 +65,13 @@
 						<span class="visually-hidden">{entry.rank}º lugar:</span>
 					</span>
 					<span class="name">{entry.name}</span>
-					<span class="score">{scoreText(entry)}</span>
+					<span class="score">
+						{#if score}
+							{@render score(entry)}
+						{:else}
+							{scoreText(entry)}
+						{/if}
+					</span>
 				</div>
 				{#if lastRank > 1 && entry.rank === lastRank}
 					<Chip color="orange">paga a pizza 🍕</Chip>

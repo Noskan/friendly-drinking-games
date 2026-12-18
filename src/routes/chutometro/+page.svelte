@@ -7,6 +7,7 @@
 	import Chip from '#lib/components/Chip.svelte';
 	import FinalScoreboard from '#lib/components/FinalScoreboard.svelte';
 	import GameHeader from '#lib/components/GameHeader.svelte';
+	import Lives from '#lib/components/Lives.svelte';
 	import Regua from '#lib/games/chutometro/Regua.svelte';
 	import { STARTING_LIVES, formatValue, parseGuess, scoreEntries } from '#lib/games/chutometro/rules.ts';
 	import type { ChutometroAction, ChutometroView, RoundEntry } from '#lib/games/chutometro/types.ts';
@@ -324,14 +325,6 @@
 		}
 	}
 
-	function hearts(lives: number): string {
-		return '♥'.repeat(lives) + '♡'.repeat(Math.max(0, STARTING_LIVES - lives));
-	}
-
-	function livesLabel(lives: number): string {
-		return lives === 1 ? '1 vida' : `${lives} vidas`;
-	}
-
 	function entryText(entry: RoundEntry, unit?: string): string {
 		if (entry.guess === null) return `${entry.name} não chutou`;
 		if (entry.distance === 0) return `${entry.name} cravou: ${formatValue(entry.guess, unit)}`;
@@ -346,11 +339,8 @@
 
 	const finalEntries = $derived<ScoreEntry[]>(view ? scoreEntries(view.players) : []);
 
-	function scoreText(entry: ScoreEntry): string {
-		const player = view?.players.find((p) => p.name === entry.name);
-		if (!player) return '';
-		if (player.eliminatedRound === null) return `♥ ${player.lives}`;
-		return player.left ? `desistiu na rodada ${player.eliminatedRound}` : `saiu na rodada ${player.eliminatedRound}`;
+	function finalPlayer(entry: ScoreEntry) {
+		return view?.players.find((p) => p.name === entry.name);
 	}
 </script>
 
@@ -424,6 +414,15 @@
 		</div>
 		<h2 class="question">{v.question.text}</h2>
 	</Card>
+{/snippet}
+
+{#snippet finalScore(entry: ScoreEntry)}
+	{@const player = finalPlayer(entry)}
+	{#if player && player.eliminatedRound === null}
+		<Lives lives={player.lives} />
+	{:else if player}
+		{player.left ? 'desistiu' : 'saiu'} na rodada {player.eliminatedRound}
+	{/if}
 {/snippet}
 
 <div class="stage">
@@ -598,9 +597,7 @@
 									<span class="status" aria-hidden="true">{player.sent ? '✓' : '…'}</span>
 									<span class="name">{player.name}</span>
 									<span class="visually-hidden">{player.sent ? 'já chutou' : 'ainda não chutou'}</span>
-									<span class="hearts" role="img" aria-label={livesLabel(player.lives)}>
-										{hearts(player.lives)}
-									</span>
+									<Lives lives={player.lives} max={STARTING_LIVES} />
 									{#if isHost && player.id !== snapshot?.me}
 										<Button variant="white" onclick={() => removeMember(player)}>Tirar</Button>
 									{/if}
@@ -675,7 +672,7 @@
 			{:else if screen === 'fim' && view}
 				<section class="flow">
 					{@render hostAway()}
-					<FinalScoreboard entries={finalEntries} formatScore={scoreText} onplayagain={isHost ? start : undefined} />
+					<FinalScoreboard entries={finalEntries} score={finalScore} onplayagain={isHost ? start : undefined} />
 					{@render noticeCard()}
 					{#if !isHost}
 						<p class="lead">Esperando {hostName} começar outra.</p>
@@ -865,11 +862,6 @@
 		width: 1.25rem;
 		font-weight: 700;
 		text-align: center;
-	}
-
-	.hearts {
-		flex-shrink: 0;
-		letter-spacing: 0.1em;
 	}
 
 	.entry {

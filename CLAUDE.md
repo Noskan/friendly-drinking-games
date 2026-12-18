@@ -90,6 +90,7 @@ src/
       PassDevice.svelte       # tela "passe o celular para <nome>"
       FinalScoreboard.svelte  # ranking final + jogar de novo
       ColorSlider.svelte      # barra deslizante acessível (cores e rodadas do Paleta)
+      Lives.svelte            # vidas em copinhos (assets/shot.webp), apagados quando perdidas; ou copinho + número no placar
     utils/
       random.ts               # shuffle, randomInt, tipo Rng
       seeded.ts               # gerador com semente (mesma sequência em todo aparelho)

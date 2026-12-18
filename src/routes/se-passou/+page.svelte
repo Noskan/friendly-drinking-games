@@ -6,11 +6,11 @@
 	import Chip from '#lib/components/Chip.svelte';
 	import FinalScoreboard from '#lib/components/FinalScoreboard.svelte';
 	import GameHeader from '#lib/components/GameHeader.svelte';
+	import Lives from '#lib/components/Lives.svelte';
 	import PlayerSetup from '#lib/components/PlayerSetup.svelte';
 	import { getGame } from '#lib/games/index.ts';
 	import { SePassouGame } from '#lib/games/se-passou/game.svelte.ts';
 	import { STARTING_LIVES, formatAnswer, formatAsOf } from '#lib/games/se-passou/logic.ts';
-	import type { SePassouPlayer } from '#lib/games/se-passou/types.ts';
 	import { roster } from '#lib/players.svelte.ts';
 	import { pageTitle } from '#lib/site.ts';
 	import type { ScoreEntry } from '#lib/types.ts';
@@ -53,24 +53,13 @@
 	const inProgress = $derived(game.phase !== 'setup' && game.phase !== 'end');
 	const revealed = $derived(game.phase === 'revealed' || game.phase === 'result');
 
-	function hearts(player: SePassouPlayer): string {
-		return '♥'.repeat(player.lives) + '♡'.repeat(Math.max(0, STARTING_LIVES - player.lives));
-	}
-
-	function livesLabel(lives: number): string {
-		return lives === 1 ? '1 vida' : `${lives} vidas`;
-	}
-
 	/** Quem saiu antes fica mais embaixo; o vivo recebe mais que qualquer rodada. */
 	const finalEntries = $derived<ScoreEntry[]>(
 		game.players.map((p) => ({ name: p.name, score: p.eliminatedRound ?? game.round + 1 }))
 	);
 
-	function scoreText(entry: ScoreEntry): string {
-		const player = game.players.find((p) => p.name === entry.name);
-		if (player?.eliminatedRound != null) return `saiu na rodada ${player.eliminatedRound}`;
-		// Curto: a linha do vencedor tem fonte grande e o nome não pode ser cortado.
-		return `♥ ${player?.lives ?? 0}`;
+	function finalPlayer(entry: ScoreEntry) {
+		return game.players.find((p) => p.name === entry.name);
 	}
 </script>
 
@@ -88,6 +77,16 @@
 		<Chip>Rodada {game.round}</Chip>
 	{/if}
 </GameHeader>
+
+<!-- Curto: a linha do vencedor tem fonte grande e o nome não pode ser cortado. -->
+{#snippet finalScore(entry: ScoreEntry)}
+	{@const player = finalPlayer(entry)}
+	{#if player?.eliminatedRound != null}
+		saiu na rodada {player.eliminatedRound}
+	{:else}
+		<Lives lives={player?.lives ?? 0} />
+	{/if}
+{/snippet}
 
 <div class="stage">
 	<!-- Transições do Svelte 5 são locais: o {#key} que nasce junto com o {#if} entra sem animação. -->
@@ -111,7 +110,7 @@
 				{:else if game.phase === 'end'}
 					<FinalScoreboard
 						entries={finalEntries}
-						formatScore={scoreText}
+						score={finalScore}
 						onplayagain={() => game.playAgain()}
 						onchangeplayers={() => game.changePlayers()}
 					/>
@@ -166,9 +165,7 @@
 												onclick={() => game.select(player.name)}
 											>
 												<span class="player-name">{player.name}</span>
-												<span class="hearts" role="img" aria-label={livesLabel(player.lives)}>
-													{hearts(player)}
-												</span>
+												<span class="lives-icons"><Lives lives={player.lives} max={STARTING_LIVES} /></span>
 											</button>
 										{:else}
 											<div class="player" class:out={isOut}>
@@ -176,9 +173,7 @@
 												{#if isOut}
 													<span class="status">fora</span>
 												{:else}
-													<span class="hearts" role="img" aria-label={livesLabel(player.lives)}>
-														{hearts(player)}
-													</span>
+													<span class="lives-icons"><Lives lives={player.lives} max={STARTING_LIVES} /></span>
 												{/if}
 											</div>
 										{/if}
@@ -310,10 +305,10 @@
 		white-space: nowrap;
 	}
 
-	.hearts {
+	/* Copinhos um pouco maiores que o nome (o Lives mede pela fonte do pai). */
+	.lives-icons {
 		flex-shrink: 0;
 		font-size: var(--text-lg);
-		letter-spacing: 0.1em;
 	}
 
 	.player.out {
