@@ -284,3 +284,126 @@ test('finish: conversa e votação viram revelação', () => {
 	assert.equal(mod.finish(talking(['a', 'b', 'c'], 'b')).phase, 'reveal');
 	assert.equal(mod.finish(voting(['a', 'b', 'c'], 'b')).phase, 'reveal');
 });
+
+// Alguém fica de fora
+
+const choosing = () => start(['a', 'b', 'c', 'd'], 'd');
+
+test('start com alguém de fora: escolhendo, par só pra essa pessoa', () => {
+	const s = choosing();
+	assert.equal(s.phase, 'choosing');
+	assert.equal(s.outId, 'd');
+	assert.ok(s.pair);
+	assert.equal(s.impostorId, null);
+	assert.equal(s.used.length, 1);
+	const vd = mod.view(s, guest('d'));
+	assert.equal(vd.role, 'out');
+	assert.deepEqual(vd.pair, s.pair);
+	const va = mod.view(s, guest('a'));
+	assert.equal(va.pair, null);
+	assert.equal(va.myWord, null);
+	assert.ok(!JSON.stringify(va).includes(s.pair.real));
+	assert.ok(!JSON.stringify(va).includes(s.pair.fake));
+});
+
+test('start ignora quem fica de fora com menos de 4 ou fora da sala', () => {
+	const three = start(['a', 'b', 'c'], 'c');
+	assert.equal(three.phase, 'talking');
+	assert.equal(three.outId, null);
+	const unknown = start(['a', 'b', 'c', 'd'], 'z');
+	assert.equal(unknown.phase, 'talking');
+	assert.equal(unknown.outId, null);
+});
+
+test('draw: só quem está de fora; troca o par e consome o anterior', () => {
+	const s = choosing();
+	refused(s, guest('a'), { type: 'draw' });
+	const t = act(s, guest('d'), { type: 'draw' });
+	assert.notEqual(keyOf(t), keyOf(s));
+	assert.equal(t.used.length, 2);
+	assert.equal(t.turn, s.turn + 1);
+});
+
+test('draw com turn velho é recusado (toque duplo)', () => {
+	const s = choosing();
+	const t = act(s, guest('d'), { type: 'draw' });
+	assert.equal(mod.act(t, guest('d'), { type: 'draw', turn: s.turn }, ctx()).ok, false);
+});
+
+test('deal com par sorteado e impostor escolhido', () => {
+	const s = choosing();
+	assert.ok(s.pair);
+	const t = act(s, guest('d'), { type: 'deal', custom: null, impostor: 'b' });
+	assert.equal(t.phase, 'talking');
+	assert.equal(t.impostorId, 'b');
+	assert.equal(t.turn, s.turn + 1);
+	assert.equal(mod.view(t, guest('b')).myWord, s.pair.fake);
+	assert.equal(mod.view(t, guest('a')).myWord, s.pair.real);
+	assert.equal(mod.view(t, guest('d')).myWord, null);
+	assert.equal(mod.view(t, guest('d')).impostorId, 'b');
+	assert.equal(mod.view(t, guest('a')).impostorId, null);
+	assert.ok(t.starterId !== null && ['a', 'b', 'c'].includes(t.starterId));
+});
+
+test('deal com par escrito: validado e sem mexer no baralho', () => {
+	const s = choosing();
+	const t = act(s, guest('d'), { type: 'deal', custom: { real: ' Messi ', fake: 'CR7' }, impostor: 'a' });
+	assert.deepEqual(t.pair, { real: 'Messi', fake: 'CR7' });
+	assert.deepEqual(t.used, s.used);
+	refused(s, guest('d'), { type: 'deal', custom: { real: 'x', fake: 'X' }, impostor: null });
+	refused(s, guest('d'), { type: 'deal', custom: null, impostor: 'd' });
+	refused(s, guest('a'), { type: 'deal', custom: null, impostor: null });
+	const drawn = act(s, guest('d'), { type: 'deal', custom: null, impostor: null });
+	assert.ok(drawn.impostorId !== null && ['a', 'b', 'c'].includes(drawn.impostorId));
+});
+
+test('quem está de fora não vota nem é votado', () => {
+	let s = act(choosing(), guest('d'), { type: 'deal', custom: null, impostor: 'b' });
+	s = act(s, host('a'), { type: 'open-vote' });
+	refused(s, guest('d'), vote('a'));
+	refused(s, guest('a'), vote('d'));
+	s = act(s, guest('a'), vote('b'));
+	s = act(s, guest('b'), vote('c'));
+	s = act(s, guest('c'), vote('b'));
+	assert.equal(s.phase, 'reveal');
+});
+
+test('anfitrião de fora continua mandando na rodada', () => {
+	let s = start(['a', 'b', 'c', 'd'], 'a');
+	s = act(s, host('a'), { type: 'deal', custom: null, impostor: null });
+	s = act(s, host('a'), { type: 'open-vote' });
+	assert.equal(s.phase, 'voting');
+	assert.equal(mod.view(s, host('a')).votes, null);
+	s = act(s, guest('b'), vote('c'));
+	assert.equal(mod.view(s, host('a')).votes, null);
+	s = act(s, host('a'), { type: 'reveal' });
+	assert.equal(s.phase, 'reveal');
+});
+
+test('cancel: quem está de fora ou anfitrião; rodada cancelada não conta', () => {
+	const s = choosing();
+	refused(s, guest('b'), { type: 'cancel' });
+	const byOut = act(s, guest('d'), { type: 'cancel' });
+	assert.equal(byOut.phase, 'cancelled');
+	assert.ok(mod.isOver(byOut));
+	assert.equal(mod.carry(byOut).round, s.round - 1);
+	assert.ok(mod.carry(byOut).turn > s.turn);
+	assert.equal(act(s, host('a'), { type: 'cancel' }).phase, 'cancelled');
+	refused(act(s, guest('d'), { type: 'deal', custom: null, impostor: null }), host('a'), { type: 'cancel' });
+});
+
+test('leave em escolhendo: quem está de fora saindo cancela; sobrando menos de 3 cancela', () => {
+	assert.equal(mod.leave(choosing(), 'd').phase, 'cancelled');
+	const s = mod.leave(start(['a', 'b', 'c', 'd', 'e'], 'e'), 'a');
+	assert.equal(s.phase, 'choosing');
+	assert.equal(mod.leave(s, 'b').phase, 'cancelled');
+});
+
+test('deal recusado com menos de 3 recebendo palavra', () => {
+	const s = { ...choosing(), players: choosing().players.map((p) => (p.id === 'a' ? { ...p, left: true } : p)) };
+	refused(s, guest('d'), { type: 'deal', custom: null, impostor: null });
+});
+
+test('finish em escolhendo cancela', () => {
+	assert.equal(mod.finish(choosing()).phase, 'cancelled');
+});

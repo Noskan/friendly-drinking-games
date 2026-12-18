@@ -3,7 +3,7 @@
 // Cada rodada é uma partida da sala: o carry leva rodada, turn e pares usados para a próxima.
 import type { GameModule } from '#lib/sala/module.ts';
 import type { Rng } from '#lib/utils/random.ts';
-import { MIN_RECEIVERS, dealRound, drawPair, orientPair } from './deal.ts';
+import { MIN_RECEIVERS, cleanCustomPair, dealRound, drawPair, orientPair } from './deal.ts';
 import type {
 	ImpostorData,
 	ImpostorSalaAction,
@@ -44,6 +44,7 @@ export function createImpostorModule(data: ImpostorData): ImpostorModule {
 	}
 
 	const revealed = (s: ImpostorSalaState): ImpostorSalaState => ({ ...s, phase: 'reveal', turn: s.turn + 1 });
+	const cancelled = (s: ImpostorSalaState): ImpostorSalaState => ({ ...s, phase: 'cancelled', turn: s.turn + 1 });
 
 	/** Sorteia o próximo par, já orientado, e marca como usado. */
 	function withPair(s: ImpostorSalaState, rng: Rng): ImpostorSalaState {
@@ -93,13 +94,20 @@ export function createImpostorModule(data: ImpostorData): ImpostorModule {
 			}
 		},
 
-		start(players, _settings, ctx) {
+		start(players, settings, ctx) {
+			// Alguém de fora só com gente bastante: quem fica de fora + 3 recebendo palavra.
+			const outId =
+				settings.outId !== null &&
+				players.length > MIN_RECEIVERS &&
+				players.some((p) => p.id === settings.outId)
+					? settings.outId
+					: null;
 			const base: ImpostorSalaState = {
-				phase: 'talking',
+				phase: outId ? 'choosing' : 'talking',
 				round: (ctx.carry?.round ?? 0) + 1,
 				turn: (ctx.carry?.turn ?? 0) + 1,
 				players: players.map((p) => ({ id: p.id, name: p.name, left: false })),
-				outId: null,
+				outId,
 				pair: null,
 				impostorId: null,
 				starterId: null,
@@ -107,15 +115,42 @@ export function createImpostorModule(data: ImpostorData): ImpostorModule {
 				used: ctx.carry?.used ?? []
 			};
 			const s = withPair(base, ctx.rng);
+			if (outId) return s;
 			const pair = s.pair as NonNullable<ImpostorSalaState['pair']>;
 			const deal = dealRound({ players: receivers(s), real: pair.real, fake: pair.fake }, ctx.rng);
 			return { ...s, impostorId: deal.impostor, starterId: deal.starter };
 		},
 
-		act(s, by, action) {
+		act(s, by, action, ctx) {
 			const refuse = (reason: string) => ({ ok: false as const, reason });
 			if (action.turn !== s.turn) return refuse('a tela já mudou');
 			switch (action.type) {
+				case 'draw':
+					if (s.phase !== 'choosing' || by.id !== s.outId) return refuse('só quem está de fora, escolhendo');
+					return { ok: true, state: { ...withPair(s, ctx.rng), turn: s.turn + 1 } };
+				case 'deal': {
+					if (s.phase !== 'choosing' || by.id !== s.outId || !s.pair) {
+						return refuse('só quem está de fora, escolhendo');
+					}
+					const pair = action.custom ? cleanCustomPair(action.custom.real, action.custom.fake) : s.pair;
+					if (!pair) return refuse('par inválido');
+					const players = receivers(s);
+					if (players.length < MIN_RECEIVERS) return refuse('pouca gente recebendo palavra');
+					if (action.impostor !== null && !players.includes(action.impostor)) return refuse('impostor fora da rodada');
+					const deal = dealRound(
+						{ players, real: pair.real, fake: pair.fake, impostor: action.impostor ?? undefined },
+						ctx.rng
+					);
+					return {
+						ok: true,
+						state: { ...s, phase: 'talking', turn: s.turn + 1, pair, impostorId: deal.impostor, starterId: deal.starter }
+					};
+				}
+				case 'cancel':
+					if (s.phase !== 'choosing' || (by.id !== s.outId && !by.isHost)) {
+						return refuse('só quem está de fora ou o anfitrião, escolhendo');
+					}
+					return { ok: true, state: cancelled(s) };
 				case 'open-vote':
 					if (!by.isHost || s.phase !== 'talking') return refuse('só o anfitrião, na conversa');
 					return { ok: true, state: { ...s, phase: 'voting', turn: s.turn + 1 } };
@@ -128,8 +163,6 @@ export function createImpostorModule(data: ImpostorData): ImpostorModule {
 				case 'reveal':
 					if (!by.isHost || s.phase !== 'voting') return refuse('só o anfitrião, na votação');
 					return { ok: true, state: revealed(s) };
-				default:
-					return refuse('ação fora de hora');
 			}
 		},
 
@@ -142,6 +175,10 @@ export function createImpostorModule(data: ImpostorData): ImpostorModule {
 				votes,
 				players: s.players.map((p) => (p.id === playerId ? { ...p, left: true } : p))
 			};
+			if (next.phase === 'choosing') {
+				const stuck = playerId === next.outId || receivers(next).length < MIN_RECEIVERS;
+				return stuck ? cancelled(next) : next;
+			}
 			if (next.phase !== 'talking' && next.phase !== 'voting') return next;
 			// Sem o impostor não há o que adivinhar; com menos de 3, não há jogo.
 			if (playerId === next.impostorId || receivers(next).length < MIN_RECEIVERS) return revealed(next);
@@ -150,6 +187,7 @@ export function createImpostorModule(data: ImpostorData): ImpostorModule {
 		},
 
 		finish(s) {
+			if (s.phase === 'choosing') return cancelled(s);
 			if (s.phase === 'talking' || s.phase === 'voting') return revealed(s);
 			return s;
 		},
@@ -177,6 +215,7 @@ export function createImpostorModule(data: ImpostorData): ImpostorModule {
 
 		isOver: (s) => s.phase === 'reveal' || s.phase === 'cancelled',
 
-		carry: (s) => ({ round: s.round, turn: s.turn, used: s.used })
+		// Rodada cancelada não conta no número da rodada.
+		carry: (s) => ({ round: s.phase === 'cancelled' ? s.round - 1 : s.round, turn: s.turn, used: s.used })
 	};
 }
