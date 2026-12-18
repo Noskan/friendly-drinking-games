@@ -94,6 +94,8 @@ src/
         game.svelte.ts        # classe PaletaGame (runes)
         ClassicSwatch.svelte  # desenho da cor do modo clássico
         FiguraSwatch.svelte   # escudo ou logo inline com a região vazada pintada pela cor
+        demo.ts               # prévia do modo na escolha: exemplo sorteado e vaivém da matiz
+        ModeDemo.svelte       # prévia animada no card do modo escolhido (parada com movimento reduzido)
         figuras.ts            # carrega os SVGs das coleções sob demanda e valida os JSONs
         validarFiguras.ts     # tipos e validação das figuras (também usado pelos scripts)
         svgIds.ts             # sufixo por instância nos ids do SVG inline

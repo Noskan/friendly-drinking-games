@@ -121,4 +121,15 @@
 	.mini .art {
 		inset: 2px;
 	}
+
+	.demo {
+		width: 100%;
+		height: 100%;
+		border: var(--border-thin);
+		border-radius: var(--radius-sm);
+	}
+
+	.demo .art {
+		inset: var(--space-1);
+	}
 </style>

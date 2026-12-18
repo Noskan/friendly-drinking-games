@@ -29,4 +29,11 @@
 		width: 2.125rem;
 		height: 1.875rem;
 	}
+
+	.demo {
+		width: 100%;
+		height: 100%;
+		border: var(--border-thin);
+		border-radius: var(--radius-sm);
+	}
 </style>

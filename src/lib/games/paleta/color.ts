@@ -14,6 +14,26 @@ export function hsvToRgb8({ h, s, v }: Hsv): Rgb8 {
 	return [channel(5), channel(3), channel(1)];
 }
 
+/** sRGB 8 bits → HSV, o inverso de `hsvToRgb8`. Cinza não tem matiz: fica 0. */
+export function rgb8ToHsv([r8, g8, b8]: Rgb8): Hsv {
+	const r = r8 / 255;
+	const g = g8 / 255;
+	const b = b8 / 255;
+	const max = Math.max(r, g, b);
+	const d = max - Math.min(r, g, b);
+	let h = 0;
+	if (d > 0) {
+		if (max === r) h = (g - b) / d;
+		else if (max === g) h = (b - r) / d + 2;
+		else h = (r - g) / d + 4;
+		h = (h * 60 + 360) % 360;
+	}
+	return { h, s: max === 0 ? 0 : d / max, v: max };
+}
+
+/** Faixa da barra de Matiz em CSS: o arco-íris de 0 a 360 graus. */
+export const HUE_TRACK = 'linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)';
+
 /** Cor para CSS, ex.: `rgb(102 153 204)`. */
 export function rgb8ToCss([r, g, b]: Rgb8): string {
 	return `rgb(${r} ${g} ${b})`;
