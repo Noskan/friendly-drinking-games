@@ -1,7 +1,8 @@
 /* Estilos globais e tokens de design (neo-brutalismo claro). Componentes usam apenas estas variáveis.
    Regras: bordas pretas, sombra sólida deslocada (sem desfoque), sem gradiente (exceção: a faixa das
-   barras de cor do Paleta, onde o gradiente é o controle), sem blur,
-   texto sempre em --ink sobre as cores. Detalhes na seção "Design" do CLAUDE.md. */
+   barras de cor do Paleta, onde o gradiente é o controle), sem blur, texto sempre em --ink sobre as
+   cores. O fundo pontilhado é um SVG (--bg-pattern), não gradiente. Detalhes na seção "Design" do
+   CLAUDE.md. */
 
 :root {
 	color-scheme: light;
@@ -9,6 +10,8 @@
 	/* Cores */
 	--bg: #F4F4F0;
 	--ink: #111111;
+	/* Fundo pontilhado do site: pontos de --ink (escrito à mão: data URI não lê variável CSS). */
+	--bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='2' cy='2' r='1.4' fill='%23111' fill-opacity='.2'/%3E%3C/svg%3E");
 	/* Texto secundário. Só sobre --bg ou --white (placeholder, dicas, desabilitado). */
 	--ink-soft: #4D4D4D;
 	--white: #FFFFFF;
@@ -82,7 +85,8 @@ html {
 body {
 	margin: 0;
 	min-height: 100dvh;
-	background: var(--bg);
+	background-color: var(--bg);
+	background-image: var(--bg-pattern);
 	color: var(--ink);
 	font-family: var(--font-sans);
 	font-size: var(--text-base);

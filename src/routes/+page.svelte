@@ -1,68 +1,101 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { MediaQuery } from 'svelte/reactivity';
 	import heroLogo from '#lib/assets/friendly-drinking-games.webp';
 	import Chip from '#lib/components/Chip.svelte';
-	import { formatPlayerRange, games } from '#lib/games/index.ts';
+	import { games, type GameId } from '#lib/games/index.ts';
+	import { previews } from '#lib/games/previews.ts';
+	import GameCard, { type PlayMode } from '#lib/home/GameCard.svelte';
 	import { pageTitle } from '#lib/site.ts';
 
 	/** A grade tem 2 linhas de 3; o que sobrar depois dos jogos vira "Em breve". */
 	const GRID_SLOTS = 6;
 	const comingSoon = Math.max(0, GRID_SLOTS - games.length);
+	// `number` explícito: com o registro `as const`, o tamanho vira um tipo literal.
+	const total: number = games.length;
+	const gameCount = `${total} ${total === 1 ? 'jogo' : 'jogos'}`;
+
+	// O layout (Vitrine ≥ 40rem, Sanfona abaixo) sai do CSS. Aqui só se decide quando as prévias tocam:
+	// no hover com mouse, enquanto visíveis em tela larga sem mouse, ou só a do jogo aberto na Sanfona.
+	const wide = new MediaQuery('(min-width: 40rem)');
+	const canHover = new MediaQuery('(hover: hover)');
+	const playMode: PlayMode = $derived(!wide.current ? 'open' : canHover.current ? 'hover' : 'visible');
+
+	/** Sanfona: jogo aberto (null = todos fechados). Começa no primeiro; tocar no aberto fecha. */
+	let openId = $state<GameId | null>(games[0].id);
+
+	function toggle(id: GameId) {
+		openId = openId === id ? null : id;
+	}
 </script>
 
 <svelte:head>
 	<title>{pageTitle()}</title>
 </svelte:head>
 
-<!-- Logo em imagem (rótulos coloridos com borda e sombra próprias, fundo transparente). -->
-<h1 class="hero">
-	<img src={heroLogo} alt="Friendly drinking games" width="991" height="923" fetchpriority="high" />
-</h1>
+<header class="intro">
+	<!-- Logo em imagem (rótulos coloridos com borda e sombra próprias, fundo transparente). -->
+	<h1 class="logo">
+		<img src={heroLogo} alt="Friendly drinking games" width="991" height="923" fetchpriority="high" />
+	</h1>
+	<div class="pitch">
+		<p class="title">Mini games pra jogar com a galera.</p>
+		<p class="lede">Jogos rápidos pra animar o rolê: perguntas, chutes, blefe e cores. Escolha um e bora.</p>
+		<div class="chips">
+			<Chip>{gameCount}</Chip>
+			<Chip>Sem instalar nada</Chip>
+		</div>
+	</div>
+</header>
 
 <section class="games-section" aria-labelledby="games-title">
 	<h2 id="games-title">Escolha o jogo</h2>
 	<ul class="games">
-		{#each games as game (game.id)}
-			<li>
-				<!-- O card inteiro é o link: um alvo de toque só, inclusive no card compacto do celular. -->
-				<a
-					class={['game', game.color]}
-					href={resolve(game.route)}
-					aria-label={`Jogar ${game.name}`}
-					aria-describedby={`game-${game.id}-description`}
-				>
-					<span class="game-top">
-						<span class="emoji" aria-hidden="true">{game.emoji}</span>
-						<span class="wide-only"><Chip>{formatPlayerRange(game)}</Chip></span>
-					</span>
-					<span class="name">{game.name}</span>
-					<span class="description wide-only" id={`game-${game.id}-description`}>
-						{game.description}
-					</span>
-					<span class="play wide-only" aria-hidden="true">Jogar</span>
-				</a>
-			</li>
+		{#each games as game, index (game.id)}
+			<GameCard
+				{game}
+				preview={previews[game.id]}
+				{index}
+				open={openId === game.id}
+				ontoggle={() => toggle(game.id)}
+				{playMode}
+			/>
 		{/each}
-		{#each { length: comingSoon }, index (index)}
-			<li class="soon">
-				<span class="emoji" aria-hidden="true">🔒</span>
-				<span class="name">Em breve</span>
+		{#each { length: comingSoon }, i (i)}
+			<li class="soon" style:--i={games.length + i}>
+				<span class="lock" aria-hidden="true">🔒</span>
+				<span>Em breve</span>
 			</li>
 		{/each}
 	</ul>
 </section>
 
 <style>
-	.hero {
-		display: flex;
-		justify-content: center;
-	}
-
-	.hero img {
+	.logo img {
 		display: block;
 		width: 100%;
-		max-width: 26rem;
 		height: auto;
+	}
+
+	.pitch {
+		display: grid;
+		gap: var(--space-3);
+	}
+
+	.title {
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+
+	.lede {
+		font-weight: 500;
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
 	}
 
 	.games-section {
@@ -76,180 +109,79 @@
 
 	.games {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		/* Linhas da mesma altura: a grade fica 3×2 de verdade, mesmo com vagas "Em breve". */
-		grid-auto-rows: 1fr;
-		gap: var(--space-3);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	.games > li {
-		display: flex;
-		min-width: 0;
-	}
-
-	/* Card compacto (celular): emoji + nome, centralizados. */
-	.game,
-	.soon {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--space-2);
-		min-width: 0;
-		min-height: var(--tap-size);
-		padding: var(--space-3) var(--space-2);
-		border: var(--border);
-		border-radius: var(--radius);
-		color: var(--ink);
-		text-align: center;
-	}
-
-	.game {
-		background: var(--card-bg);
-		box-shadow: var(--shadow);
-		text-decoration: none;
-		touch-action: manipulation;
-		transition:
-			transform 120ms ease-out,
-			box-shadow 120ms ease-out;
-	}
-
-	.pink {
-		--card-bg: var(--pink);
-	}
-
-	.yellow {
-		--card-bg: var(--yellow);
-	}
-
-	.blue {
-		--card-bg: var(--blue);
-	}
-
-	.teal {
-		--card-bg: var(--teal);
-	}
-
-	.orange {
-		--card-bg: var(--orange);
-	}
-
-	/* Mesmo padrão do Button: sobe no hover, afunda no toque. */
-	@media (hover: hover) {
-		.game:hover {
-			box-shadow: var(--shadow-lg);
-		}
-	}
-
-	.game:active {
-		box-shadow: none;
-	}
-
-	@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-		.game:hover {
-			transform: translate(-1px, -1px);
-		}
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.game:active {
-			transform: translate(4px, 4px);
-		}
-	}
-
 	/* Vaga sem jogo: visual de desabilitado do tema, com borda tracejada de "vaga". */
 	.soon {
-		justify-content: center;
-		border-style: dashed;
-		background: var(--bg);
-		color: var(--ink-soft);
-	}
-
-	.game-top {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-3);
+		justify-content: center;
+		gap: var(--space-2);
+		background: var(--bg);
+		border: 3px dashed var(--ink);
+		border-radius: var(--radius);
+		color: var(--ink-soft);
+		font-weight: 700;
 	}
 
-	.emoji {
+	.lock {
 		display: grid;
-		flex-shrink: 0;
 		place-items: center;
-		width: var(--tap-size);
-		height: var(--tap-size);
-		background: var(--white);
-		border: var(--border);
+		width: 2.5rem;
+		height: 2.5rem;
+		border: var(--border-thin);
 		border-radius: var(--radius);
-		font-size: 1.75rem;
+		font-size: var(--text-lg);
 		line-height: 1;
 	}
 
-	.soon .emoji {
-		background: var(--bg);
-		border: var(--border-thin);
-		font-size: var(--text-lg);
+	@media (prefers-reduced-motion: no-preference) {
+		.soon {
+			animation: rise 650ms var(--ease-spring) both;
+			animation-delay: calc(var(--i) * 70ms);
+		}
 	}
 
-	.name {
-		font-size: var(--text-base);
-		font-weight: 700;
-		line-height: 1.15;
-		overflow-wrap: anywhere;
+	@keyframes rise {
+		from {
+			opacity: 0;
+			translate: 0 32px;
+		}
 	}
 
-	.wide-only {
-		display: none;
-	}
-
-	/* Card completo (tela larga): chip, descrição e "Jogar". */
+	/* ---------- Vitrine ---------- */
 	@media (min-width: 40rem) {
-		.games {
-			gap: var(--space-5);
+		.intro {
+			display: grid;
+			grid-template-columns: auto 1fr;
+			align-items: center;
+			gap: var(--space-6);
 		}
 
-		.game {
-			align-items: stretch;
-			gap: var(--space-3);
-			padding: var(--space-5);
-			text-align: left;
+		.logo img {
+			width: 15rem;
 		}
 
-		.game .wide-only {
-			display: flex;
-		}
-
-		.game .name {
-			margin-top: var(--space-2);
+		.title {
 			font-size: var(--text-2xl);
 		}
 
-		.soon .name {
-			font-size: var(--text-lg);
-		}
-
-		/* Cresce para empurrar o "Jogar" ao fim do card, alinhando cards de alturas diferentes. */
-		.description {
-			flex: 1;
-			margin-bottom: var(--space-2);
-			font-weight: 500;
-		}
-
-		/* Só visual (o link é o card todo): mesma cara do Button branco. */
-		.play {
-			align-items: center;
-			justify-content: center;
-			min-height: var(--tap-size);
-			padding: var(--space-3) var(--space-5);
-			background: var(--white);
-			border: var(--border);
-			border-radius: var(--radius);
-			box-shadow: var(--shadow-sm);
+		.lede {
 			font-size: var(--text-base);
-			font-weight: 700;
+		}
+
+		.games {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			/* Linhas da mesma altura: a grade fica 3×2 de verdade, mesmo com vagas "Em breve". */
+			grid-auto-rows: 1fr;
+			gap: var(--space-5);
+		}
+
+		.soon {
+			flex-direction: column;
 		}
 	}
 </style>

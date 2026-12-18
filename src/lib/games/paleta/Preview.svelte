@@ -65,7 +65,7 @@
 	.swatch {
 		display: block;
 		width: 100%;
-		height: 3.9em;
+		height: 5em;
 		border: var(--border-thin);
 		border-radius: var(--radius-sm);
 	}

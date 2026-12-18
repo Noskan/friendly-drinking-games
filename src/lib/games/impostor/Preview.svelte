@@ -57,7 +57,7 @@
 		flex: 1;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		align-items: center;
-		gap: 0.45em;
+		gap: 0.35em;
 		min-height: 0;
 		perspective: 700px;
 	}
@@ -82,11 +82,12 @@
 		inset: 0;
 		display: grid;
 		place-items: center;
-		padding: 0.15em;
+		padding: 0.1em;
 		border: var(--border-thin);
 		border-radius: var(--radius-sm);
 		backface-visibility: hidden;
-		font-size: 0.75em;
+		/* Pequeno o bastante para "Piscina" caber inteira na cartinha da Vitrine. */
+		font-size: 0.66em;
 		font-weight: 700;
 		line-height: 1.1;
 		text-align: center;

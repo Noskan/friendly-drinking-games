@@ -1,0 +1,16 @@
+// Prévia de cada jogo na home. Só a home importa este arquivo: as páginas de jogo não carregam prévias.
+// O tipo exige uma entrada por jogo do registro, então um jogo sem prévia quebra o `npm run check`.
+import type { Component } from 'svelte';
+import type { PreviewProps } from '#lib/types.ts';
+import type { GameId } from './index.ts';
+import ImpostorPreview from './impostor/Preview.svelte';
+import PaletaPreview from './paleta/Preview.svelte';
+import QuizPreview from './quiz/Preview.svelte';
+import SePassouPreview from './se-passou/Preview.svelte';
+
+export const previews: Record<GameId, Component<PreviewProps>> = {
+	quiz: QuizPreview,
+	'se-passou': SePassouPreview,
+	impostor: ImpostorPreview,
+	paleta: PaletaPreview
+};

@@ -64,7 +64,7 @@ src/
   app.html
   lib/
     site.ts                   # nome do site e helper de <title>
-    types.ts                  # tipos compartilhados (ScoreEntry, RankedEntry, AccentColor, SurfaceColor, ButtonVariant)
+    types.ts                  # tipos compartilhados (ScoreEntry, RankedEntry, AccentColor, SurfaceColor, ButtonVariant, PreviewProps)
     components/
       Button.svelte           # botão ou link com cara de botão (pink | yellow | blue | teal | white)
       Card.svelte             # bloco com borda, sombra e cor de fundo
@@ -79,8 +79,15 @@ src/
       seeded.ts               # gerador com semente (mesma sequência em todo aparelho)
       ranking.ts              # ranking com empates (1, 1, 3)
       motion.ts               # transições de tela/listas + settleTaps (toque duplo)
+      scene.ts                # roteiro de cena em loop das prévias (defineScript, stateAt)
+      previewClock.svelte.ts  # relógio das prévias (rAF, pausa com a aba escondida, parado com movimento reduzido)
+    home/
+      GameCard.svelte         # card de jogo da home: Vitrine (≥ 40rem) e Sanfona (celular) na mesma marcação
     games/
       index.ts                # REGISTRO CENTRAL de jogos (a home lê daqui)
+      previews.ts             # prévia de cada jogo na home (só a home importa; jogo sem prévia quebra o check)
+      <id>/preview.ts         # roteiro e conteúdo fixo da prévia do jogo (puro, testado em tests/previews/)
+      <id>/Preview.svelte     # cena da prévia na home (decorativa, aria-hidden)
       quiz/
         types.ts              # interfaces de data.json e do estado
         data.json             # perguntas
@@ -105,12 +112,13 @@ src/
   routes/
     +layout.ts                # prerender + trailingSlash
     +layout.svelte            # importa app.css, contêiner da página
-    +page.svelte              # home: lista `games` do registro
+    +page.svelte              # home: cabeçalho + cards com prévia (Vitrine no computador, Sanfona no celular)
     +error.svelte             # 404 / erro
     quiz/+page.svelte         # página do Quiz
     paleta/+page.svelte       # página do Paleta (sozinho e partida com código)
 static/
   .nojekyll                   # GitHub Pages não processa com Jekyll
+tests/previews/               # roteiros das prévias e conteúdo conferido contra cada data.json (node --test)
 .github/workflows/deploy.yml  # build + deploy no Pages a cada push na main
 ```
 
@@ -164,7 +172,13 @@ Exemplo com um jogo de id `mimica`.
    ```
    `color` é uma das cores de destaque (`pink | yellow | blue | teal | orange`) e pinta o card na home, o título no cabeçalho e a tela de passar o celular. Varie entre jogos vizinhos e evite `orange` (no tema ele significa erro). `route` é tipado pelas rotas existentes: a rota precisa existir (passo 2) ou o `npm run check` falha. Na página, pegue os metadados com `getGame('mimica')`.
 
-4. **Verifique**: `npm run check && npm run build` e confirme que existe `build/mimica/index.html`.
+4. **Prévia da home**: a home mostra uma cena curta do jogo no card.
+   - `src/lib/games/mimica/preview.ts`: conteúdo fixo e curto tirado do `data.json` e o roteiro com `defineScript` (`#lib/utils/scene.ts`): `cycle` em ms, `cues` (estado a partir de cada instante) e `final`, o quadro parado, que precisa contar o jogo sozinho (ex.: a resposta errada e a certa)
+   - `tests/previews/mimica.test.ts`: confere o conteúdo contra o `data.json` e os instantes do roteiro (`npm run previews:test`)
+   - `src/lib/games/mimica/Preview.svelte`: recebe `PreviewProps` (`playing`), cria o relógio com `createPreviewClock(() => playing)` e mostra `stateAt(roteiro, clock.elapsed)` enquanto `clock.running`, senão o `final`. Raiz com `aria-hidden="true"`, medidas em `em` (a telinha define o tamanho), `--teal` para acerto e `--orange` para erro. Animações CSS só dentro de `prefers-reduced-motion: no-preference` (o relógio já fica parado com movimento reduzido)
+   - Entrada em `src/lib/games/previews.ts`: o tipo exige uma por jogo do registro, então o `npm run check` falha sem ela
+
+5. **Verifique**: `npm run check && npm run build && npm run previews:test` e confirme que existe `build/mimica/index.html`.
 
 ## Design
 
@@ -183,6 +197,8 @@ Neo-brutalismo claro e colorido: blocos de cor chapada, bordas pretas grossas e 
 | `--border` / `--border-thin` | `3px` / `2px solid var(--ink)` | contorno de tudo / chips e detalhes pequenos |
 | `--radius-sm` / `--radius` / `--radius-pill` | `4px` / `8px` / `999px` | badges / cards e botões / chips |
 | `--shadow-sm` / `--shadow-md` / `--shadow` / `--shadow-lg` | `2px` / `3px` / `4px` / `6px` deslocados, `0` de desfoque | botões / hover de botão / cards / destaque |
+| `--bg-pattern` | SVG de pontos de `--ink` a 20%, 22px | fundo pontilhado do `body` (é uma imagem SVG, não gradiente) |
+| `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | mola: passa do ponto e volta (hover dos cards da home, prévias, sanfona) |
 | `--text-sm` … `--text-2xl`, `--text-display` | | `--text-display` é o título gigante (hero, nome do jogador) |
 | `--content-width` / `--page-width` | `32rem` / `56rem` | coluna das telas de jogo / largura da home |
 
@@ -191,7 +207,7 @@ Significado fixo das cores: `--teal` = acerto, `--orange` = erro/aviso, `--yello
 ### Regras
 
 - Todo bloco, botão, input e chip tem borda preta (`--border` ou `--border-thin`)
-- Sombra só sólida e deslocada (`--shadow*`). Nada de gradiente, `blur`, `backdrop-filter` ou sombra com desfoque. Única exceção: o gradiente dentro da faixa das barras do Paleta (`ColorSlider`): nas de cor ele é o próprio controle; a de rodadas repete o arco-íris da Matiz para combinar
+- Sombra só sólida e deslocada (`--shadow*`). Nada de gradiente, `blur`, `backdrop-filter` ou sombra com desfoque. Única exceção: o gradiente dentro da faixa das barras do Paleta (`ColorSlider`): nas de cor ele é o próprio controle; a de rodadas repete o arco-íris da Matiz para combinar. As prévias do Paleta (no modo e na home) desenham a mesma faixa da Matiz
 - Texto sempre `--ink` sobre qualquer cor. Nunca texto branco, nunca texto colorido sobre fundo claro (use um Chip/Card colorido com texto escuro)
 - Títulos em peso 700, corpo em 400/500. Nada de outros pesos (só esses são carregados)
 - Foco visível em tudo que é interativo: o global é `outline: 3px solid var(--ink)` com offset; inputs usam `--blue`

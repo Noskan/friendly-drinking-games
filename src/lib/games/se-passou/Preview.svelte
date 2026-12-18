@@ -83,10 +83,11 @@
 		height: 100%;
 	}
 
-	/* Some sem transição (troca de volta) e sobe com mola. */
+	/* Some sem transição (troca de volta) e sobe com mola. Escondida, senão a borda vira um risco no chão. */
 	.bar {
 		width: 100%;
 		height: 0;
+		visibility: hidden;
 		background: var(--blue);
 		border: var(--border-thin);
 		border-bottom: 0;
@@ -95,6 +96,7 @@
 
 	.on .bar {
 		height: var(--height);
+		visibility: visible;
 		transition: height 480ms var(--ease-spring);
 	}
 
