@@ -112,8 +112,4 @@ export function formatAnswer(q: SePassouQuestion): string {
 	return q.unit ? `${value} ${q.unit}` : value;
 }
 
-/** "2026-11-30" → "30/11/26". Montado da string, sem Date, para não depender de fuso. */
-export function formatAsOf(iso: string): string {
-	const [year = '', month = '', day = ''] = iso.split('-');
-	return `${day}/${month}/${year.slice(-2)}`;
-}
+export { formatAsOf } from '#lib/utils/format.ts';

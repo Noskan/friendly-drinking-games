@@ -59,6 +59,16 @@ export const games = [
 		minPlayers: 1,
 		maxPlayers: Infinity,
 		route: 'paleta/'
+	},
+	{
+		id: 'chutometro',
+		name: 'Chutômetro',
+		description: 'Todo mundo chuta um número. Quem ficar mais longe perde vida.',
+		emoji: '🎯',
+		color: 'pink',
+		minPlayers: 2,
+		maxPlayers: 12,
+		route: 'chutometro/'
 	}
 ] as const satisfies readonly GameInfo[];
 

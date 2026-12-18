@@ -23,6 +23,8 @@ export interface SalaClientOptions {
 	create?: RoomGameId;
 	/** Chamado a cada conexão aberta (inclusive reconexões): bom lugar para mandar o `join`. */
 	onopen?: () => void;
+	/** Chamado a cada erro do servidor, depois de `error` atualizado (e da conexão fechada, se terminal). */
+	onerror?: (code: RoomErrorCode) => void;
 }
 
 /** Endereço do servidor: o do build, ou o wrangler dev na mesma máquina que serve a página. */
@@ -54,19 +56,25 @@ export class SalaClient<View = unknown> {
 	readonly code: string;
 	#socket: PartySocket;
 	#onopen?: () => void;
+	#onerror?: (code: RoomErrorCode) => void;
+	/** Só a primeira conexão cria: numa reconexão a sala já existe e `create` daria `taken`. */
+	#create: RoomGameId | undefined;
 
 	constructor(options: SalaClientOptions) {
 		this.code = options.code;
 		this.#onopen = options.onopen;
+		this.#onerror = options.onerror;
+		this.#create = options.create;
 		this.#socket = new PartySocket({
 			host: salaHost(),
 			protocol: location.protocol === 'https:' ? 'wss' : 'ws',
 			party: ROOM_PARTY,
 			room: options.code,
 			id: options.clientId,
-			query: { v: String(PROTOCOL_VERSION), ...(options.create ? { create: options.create } : {}) }
+			query: () => ({ v: String(PROTOCOL_VERSION), ...(this.#create ? { create: this.#create } : {}) })
 		});
 		this.#socket.addEventListener('open', () => {
+			this.#create = undefined;
 			this.status = 'open';
 			this.#onopen?.();
 		});
@@ -85,6 +93,7 @@ export class SalaClient<View = unknown> {
 		}
 		this.error = msg.code;
 		if (TERMINAL_ERRORS.has(msg.code)) this.close();
+		this.#onerror?.(msg.code);
 	}
 
 	send(msg: ClientMessage) {
