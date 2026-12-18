@@ -238,7 +238,8 @@ Jogo em que cada um joga no próprio celular, com o estado no servidor. Modelo: 
    `#lib/sala/identity.ts`; a tela sai de `client.snapshot` (sala) e `client.game` (visão do módulo). Ações:
    `client.send({ t: 'game', action })`. Link da sala no hash (`<rota>/#CÓDIGO`) e `keepScreenOn()` enquanto
    estiver na sala.
-5. **Registro** em `src/lib/games/index.ts`, como os outros jogos.
+5. **Registro** em `src/lib/games/index.ts` e **prévia da home**, como os outros jogos (passos 3 e 4 de
+   "Como adicionar um jogo novo").
 
 O que o servidor importa (`src/lib/sala/*.ts` menos o `client.svelte.ts`, e o `module.ts`/regras de cada
 jogo) não pode importar Svelte, `$app`, `#lib/components` nem JSON: roda no Worker e no `node --test`.

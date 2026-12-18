@@ -3,6 +3,7 @@
 import type { Component } from 'svelte';
 import type { PreviewProps } from '#lib/types.ts';
 import type { GameId } from './index.ts';
+import ChutometroPreview from './chutometro/Preview.svelte';
 import ImpostorPreview from './impostor/Preview.svelte';
 import PaletaPreview from './paleta/Preview.svelte';
 import QuizPreview from './quiz/Preview.svelte';
@@ -12,5 +13,6 @@ export const previews: Record<GameId, Component<PreviewProps>> = {
 	quiz: QuizPreview,
 	'se-passou': SePassouPreview,
 	impostor: ImpostorPreview,
-	paleta: PaletaPreview
+	paleta: PaletaPreview,
+	chutometro: ChutometroPreview
 };
