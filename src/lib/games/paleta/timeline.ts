@@ -93,20 +93,26 @@ export function salaPhaseAt(view: PaletaSalaView, now: number): SalaPoint {
 
 /** O que este celular já mandou sozinho: palpite automático e `close` (com a hora do último). */
 export interface SalaSent {
+	/** `startedAt` da partida: o que saiu numa não conta na seguinte, que repete os números das rodadas. */
+	match: number;
 	lockRound: number;
 	closeRound: number;
 	closeAt: number;
 }
 
-export const NOTHING_SENT: SalaSent = { lockRound: -1, closeRound: -1, closeAt: -Infinity };
+export const NOTHING_SENT: SalaSent = { match: -1, lockRound: -1, closeRound: -1, closeAt: -Infinity };
 
 export type SalaDuty = { type: 'lock'; round: number } | { type: 'close'; round: number };
+
+const sentIn = (view: PaletaSalaView, sent: SalaSent): SalaSent =>
+	sent.match === view.startedAt ? sent : { ...NOTHING_SENT, match: view.startedAt };
 
 /**
  * O que este celular tem de mandar sozinho em `now`: o palpite no fim do pintar, e o `close` quando todos
  * os que restam travaram ou o prazo (com folga) passou. Só quem joga a rodada aberta manda.
  */
-export function salaDuty(view: PaletaSalaView, now: number, sent: SalaSent): SalaDuty | null {
+export function salaDuty(view: PaletaSalaView, now: number, sentBefore: SalaSent): SalaDuty | null {
+	const sent = sentIn(view, sentBefore);
 	const open = view.open;
 	const me = view.players.find((p) => p.id === view.me);
 	if (!open || !me || me.left) return null;
@@ -121,4 +127,12 @@ export function salaDuty(view: PaletaSalaView, now: number, sent: SalaSent): Sal
 	const canSend = sent.closeRound !== round || now >= sent.closeAt + CLOSE_RETRY_MS;
 	if (due && canSend) return { type: 'close', round };
 	return null;
+}
+
+/** O registro depois de mandar `duty` em `now`. */
+export function recordSent(view: PaletaSalaView, now: number, sent: SalaSent, duty: SalaDuty): SalaSent {
+	const base = sentIn(view, sent);
+	return duty.type === 'lock'
+		? { ...base, lockRound: duty.round }
+		: { ...base, closeRound: duty.round, closeAt: now };
 }

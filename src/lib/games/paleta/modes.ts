@@ -10,6 +10,8 @@ import type { FiguraItem, Hsv, ModeTimings, PaletaModeId, PaletaModeLogic, Palet
 export const MIN_ROUNDS = 3;
 export const MAX_ROUNDS = 10;
 export const DEFAULT_ROUNDS = 5;
+/** Mínimo de pessoas para começar uma partida em sala. */
+export const SALA_MIN_PLAYERS = 2;
 
 /**
  * Cor dentro da faixa do jogo: sem cinza (s ≥ 0,2), sem quase-preto (v ≥ 0,25) e, como s ≥ 0,2,

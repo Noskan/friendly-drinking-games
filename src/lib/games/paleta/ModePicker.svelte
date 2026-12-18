@@ -1,11 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import ColorSlider from '#lib/components/ColorSlider.svelte';
 	import { MODES } from './catalog.ts';
-	import { HUE_TRACK } from './color.ts';
 	import { pickDemo } from './demo.ts';
 	import ModeDemo from './ModeDemo.svelte';
 	import { MIN_ROUNDS } from './modes.ts';
+	import PickerField from './PickerField.svelte';
 	import { preloadItems, SWATCHES } from './swatches.ts';
 	import type { PaletaModeId } from './types.ts';
 	import { listItem } from '#lib/utils/motion.ts';
@@ -30,8 +29,6 @@
 	$effect(() => {
 		for (const [id, demo] of demos) preloadItems(id, [demo.item]);
 	});
-
-	const roundsText = (n: number) => `${n} rodadas`;
 </script>
 
 <div class="picker">
@@ -64,20 +61,15 @@
 			</div>
 		{/each}
 	</fieldset>
-	<div class="field">
-		<p class="label" aria-hidden="true">Rodadas</p>
-		<p class="big">{roundsText(rounds)}</p>
-		<ColorSlider
-			value={rounds}
-			min={MIN_ROUNDS}
-			max={maxRounds}
-			step={1}
-			label="Rodadas"
-			valueText={roundsText(rounds)}
-			track={HUE_TRACK}
-			onchange={onrounds}
-		/>
-	</div>
+	<PickerField
+		label="Rodadas"
+		value={rounds}
+		min={MIN_ROUNDS}
+		max={maxRounds}
+		step={1}
+		text={`${rounds} rodadas`}
+		onchange={onrounds}
+	/>
 	{@render extra?.()}
 </div>
 
@@ -88,24 +80,11 @@
 		gap: var(--space-5);
 	}
 
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-	}
-
 	.label {
 		font-size: var(--text-sm);
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
-	}
-
-	.big {
-		font-size: var(--text-2xl);
-		font-weight: 700;
-		line-height: 1.1;
-		text-wrap: balance;
 	}
 
 	/* Escolha de modo: cards com cara de botão; o escolhido fica amarelo e com a bolinha cheia. */

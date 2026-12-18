@@ -5,6 +5,8 @@ import {
 	SALA_RESULT_MS,
 	phaseSequence,
 	roundSchedule,
+	NOTHING_SENT,
+	recordSent,
 	salaDuty,
 	salaPhaseAt,
 	type SalaSent
@@ -38,7 +40,6 @@ function closedRound(index: number, closedAt: number): PaletaSalaClosedView {
 	return { index, closedAt, target: [1, 2, 3], item: null, label: null, results: [] };
 }
 
-const NOTHING_SENT: SalaSent = { lockRound: -1, closeRound: -1, closeAt: -Infinity };
 
 test('roundSchedule: bordas da rodada, com e sem memorização', () => {
 	assert.deepEqual(roundSchedule(1000, 5000, 10000), { startsAt: 1000, showAt: 5000, adjustAt: 10000, deadline: 20000 });
@@ -92,17 +93,17 @@ test('salaDuty: palpite automático no prazo, uma vez por rodada', () => {
 	const v = view();
 	assert.equal(salaDuty(v, 19999, NOTHING_SENT), null);
 	assert.deepEqual(salaDuty(v, 20000, NOTHING_SENT), { type: 'lock', round: 0 });
-	const sentLock: SalaSent = { ...NOTHING_SENT, lockRound: 0 };
+	const sentLock: SalaSent = { ...NOTHING_SENT, match: v.startedAt, lockRound: 0 };
 	assert.equal(salaDuty(v, 20000, sentLock), null);
 });
 
 test('salaDuty: close depois do prazo + folga, repetido no máximo a cada 2s', () => {
 	const v = view();
-	const sentLock: SalaSent = { ...NOTHING_SENT, lockRound: 0 };
+	const sentLock: SalaSent = { ...NOTHING_SENT, match: v.startedAt, lockRound: 0 };
 	const due = 20000 + CLOSE_GRACE_MS + 300;
 	assert.equal(salaDuty(v, due - 1, sentLock), null);
 	assert.deepEqual(salaDuty(v, due, sentLock), { type: 'close', round: 0 });
-	const sentClose: SalaSent = { lockRound: 0, closeRound: 0, closeAt: due };
+	const sentClose: SalaSent = { match: v.startedAt, lockRound: 0, closeRound: 0, closeAt: due };
 	assert.equal(salaDuty(v, due + 1999, sentClose), null);
 	assert.deepEqual(salaDuty(v, due + 2000, sentClose), { type: 'close', round: 0 });
 });
@@ -137,4 +138,25 @@ test('salaDuty: quem não joga (saiu, entrou depois, partida acabada) não manda
 	assert.equal(salaDuty(view({ me: null }), 25000, NOTHING_SENT), null);
 	assert.equal(salaDuty(view({ me: 'z' }), 25000, NOTHING_SENT), null);
 	assert.equal(salaDuty(view({ open: null }), 25000, NOTHING_SENT), null);
+});
+
+test('recordSent: marca o que saiu na partida e na rodada, sem perder o resto', () => {
+	const v = view();
+	const afterLock = recordSent(v, 20000, NOTHING_SENT, { type: 'lock', round: 0 });
+	assert.deepEqual(afterLock, { match: v.startedAt, lockRound: 0, closeRound: -1, closeAt: -Infinity });
+	assert.equal(salaDuty(v, 20000, afterLock), null);
+	const afterClose = recordSent(v, 21800, afterLock, { type: 'close', round: 0 });
+	assert.deepEqual(afterClose, { match: v.startedAt, lockRound: 0, closeRound: 0, closeAt: 21800 });
+});
+
+test('partida nova na mesma sala: o que saiu na anterior não conta', () => {
+	const old: SalaSent = { match: 500, lockRound: 0, closeRound: 0, closeAt: 19999 };
+	const v = view();
+	assert.deepEqual(salaDuty(v, 20000, old), { type: 'lock', round: 0 });
+	assert.deepEqual(recordSent(v, 20000, old, { type: 'lock', round: 0 }), {
+		match: v.startedAt,
+		lockRound: 0,
+		closeRound: -1,
+		closeAt: -Infinity
+	});
 });

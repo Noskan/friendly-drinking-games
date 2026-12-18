@@ -20,7 +20,7 @@
 	const Swatch = $derived(SWATCHES[mode]);
 </script>
 
-<div class="pair">
+<div class={['pair', { compact: position !== null }]}>
 	<div class="pair-item">
 		<div class="pair-swatch">
 			<Swatch color={rgb8ToCss(target)} {item} size="big" />
@@ -55,6 +55,15 @@
 		position: relative;
 		display: flex;
 		height: 8.125rem;
+	}
+
+	/* Na sala o mural vem embaixo: o par cede altura para caber tudo na tela. */
+	.compact .pair-item {
+		gap: var(--space-1);
+	}
+
+	.compact .pair-swatch {
+		height: 6rem;
 	}
 
 	.pair-label {

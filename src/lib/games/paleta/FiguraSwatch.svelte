@@ -132,4 +132,13 @@
 	.demo .art {
 		inset: var(--space-1);
 	}
+
+	.tile {
+		width: 100%;
+		height: 100%;
+	}
+
+	.tile .art {
+		inset: var(--space-1);
+	}
 </style>

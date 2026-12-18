@@ -4,7 +4,7 @@
 // deles (timeline.ts) e avisam no prazo (`lock` automático e `close`); aqui só se confere a hora.
 import type { GameModule } from '#lib/sala/module.ts';
 import { hsvToRgb8, scoreColors } from './color.ts';
-import { createModes, DEFAULT_ROUNDS, findMode, MIN_ROUNDS, type PaletaFiguras } from './modes.ts';
+import { createModes, DEFAULT_ROUNDS, findMode, MIN_ROUNDS, SALA_MIN_PLAYERS, type PaletaFiguras } from './modes.ts';
 import {
 	ADJUST_MS,
 	CLOSE_GRACE_MS,
@@ -97,7 +97,7 @@ export function createPaletaModule(figuras: PaletaFiguras): PaletaModule {
 
 	return {
 		id: 'paleta',
-		minPlayers: 2,
+		minPlayers: SALA_MIN_PLAYERS,
 		maxPlayers: 12,
 
 		defaultSettings: () => ({

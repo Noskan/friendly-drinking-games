@@ -36,4 +36,9 @@
 		border: var(--border-thin);
 		border-radius: var(--radius-sm);
 	}
+
+	.tile {
+		width: 100%;
+		height: 100%;
+	}
 </style>

@@ -60,7 +60,7 @@ export const games = [
 		emoji: '🎨',
 		color: 'teal',
 		minPlayers: 1,
-		maxPlayers: Infinity,
+		maxPlayers: 12,
 		route: 'paleta/'
 	},
 	{
