@@ -1,0 +1,1533 @@
+{
+	"categories": [
+		{
+			"id": "ditados",
+			"name": "Ditado popular",
+			"color": "tan"
+		},
+		{
+			"id": "filmes",
+			"name": "Filmes e séries",
+			"color": "lilac"
+		},
+		{
+			"id": "musica",
+			"name": "Música brasileira",
+			"color": "pink"
+		},
+		{
+			"id": "tv",
+			"name": "Bordão de TV",
+			"color": "cyan"
+		},
+		{
+			"id": "propaganda",
+			"name": "Propaganda",
+			"color": "yellow"
+		},
+		{
+			"id": "memes",
+			"name": "Meme",
+			"color": "lime"
+		},
+		{
+			"id": "infancia",
+			"name": "Infância",
+			"color": "blue"
+		},
+		{
+			"id": "historia",
+			"name": "Frase histórica",
+			"color": "tan"
+		},
+		{
+			"id": "futebol",
+			"name": "Futebol",
+			"color": "lime"
+		}
+	],
+	"phrases": [
+		{
+			"id": "casa-de-ferreiro",
+			"category": "ditados",
+			"start": "Casa de ferreiro,",
+			"answer": "espeto de pau"
+		},
+		{
+			"id": "agua-mole",
+			"category": "ditados",
+			"start": "Água mole em pedra dura,",
+			"answer": "tanto bate até que fura",
+			"accept": [
+				"tanto bate que fura"
+			]
+		},
+		{
+			"id": "ferro-fere",
+			"category": "ditados",
+			"start": "Quem com ferro fere,",
+			"answer": "com ferro será ferido"
+		},
+		{
+			"id": "deus-ajuda",
+			"category": "ditados",
+			"start": "Deus ajuda",
+			"answer": "quem cedo madruga"
+		},
+		{
+			"id": "cavalo-dado",
+			"category": "ditados",
+			"start": "Cavalo dado",
+			"answer": "não se olha os dentes"
+		},
+		{
+			"id": "grao-em-grao",
+			"category": "ditados",
+			"start": "De grão em grão,",
+			"answer": "a galinha enche o papo"
+		},
+		{
+			"id": "terra-de-cego",
+			"category": "ditados",
+			"start": "Em terra de cego,",
+			"answer": "quem tem um olho é rei",
+			"accept": [
+				"caolho é rei"
+			]
+		},
+		{
+			"id": "passaro-na-mao",
+			"category": "ditados",
+			"start": "Mais vale um pássaro na mão",
+			"answer": "do que dois voando"
+		},
+		{
+			"id": "quem-nao-tem-cao",
+			"category": "ditados",
+			"start": "Quem não tem cão",
+			"answer": "caça com gato"
+		},
+		{
+			"id": "filho-de-peixe",
+			"category": "ditados",
+			"start": "Filho de peixe,",
+			"answer": "peixinho é"
+		},
+		{
+			"id": "semeia-vento",
+			"category": "ditados",
+			"start": "Quem semeia vento",
+			"answer": "colhe tempestade"
+		},
+		{
+			"id": "olhos-nao-veem",
+			"category": "ditados",
+			"start": "O que os olhos não veem",
+			"answer": "o coração não sente"
+		},
+		{
+			"id": "gato-escaldado",
+			"category": "ditados",
+			"start": "Gato escaldado",
+			"answer": "tem medo de água fria"
+		},
+		{
+			"id": "andorinha",
+			"category": "ditados",
+			"start": "Uma andorinha só",
+			"answer": "não faz verão"
+		},
+		{
+			"id": "ri-por-ultimo",
+			"category": "ditados",
+			"start": "Quem ri por último",
+			"answer": "ri melhor"
+		},
+		{
+			"id": "boca-fechada",
+			"category": "ditados",
+			"start": "Em boca fechada",
+			"answer": "não entra mosca",
+			"accept": [
+				"não entra mosquito"
+			]
+		},
+		{
+			"id": "antes-so",
+			"category": "ditados",
+			"start": "Antes só",
+			"answer": "do que mal acompanhado"
+		},
+		{
+			"id": "esmola-demais",
+			"category": "ditados",
+			"start": "Quando a esmola é demais,",
+			"answer": "o santo desconfia"
+		},
+		{
+			"id": "pau-torto",
+			"category": "ditados",
+			"start": "Pau que nasce torto",
+			"answer": "nunca se endireita",
+			"accept": [
+				"morre torto",
+				"não tem jeito, morre torto",
+				"até a cinza é torta"
+			]
+		},
+		{
+			"id": "quem-tem-boca",
+			"category": "ditados",
+			"start": "Quem tem boca",
+			"answer": "vai a Roma"
+		},
+		{
+			"id": "pressa",
+			"category": "ditados",
+			"start": "A pressa",
+			"answer": "é inimiga da perfeição"
+		},
+		{
+			"id": "camarao",
+			"category": "ditados",
+			"start": "Camarão que dorme",
+			"answer": "a onda leva"
+		},
+		{
+			"id": "quem-canta",
+			"category": "ditados",
+			"start": "Quem canta",
+			"answer": "seus males espanta"
+		},
+		{
+			"id": "roupa-suja",
+			"category": "ditados",
+			"start": "Roupa suja",
+			"answer": "se lava em casa"
+		},
+		{
+			"id": "luke-pai",
+			"category": "filmes",
+			"start": "Luke, eu",
+			"answer": "sou o seu pai",
+			"source": "Star Wars: O Império Contra-Ataca"
+		},
+		{
+			"id": "que-a-forca",
+			"category": "filmes",
+			"start": "Que a Força",
+			"answer": "esteja com você",
+			"source": "Star Wars"
+		},
+		{
+			"id": "ao-infinito",
+			"category": "filmes",
+			"start": "Ao infinito",
+			"answer": "e além",
+			"source": "Toy Story"
+		},
+		{
+			"id": "houston",
+			"category": "filmes",
+			"start": "Houston,",
+			"answer": "temos um problema",
+			"source": "Apollo 13"
+		},
+		{
+			"id": "oferta-recusar",
+			"category": "filmes",
+			"start": "Vou fazer uma oferta",
+			"answer": "que ele não pode recusar",
+			"accept": [
+				"que ele não vai poder recusar"
+			],
+			"source": "O Poderoso Chefão"
+		},
+		{
+			"id": "grandes-poderes",
+			"category": "filmes",
+			"start": "Com grandes poderes",
+			"answer": "vêm grandes responsabilidades",
+			"source": "Homem-Aranha"
+		},
+		{
+			"id": "gente-morta",
+			"category": "filmes",
+			"start": "Eu vejo",
+			"answer": "gente morta",
+			"accept": [
+				"pessoas mortas"
+			],
+			"source": "O Sexto Sentido"
+		},
+		{
+			"id": "espelho-meu",
+			"category": "filmes",
+			"start": "Espelho, espelho meu,",
+			"answer": "existe alguém mais bela do que eu?",
+			"accept": [
+				"existe no mundo alguém mais bela do que eu",
+				"existe alguém mais bonita do que eu",
+				"há alguém mais bela do que eu",
+				"quem é a mais bela de todas"
+			],
+			"source": "Branca de Neve e os Sete Anões"
+		},
+		{
+			"id": "et-telefone",
+			"category": "filmes",
+			"start": "E.T.,",
+			"answer": "telefone, minha casa",
+			"accept": [
+				"ligar para casa"
+			],
+			"source": "E.T., o Extraterrestre"
+		},
+		{
+			"id": "elementar",
+			"category": "filmes",
+			"start": "Elementar,",
+			"answer": "meu caro Watson",
+			"source": "Sherlock Holmes"
+		},
+		{
+			"id": "bond",
+			"category": "filmes",
+			"start": "Meu nome é Bond,",
+			"answer": "James Bond",
+			"source": "007"
+		},
+		{
+			"id": "caixa-de-chocolates",
+			"category": "filmes",
+			"start": "Minha mãe sempre dizia que a vida",
+			"answer": "é como uma caixa de chocolates",
+			"accept": [
+				"é uma caixa de chocolates"
+			],
+			"source": "Forrest Gump"
+		},
+		{
+			"id": "amigos-por-perto",
+			"category": "filmes",
+			"start": "Mantenha seus amigos por perto",
+			"answer": "e seus inimigos mais perto ainda",
+			"accept": [
+				"e seus inimigos mais perto",
+				"e os inimigos mais perto ainda"
+			],
+			"source": "O Poderoso Chefão: Parte II"
+		},
+		{
+			"id": "rei-do-mundo",
+			"category": "filmes",
+			"start": "Eu sou o rei",
+			"answer": "do mundo",
+			"source": "Titanic"
+		},
+		{
+			"id": "ze-pequeno",
+			"category": "filmes",
+			"start": "Dadinho é o c***,",
+			"answer": "meu nome agora é Zé Pequeno",
+			"accept": [
+				"meu nome é Zé Pequeno"
+			],
+			"source": "Cidade de Deus"
+		},
+		{
+			"id": "missao-dada",
+			"category": "filmes",
+			"start": "Missão dada",
+			"answer": "é missão cumprida",
+			"source": "Tropa de Elite"
+		},
+		{
+			"id": "inverno",
+			"category": "filmes",
+			"start": "O inverno",
+			"answer": "está chegando",
+			"source": "Game of Thrones"
+		},
+		{
+			"id": "nosso-lar",
+			"category": "filmes",
+			"start": "Não há lugar",
+			"answer": "como o nosso lar",
+			"accept": [
+				"como a nossa casa",
+				"melhor que o nosso lar"
+			],
+			"source": "O Mágico de Oz"
+		},
+		{
+			"id": "clube-da-luta",
+			"category": "filmes",
+			"start": "A primeira regra do Clube da Luta é:",
+			"answer": "você não fala sobre o Clube da Luta",
+			"accept": [
+				"nunca falar sobre o Clube da Luta",
+				"não fale sobre o Clube da Luta"
+			],
+			"source": "Clube da Luta"
+		},
+		{
+			"id": "livre-estou",
+			"category": "filmes",
+			"start": "Livre estou, livre estou,",
+			"answer": "não posso mais segurar",
+			"source": "Frozen"
+		},
+		{
+			"id": "faca-ou-nao",
+			"category": "filmes",
+			"start": "Faça ou não faça.",
+			"answer": "Não existe tentar",
+			"accept": [
+				"tentativa não há",
+				"não há tentativa",
+				"não existe tentativa",
+				"tentar não existe"
+			],
+			"source": "Star Wars: O Império Contra-Ataca"
+		},
+		{
+			"id": "so-sei-que-foi-assim",
+			"category": "filmes",
+			"start": "Não sei,",
+			"answer": "só sei que foi assim",
+			"source": "O Auto da Compadecida"
+		},
+		{
+			"id": "evidencias",
+			"category": "musica",
+			"start": "Quando eu digo que deixei de te amar,",
+			"answer": "é porque eu te amo",
+			"source": "Evidências, de Chitãozinho & Xororó"
+		},
+		{
+			"id": "garota-de-ipanema",
+			"category": "musica",
+			"start": "Olha que coisa mais linda,",
+			"answer": "mais cheia de graça",
+			"source": "Garota de Ipanema, de Tom Jobim e Vinicius de Moraes"
+		},
+		{
+			"id": "nossa-nossa",
+			"category": "musica",
+			"start": "Nossa, nossa,",
+			"answer": "assim você me mata",
+			"source": "Ai Se Eu Te Pego, de Michel Teló"
+		},
+		{
+			"id": "pais-tropical",
+			"category": "musica",
+			"start": "Moro num país tropical,",
+			"answer": "abençoado por Deus",
+			"accept": [
+				"abençoado por Deus e bonito por natureza"
+			],
+			"source": "País Tropical, de Jorge Ben"
+		},
+		{
+			"id": "pais-e-filhos",
+			"category": "musica",
+			"start": "É preciso amar as pessoas",
+			"answer": "como se não houvesse amanhã",
+			"source": "Pais e Filhos, da Legião Urbana"
+		},
+		{
+			"id": "dez-mil-anos",
+			"category": "musica",
+			"start": "Eu nasci",
+			"answer": "há dez mil anos atrás",
+			"source": "Eu Nasci Há Dez Mil Anos Atrás, de Raul Seixas"
+		},
+		{
+			"id": "metamorfose",
+			"category": "musica",
+			"start": "Eu prefiro ser essa",
+			"answer": "metamorfose ambulante",
+			"source": "Metamorfose Ambulante, de Raul Seixas"
+		},
+		{
+			"id": "deixa-a-vida",
+			"category": "musica",
+			"start": "Deixa a vida me levar,",
+			"answer": "vida leva eu",
+			"source": "Deixa a Vida Me Levar, de Zeca Pagodinho"
+		},
+		{
+			"id": "samba-morrer",
+			"category": "musica",
+			"start": "Não deixe o samba morrer,",
+			"answer": "não deixe o samba acabar",
+			"source": "Não Deixe o Samba Morrer, de Alcione"
+		},
+		{
+			"id": "boate-azul",
+			"category": "musica",
+			"start": "Doente de amor,",
+			"answer": "procurei remédio na vida noturna",
+			"source": "Boate Azul"
+		},
+		{
+			"id": "pense-em-mim",
+			"category": "musica",
+			"start": "Pense em mim,",
+			"answer": "chore por mim",
+			"source": "Pense em Mim, de Leandro & Leonardo"
+		},
+		{
+			"id": "e-o-amor",
+			"category": "musica",
+			"start": "É o amor,",
+			"answer": "que mexe com minha cabeça e me deixa assim",
+			"accept": [
+				"que mexe com a minha cabeça"
+			],
+			"source": "É o Amor, de Zezé Di Camargo & Luciano"
+		},
+		{
+			"id": "faroeste-caboclo",
+			"category": "musica",
+			"start": "Não tinha medo",
+			"answer": "o tal João de Santo Cristo",
+			"source": "Faroeste Caboclo, da Legião Urbana"
+		},
+		{
+			"id": "eduardo-e-monica",
+			"category": "musica",
+			"start": "Quem um dia irá dizer",
+			"answer": "que existe razão nas coisas feitas pelo coração",
+			"accept": [
+				"que existe razão"
+			],
+			"source": "Eduardo e Mônica, da Legião Urbana"
+		},
+		{
+			"id": "asa-branca",
+			"category": "musica",
+			"start": "Quando olhei a terra ardendo",
+			"answer": "qual fogueira de São João",
+			"accept": [
+				"que nem fogueira de São João"
+			],
+			"source": "Asa Branca, de Luiz Gonzaga"
+		},
+		{
+			"id": "mas-que-nada",
+			"category": "musica",
+			"start": "Mas que nada,",
+			"answer": "sai da minha frente que eu quero passar",
+			"source": "Mas Que Nada, de Jorge Ben"
+		},
+		{
+			"id": "aquarela",
+			"category": "musica",
+			"start": "Numa folha qualquer",
+			"answer": "eu desenho um sol amarelo",
+			"source": "Aquarela, de Toquinho"
+		},
+		{
+			"id": "rap-da-felicidade",
+			"category": "musica",
+			"start": "Eu só quero é ser feliz,",
+			"answer": "andar tranquilamente na favela onde eu nasci",
+			"accept": [
+				"andar tranquilamente"
+			],
+			"source": "Rap da Felicidade, de Cidinho & Doca"
+		},
+		{
+			"id": "glamurosa",
+			"category": "musica",
+			"start": "Glamurosa,",
+			"answer": "rainha do funk",
+			"source": "Glamurosa, de MC Marcinho"
+		},
+		{
+			"id": "alo-porteiro",
+			"category": "musica",
+			"start": "Alô, porteiro,",
+			"answer": "tô ligando pra te avisar",
+			"source": "Alô Porteiro, de Marília Mendonça"
+		},
+		{
+			"id": "infiel",
+			"category": "musica",
+			"start": "Infiel,",
+			"answer": "eu quero ver você morar num motel",
+			"source": "Infiel, de Marília Mendonça"
+		},
+		{
+			"id": "que-tiro",
+			"category": "musica",
+			"start": "Que tiro foi esse",
+			"answer": "que tá um arraso",
+			"source": "Que Tiro Foi Esse, de Jojo Todynho"
+		},
+		{
+			"id": "seu-guarda",
+			"category": "musica",
+			"start": "Seu guarda, eu não sou vagabundo,",
+			"answer": "eu não sou delinquente",
+			"source": "Dormi na Praça, de Bruno & Marrone"
+		},
+		{
+			"id": "ei-voce-ai",
+			"category": "musica",
+			"start": "Ei, você aí,",
+			"answer": "me dá um dinheiro aí",
+			"source": "Me Dá um Dinheiro Aí, marchinha de Carnaval"
+		},
+		{
+			"id": "astucia",
+			"category": "tv",
+			"start": "Não contavam com",
+			"answer": "a minha astúcia",
+			"source": "Chapolin"
+		},
+		{
+			"id": "sem-querer",
+			"category": "tv",
+			"start": "Foi sem querer",
+			"answer": "querendo",
+			"source": "Chaves"
+		},
+		{
+			"id": "sigam-me",
+			"category": "tv",
+			"start": "Sigam-me",
+			"answer": "os bons",
+			"source": "Chapolin"
+		},
+		{
+			"id": "quem-podera",
+			"category": "tv",
+			"start": "E agora, quem poderá",
+			"answer": "me defender?",
+			"accept": [
+				"me ajudar",
+				"nos defender"
+			],
+			"source": "Chapolin"
+		},
+		{
+			"id": "quem-quer-dinheiro",
+			"category": "tv",
+			"start": "Quem quer",
+			"answer": "dinheiro?",
+			"source": "Silvio Santos"
+		},
+		{
+			"id": "to-certo",
+			"category": "tv",
+			"start": "Tô certo",
+			"answer": "ou tô errado?",
+			"source": "Sinhozinho Malta, em Roque Santeiro"
+		},
+		{
+			"id": "magda",
+			"category": "tv",
+			"start": "Cala a boca,",
+			"answer": "Magda!",
+			"source": "Sai de Baixo"
+		},
+		{
+			"id": "horror-a-pobre",
+			"category": "tv",
+			"start": "Eu tenho horror",
+			"answer": "a pobre",
+			"source": "Caco Antibes, em Sai de Baixo"
+		},
+		{
+			"id": "quem-sabe-faz",
+			"category": "tv",
+			"start": "Quem sabe",
+			"answer": "faz ao vivo",
+			"source": "Faustão"
+		},
+		{
+			"id": "pegando-fogo",
+			"category": "tv",
+			"start": "Tá pegando fogo,",
+			"answer": "bicho",
+			"source": "Faustão"
+		},
+		{
+			"id": "bandida",
+			"category": "tv",
+			"start": "Ai, como eu",
+			"answer": "tô bandida!",
+			"source": "Valéria, no Zorra Total"
+		},
+		{
+			"id": "aumento-nao-invento",
+			"category": "tv",
+			"start": "Eu aumento, mas",
+			"answer": "não invento",
+			"source": "Nelson Rubens"
+		},
+		{
+			"id": "vim-confundir",
+			"category": "tv",
+			"start": "Eu vim para confundir,",
+			"answer": "não para explicar",
+			"source": "Chacrinha"
+		},
+		{
+			"id": "se-trumbica",
+			"category": "tv",
+			"start": "Quem não se comunica",
+			"answer": "se trumbica",
+			"accept": [
+				"se estrumbica"
+			],
+			"source": "Chacrinha"
+		},
+		{
+			"id": "bacalhau",
+			"category": "tv",
+			"start": "Vocês querem",
+			"answer": "bacalhau?",
+			"source": "Chacrinha"
+		},
+		{
+			"id": "da-poltrona",
+			"category": "tv",
+			"start": "Ô, da",
+			"answer": "poltrona!",
+			"source": "Didi, em Os Trapalhões"
+		},
+		{
+			"id": "gentalha",
+			"category": "tv",
+			"start": "Vamos, tesouro,",
+			"answer": "não se misture com essa gentalha",
+			"source": "Dona Florinda, em Chaves"
+		},
+		{
+			"id": "minha-cara",
+			"category": "tv",
+			"start": "Você não vai com",
+			"answer": "a minha cara?",
+			"source": "Kiko, em Chaves"
+		},
+		{
+			"id": "motivo-razao",
+			"category": "tv",
+			"start": "Por qual motivo, razão",
+			"answer": "ou circunstância?",
+			"source": "Professor Girafales, em Chaves"
+		},
+		{
+			"id": "trabalho-ruim",
+			"category": "tv",
+			"start": "Não existe trabalho ruim,",
+			"answer": "o ruim é ter que trabalhar",
+			"source": "Seu Madruga, em Chaves"
+		},
+		{
+			"id": "vinganca",
+			"category": "tv",
+			"start": "A vingança nunca é plena,",
+			"answer": "mata a alma e a envenena",
+			"source": "Seu Madruga, em Chaves"
+		},
+		{
+			"id": "tchau-tchau",
+			"category": "tv",
+			"start": "Beijinho, beijinho,",
+			"answer": "tchau, tchau",
+			"accept": [
+				"e tchau, tchau"
+			],
+			"source": "Xou da Xuxa"
+		},
+		{
+			"id": "eu-tenho-a-forca",
+			"category": "tv",
+			"start": "Pelos poderes de Grayskull,",
+			"answer": "eu tenho a força",
+			"source": "He-Man"
+		},
+		{
+			"id": "equipe-rocket",
+			"category": "tv",
+			"start": "Renda-se agora",
+			"answer": "ou prepare-se para lutar",
+			"source": "Equipe Rocket, em Pokémon"
+		},
+		{
+			"id": "mergulho-flash",
+			"category": "tv",
+			"start": "Cada mergulho",
+			"answer": "é um flash",
+			"source": "O Clone"
+		},
+		{
+			"id": "cilada",
+			"category": "tv",
+			"start": "É uma cilada,",
+			"answer": "Bino",
+			"source": "Carga Pesada"
+		},
+		{
+			"id": "quem-matou",
+			"category": "tv",
+			"start": "Quem matou",
+			"answer": "Odete Roitman?",
+			"source": "Vale Tudo"
+		},
+		{
+			"id": "morfar",
+			"category": "tv",
+			"start": "É hora de",
+			"answer": "morfar",
+			"source": "Power Rangers"
+		},
+		{
+			"id": "mastercard",
+			"category": "propaganda",
+			"start": "Existem coisas que o dinheiro não compra. Para todas as outras,",
+			"answer": "existe Mastercard",
+			"source": "Mastercard"
+		},
+		{
+			"id": "brastemp",
+			"category": "propaganda",
+			"start": "Não é assim",
+			"answer": "uma Brastemp",
+			"source": "Brastemp"
+		},
+		{
+			"id": "desce-redondo",
+			"category": "propaganda",
+			"start": "Skol, a cerveja que",
+			"answer": "desce redondo",
+			"source": "Skol"
+		},
+		{
+			"id": "bombril",
+			"category": "propaganda",
+			"start": "Bombril tem",
+			"answer": "mil e uma utilidades",
+			"accept": [
+				"1001 utilidades"
+			],
+			"source": "Bombril"
+		},
+		{
+			"id": "bayer",
+			"category": "propaganda",
+			"start": "Se é Bayer,",
+			"answer": "é bom",
+			"source": "Bayer"
+		},
+		{
+			"id": "doril",
+			"category": "propaganda",
+			"start": "Tomou Doril,",
+			"answer": "a dor sumiu",
+			"source": "Doril"
+		},
+		{
+			"id": "red-bull",
+			"category": "propaganda",
+			"start": "Red Bull",
+			"answer": "te dá asas",
+			"accept": [
+				"dá asas"
+			],
+			"source": "Red Bull"
+		},
+		{
+			"id": "danoninho",
+			"category": "propaganda",
+			"start": "Danoninho",
+			"answer": "vale por um bifinho",
+			"source": "Danoninho"
+		},
+		{
+			"id": "quer-pagar-quanto",
+			"category": "propaganda",
+			"start": "Quer pagar",
+			"answer": "quanto?",
+			"source": "Casas Bahia"
+		},
+		{
+			"id": "pede-bis",
+			"category": "propaganda",
+			"start": "Quem come um,",
+			"answer": "pede Bis",
+			"source": "Bis"
+		},
+		{
+			"id": "impossivel-um-so",
+			"category": "propaganda",
+			"start": "É impossível comer",
+			"answer": "um só",
+			"source": "Elma Chips"
+		},
+		{
+			"id": "amo-muito",
+			"category": "propaganda",
+			"start": "Amo muito",
+			"answer": "tudo isso",
+			"source": "McDonald's"
+		},
+		{
+			"id": "itau",
+			"category": "propaganda",
+			"start": "Itaú,",
+			"answer": "feito para você",
+			"source": "Itaú"
+		},
+		{
+			"id": "big-mac",
+			"category": "propaganda",
+			"start": "Dois hambúrgueres, alface, queijo,",
+			"answer": "molho especial, cebola, picles num pão com gergelim",
+			"accept": [
+				"molho especial, cebola e picles"
+			],
+			"source": "Big Mac"
+		},
+		{
+			"id": "tostines",
+			"category": "propaganda",
+			"start": "Vende mais porque é fresquinho",
+			"answer": "ou é fresquinho porque vende mais?",
+			"source": "Tostines"
+		},
+		{
+			"id": "havaianas",
+			"category": "propaganda",
+			"start": "Havaianas,",
+			"answer": "todo mundo usa",
+			"source": "Havaianas"
+		},
+		{
+			"id": "se-sujar",
+			"category": "propaganda",
+			"start": "Se sujar",
+			"answer": "faz bem",
+			"source": "Omo"
+		},
+		{
+			"id": "posto-ipiranga",
+			"category": "propaganda",
+			"start": "Pergunta lá",
+			"answer": "no posto Ipiranga",
+			"accept": [
+				"no Ipiranga"
+			],
+			"source": "Ipiranga"
+		},
+		{
+			"id": "baton",
+			"category": "propaganda",
+			"start": "Compre Baton,",
+			"answer": "seu filho merece Baton",
+			"accept": [
+				"compre Baton"
+			],
+			"source": "Garoto"
+		},
+		{
+			"id": "bamerindus",
+			"category": "propaganda",
+			"start": "O tempo passa, o tempo voa,",
+			"answer": "e a poupança Bamerindus continua numa boa",
+			"source": "Bamerindus"
+		},
+		{
+			"id": "xou-da-xuxa",
+			"category": "memes",
+			"start": "Que show da",
+			"answer": "Xuxa é esse?",
+			"accept": [
+				"Xuxa"
+			]
+		},
+		{
+			"id": "luiza-canada",
+			"category": "memes",
+			"start": "Menos a Luiza,",
+			"answer": "que está no Canadá"
+		},
+		{
+			"id": "senta-la",
+			"category": "memes",
+			"start": "Aham, Cláudia,",
+			"answer": "senta lá"
+		},
+		{
+			"id": "taca-le-pau",
+			"category": "memes",
+			"start": "Taca-le pau",
+			"answer": "nesse carrinho, Marcos",
+			"accept": [
+				"Marcos",
+				"nesse carrinho"
+			]
+		},
+		{
+			"id": "esse-bilete",
+			"category": "memes",
+			"start": "É verdade",
+			"answer": "esse bilete"
+		},
+		{
+			"id": "calabreso",
+			"category": "memes",
+			"start": "Calma,",
+			"answer": "calabreso"
+		},
+		{
+			"id": "capaz-de-opinar",
+			"category": "memes",
+			"start": "Não sou capaz",
+			"answer": "de opinar"
+		},
+		{
+			"id": "caneta-azul",
+			"category": "memes",
+			"start": "Caneta azul,",
+			"answer": "azul caneta"
+		},
+		{
+			"id": "globo-nao-mostra",
+			"category": "memes",
+			"start": "Isso a Globo",
+			"answer": "não mostra"
+		},
+		{
+			"id": "ta-favoravel",
+			"category": "memes",
+			"start": "Tá tranquilo,",
+			"answer": "tá favorável"
+		},
+		{
+			"id": "doi-menos",
+			"category": "memes",
+			"start": "Aceita que",
+			"answer": "dói menos"
+		},
+		{
+			"id": "enquanto-dormem",
+			"category": "memes",
+			"start": "Trabalhe enquanto",
+			"answer": "eles dormem"
+		},
+		{
+			"id": "hoje-sim",
+			"category": "memes",
+			"start": "Hoje não, hoje não,",
+			"answer": "hoje sim"
+		},
+		{
+			"id": "dia-de-rock",
+			"category": "memes",
+			"start": "Hoje é dia de",
+			"answer": "rock, bebê",
+			"accept": [
+				"rock"
+			],
+			"source": "Christiane Torloni, no Rock in Rio"
+		},
+		{
+			"id": "gigante",
+			"category": "memes",
+			"start": "O gigante",
+			"answer": "acordou",
+			"source": "Manifestações de 2013"
+		},
+		{
+			"id": "no-ombro",
+			"category": "memes",
+			"start": "Beijinho",
+			"answer": "no ombro",
+			"source": "Beijinho no Ombro, de Valesca Popozuda"
+		},
+		{
+			"id": "ecziste",
+			"category": "memes",
+			"start": "Isso non",
+			"answer": "ecziste",
+			"accept": [
+				"existe"
+			],
+			"source": "Padre Quevedo"
+		},
+		{
+			"id": "nossa-alegria",
+			"category": "memes",
+			"start": "Para nossa",
+			"answer": "alegria"
+		},
+		{
+			"id": "batatinha",
+			"category": "infancia",
+			"start": "Batatinha quando nasce",
+			"answer": "espalha a rama pelo chão",
+			"accept": [
+				"esparrama pelo chão"
+			]
+		},
+		{
+			"id": "rato-roeu",
+			"category": "infancia",
+			"start": "O rato roeu",
+			"answer": "a roupa do rei de Roma"
+		},
+		{
+			"id": "pau-no-gato",
+			"category": "infancia",
+			"start": "Atirei o pau no gato,",
+			"answer": "mas o gato não morreu",
+			"accept": [
+				"tô, mas o gato tô não morreu reu reu",
+				"mas o gato tô não morreu reu reu"
+			]
+		},
+		{
+			"id": "ciranda",
+			"category": "infancia",
+			"start": "Ciranda, cirandinha,",
+			"answer": "vamos todos cirandar"
+		},
+		{
+			"id": "cravo-e-rosa",
+			"category": "infancia",
+			"start": "O cravo brigou com a rosa",
+			"answer": "debaixo de uma sacada"
+		},
+		{
+			"id": "se-essa-rua",
+			"category": "infancia",
+			"start": "Se essa rua, se essa rua fosse minha,",
+			"answer": "eu mandava, eu mandava ladrilhar",
+			"accept": [
+				"eu mandava ladrilhar"
+			]
+		},
+		{
+			"id": "sapo-pe",
+			"category": "infancia",
+			"start": "O sapo não lava o pé,",
+			"answer": "não lava porque não quer"
+		},
+		{
+			"id": "borboletinha",
+			"category": "infancia",
+			"start": "Borboletinha tá na cozinha",
+			"answer": "fazendo chocolate para a madrinha"
+		},
+		{
+			"id": "barata",
+			"category": "infancia",
+			"start": "A barata diz que tem",
+			"answer": "sete saias de filó"
+		},
+		{
+			"id": "tigres",
+			"category": "infancia",
+			"start": "Três pratos de trigo para",
+			"answer": "três tigres tristes"
+		},
+		{
+			"id": "escravos-de-jo",
+			"category": "infancia",
+			"start": "Escravos de Jó",
+			"answer": "jogavam caxangá"
+		},
+		{
+			"id": "marcha-soldado",
+			"category": "infancia",
+			"start": "Marcha, soldado,",
+			"answer": "cabeça de papel"
+		},
+		{
+			"id": "pirulito",
+			"category": "infancia",
+			"start": "Pirulito que bate, bate,",
+			"answer": "pirulito que já bateu"
+		},
+		{
+			"id": "boi-cara-preta",
+			"category": "infancia",
+			"start": "Boi, boi, boi,",
+			"answer": "boi da cara preta"
+		},
+		{
+			"id": "nana-nenem",
+			"category": "infancia",
+			"start": "Nana, neném,",
+			"answer": "que a Cuca vem pegar"
+		},
+		{
+			"id": "casa-engracada",
+			"category": "infancia",
+			"start": "Era uma casa",
+			"answer": "muito engraçada"
+		},
+		{
+			"id": "balao",
+			"category": "infancia",
+			"start": "Cai, cai, balão,",
+			"answer": "aqui na minha mão",
+			"accept": [
+				"na rua do sabão"
+			]
+		},
+		{
+			"id": "pintinho",
+			"category": "infancia",
+			"start": "Meu pintinho amarelinho",
+			"answer": "cabe aqui na minha mão"
+		},
+		{
+			"id": "samba-lele",
+			"category": "infancia",
+			"start": "Samba Lelê tá doente,",
+			"answer": "tá com a cabeça quebrada"
+		},
+		{
+			"id": "alecrim",
+			"category": "infancia",
+			"start": "Alecrim, alecrim dourado,",
+			"answer": "que nasceu no campo sem ser semeado"
+		},
+		{
+			"id": "dia-do-fico",
+			"category": "historia",
+			"start": "Se é para o bem de todos e felicidade geral da nação,",
+			"answer": "diga ao povo que fico",
+			"accept": [
+				"estou pronto, diga ao povo que fico"
+			],
+			"source": "Dom Pedro I, no Dia do Fico"
+		},
+		{
+			"id": "penso-logo",
+			"category": "historia",
+			"start": "Penso,",
+			"answer": "logo existo",
+			"source": "René Descartes"
+		},
+		{
+			"id": "independencia",
+			"category": "historia",
+			"start": "Independência",
+			"answer": "ou morte",
+			"source": "Dom Pedro I"
+		},
+		{
+			"id": "nada-sei",
+			"category": "historia",
+			"start": "Só sei",
+			"answer": "que nada sei",
+			"source": "Atribuída a Sócrates"
+		},
+		{
+			"id": "ser-ou-nao-ser",
+			"category": "historia",
+			"start": "Ser ou não ser,",
+			"answer": "eis a questão",
+			"source": "Hamlet, de William Shakespeare"
+		},
+		{
+			"id": "pequeno-passo",
+			"category": "historia",
+			"start": "Um pequeno passo para o homem,",
+			"answer": "um salto gigante para a humanidade",
+			"accept": [
+				"um grande salto para a humanidade"
+			],
+			"source": "Neil Armstrong, na Lua"
+		},
+		{
+			"id": "vim-vi",
+			"category": "historia",
+			"start": "Vim, vi,",
+			"answer": "venci",
+			"source": "Júlio César"
+		},
+		{
+			"id": "ate-tu",
+			"category": "historia",
+			"start": "Até tu,",
+			"answer": "Brutus?",
+			"accept": [
+				"Brutus, meu filho"
+			],
+			"source": "Júlio César, na peça de Shakespeare"
+		},
+		{
+			"id": "opio",
+			"category": "historia",
+			"start": "A religião é",
+			"answer": "o ópio do povo",
+			"source": "Karl Marx"
+		},
+		{
+			"id": "fins-e-meios",
+			"category": "historia",
+			"start": "Os fins",
+			"answer": "justificam os meios",
+			"source": "Atribuída a Maquiavel"
+		},
+		{
+			"id": "brioches",
+			"category": "historia",
+			"start": "Se não têm pão,",
+			"answer": "que comam brioches",
+			"source": "Atribuída a Maria Antonieta"
+		},
+		{
+			"id": "lobo-do-homem",
+			"category": "historia",
+			"start": "O homem é",
+			"answer": "o lobo do homem",
+			"source": "Thomas Hobbes"
+		},
+		{
+			"id": "conhece-te",
+			"category": "historia",
+			"start": "Conhece-te",
+			"answer": "a ti mesmo",
+			"source": "Templo de Delfos, na Grécia"
+		},
+		{
+			"id": "dai-a-cesar",
+			"category": "historia",
+			"start": "Dai a César",
+			"answer": "o que é de César",
+			"accept": [
+				"o que é de César e a Deus o que é de Deus"
+			],
+			"source": "Evangelho de Mateus"
+		},
+		{
+			"id": "primeira-pedra",
+			"category": "historia",
+			"start": "Quem nunca pecou,",
+			"answer": "atire a primeira pedra",
+			"source": "Evangelho de João"
+		},
+		{
+			"id": "saio-da-vida",
+			"category": "historia",
+			"start": "Saio da vida",
+			"answer": "para entrar na história",
+			"source": "Getúlio Vargas, na carta-testamento"
+		},
+		{
+			"id": "cinquenta-em-cinco",
+			"category": "historia",
+			"start": "Cinquenta anos",
+			"answer": "em cinco",
+			"accept": [
+				"em 5"
+			],
+			"source": "Juscelino Kubitschek"
+		},
+		{
+			"id": "o-estado",
+			"category": "historia",
+			"start": "O Estado",
+			"answer": "sou eu",
+			"source": "Atribuída a Luís XIV"
+		},
+		{
+			"id": "navegar",
+			"category": "historia",
+			"start": "Navegar é preciso,",
+			"answer": "viver não é preciso",
+			"source": "Pompeu, general romano"
+		},
+		{
+			"id": "olho-por-olho",
+			"category": "historia",
+			"start": "Olho por olho,",
+			"answer": "dente por dente",
+			"source": "Código de Hamurábi"
+		},
+		{
+			"id": "patria-livre",
+			"category": "historia",
+			"start": "Ou ficar a pátria livre",
+			"answer": "ou morrer pelo Brasil",
+			"source": "Hino da Independência"
+		},
+		{
+			"id": "ipiranga",
+			"category": "historia",
+			"start": "Ouviram do Ipiranga",
+			"answer": "as margens plácidas",
+			"source": "Hino Nacional"
+		},
+		{
+			"id": "bem-amigos",
+			"category": "futebol",
+			"start": "Bem, amigos",
+			"answer": "da Rede Globo",
+			"source": "Galvão Bueno"
+		},
+		{
+			"id": "haja-coracao",
+			"category": "futebol",
+			"start": "Haja",
+			"answer": "coração",
+			"accept": [
+				"coração, amigo"
+			],
+			"source": "Galvão Bueno"
+		},
+		{
+			"id": "regra-clara",
+			"category": "futebol",
+			"start": "A regra é",
+			"answer": "clara",
+			"source": "Arnaldo Cezar Coelho"
+		},
+		{
+			"id": "taffarel",
+			"category": "futebol",
+			"start": "Sai que é sua,",
+			"answer": "Taffarel",
+			"source": "Galvão Bueno"
+		},
+		{
+			"id": "vice-versa",
+			"category": "futebol",
+			"start": "Clássico é clássico",
+			"answer": "e vice-versa",
+			"source": "Jardel"
+		},
+		{
+			"id": "treino-e-treino",
+			"category": "futebol",
+			"start": "Treino é treino,",
+			"answer": "jogo é jogo",
+			"source": "Didi"
+		},
+		{
+			"id": "me-engolir",
+			"category": "futebol",
+			"start": "Vocês vão ter que",
+			"answer": "me engolir",
+			"source": "Zagallo"
+		},
+		{
+			"id": "solucionatica",
+			"category": "futebol",
+			"start": "Não me venham com a problemática,",
+			"answer": "que eu tenho a solucionática",
+			"accept": [
+				"que eu dou a solucionática"
+			],
+			"source": "Dadá Maravilha"
+		},
+		{
+			"id": "gol-feio",
+			"category": "futebol",
+			"start": "Não existe gol feio,",
+			"answer": "feio é não fazer gol",
+			"source": "Dadá Maravilha"
+		},
+		{
+			"id": "presidente-do-clube",
+			"category": "futebol",
+			"start": "Pênalti é tão importante que",
+			"answer": "deveria ser batido pelo presidente do clube",
+			"accept": [
+				"quem devia bater era o presidente do clube",
+				"o presidente do clube deveria bater"
+			],
+			"source": "Neném Prancha"
+		},
+		{
+			"id": "medo-de-perder",
+			"category": "futebol",
+			"start": "O medo de perder tira",
+			"answer": "a vontade de ganhar",
+			"source": "Vanderlei Luxemburgo"
+		},
+		{
+			"id": "pele-calado",
+			"category": "futebol",
+			"start": "Pelé calado",
+			"answer": "é um poeta",
+			"source": "Romário"
+		},
+		{
+			"id": "barbas-do-profeta",
+			"category": "futebol",
+			"start": "Pelas barbas",
+			"answer": "do profeta",
+			"source": "Silvio Luiz"
+		},
+		{
+			"id": "corpo-no-chao",
+			"category": "futebol",
+			"start": "Tá lá um corpo",
+			"answer": "estendido no chão",
+			"source": "Januário de Oliveira"
+		},
+		{
+			"id": "cortinas",
+			"category": "futebol",
+			"start": "Abrem-se as cortinas",
+			"answer": "e começa o espetáculo",
+			"source": "Fiori Gigliotti"
+		},
+		{
+			"id": "ripa-na-chulipa",
+			"category": "futebol",
+			"start": "Ripa na chulipa",
+			"answer": "e pimba na gorduchinha",
+			"source": "Osmar Santos"
+		},
+		{
+			"id": "noventa-milhoes",
+			"category": "futebol",
+			"start": "Noventa milhões em ação,",
+			"answer": "pra frente, Brasil",
+			"source": "Pra Frente, Brasil, na Copa de 1970"
+		},
+		{
+			"id": "sempre-flamengo",
+			"category": "futebol",
+			"start": "Uma vez Flamengo,",
+			"answer": "sempre Flamengo",
+			"source": "Hino do Flamengo"
+		},
+		{
+			"id": "campeao-dos-campeoes",
+			"category": "futebol",
+			"start": "Salve o Corinthians,",
+			"answer": "o campeão dos campeões",
+			"source": "Hino do Corinthians"
+		},
+		{
+			"id": "gloria-do-desporto",
+			"category": "futebol",
+			"start": "Glória do desporto nacional,",
+			"answer": "oh, Internacional",
+			"accept": [
+				"Internacional"
+			],
+			"source": "Hino do Internacional"
+		},
+		{
+			"id": "ate-a-pe",
+			"category": "futebol",
+			"start": "Até a pé nós iremos,",
+			"answer": "para o que der e vier",
+			"source": "Hino do Grêmio"
+		}
+	]
+}

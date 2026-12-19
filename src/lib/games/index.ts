@@ -83,6 +83,16 @@ export const games = [
 		route: 'cao/'
 	},
 	{
+		id: 'meia-palavra',
+		name: 'Meia palavra',
+		description: 'A frase começa, você termina. Ditado, filme, meme e mais.',
+		emoji: '💬',
+		color: 'teal',
+		minPlayers: 2,
+		maxPlayers: 12,
+		route: 'meia-palavra/'
+	},
+	{
 		id: 'quiz',
 		name: 'Quiz',
 		description: 'Perguntas de conhecimentos gerais. Vale tudo, menos jogar no Google.',

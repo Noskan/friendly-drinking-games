@@ -2,6 +2,7 @@
 // Sem JSON nem Svelte: roda no Node (testes), no servidor e no site.
 import type { ScoreEntry } from '#lib/types.ts';
 import { randomInt, shuffle, type Rng } from '#lib/utils/random.ts';
+import { normalizeText } from '#lib/utils/text.ts';
 import type {
 	CaoCategory,
 	CaoCategoryColor,
@@ -26,16 +27,7 @@ export const DEFAULT_ROUNDS = 5;
 
 const LEADING_ARTICLE = /^(?:o|a|os|as|um|uma|uns|umas)\s+/;
 
-/** Remove acentos, pontuação e espaços extras para comparar textos em pt-BR. */
-export function normalizeText(text: string): string {
-	return text
-		.normalize('NFD')
-		.replace(/[\u0300-\u036f]/g, '')
-		.toLowerCase()
-		.replace(/[^a-z0-9\s]/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim();
-}
+export { normalizeText };
 
 /** Tira artigo inicial ("um elefante" -> "elefante") para comparar com a resposta certa. */
 export function stripLeadingArticle(normalized: string): string {

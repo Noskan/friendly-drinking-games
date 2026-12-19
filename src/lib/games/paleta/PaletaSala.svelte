@@ -44,7 +44,7 @@
 		TIME_STEP_MS,
 		type SalaSent
 	} from './timeline.ts';
-	import TimerBar from './TimerBar.svelte';
+	import TimerBar from '#lib/components/TimerBar.svelte';
 	import type {
 		Hsv,
 		PaletaSalaAction,

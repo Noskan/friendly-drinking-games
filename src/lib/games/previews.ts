@@ -6,6 +6,7 @@ import type { GameId } from './index.ts';
 import CaoPreview from './cao/Preview.svelte';
 import ChutometroPreview from './chutometro/Preview.svelte';
 import ImpostorPreview from './impostor/Preview.svelte';
+import MeiaPalavraPreview from './meia-palavra/Preview.svelte';
 import PaletaPreview from './paleta/Preview.svelte';
 import QuizPreview from './quiz/Preview.svelte';
 import SePassouPreview from './se-passou/Preview.svelte';
@@ -18,5 +19,6 @@ export const previews: Record<GameId, Component<PreviewProps>> = {
 	paleta: PaletaPreview,
 	chutometro: ChutometroPreview,
 	sintonia: SintoniaPreview,
-	cao: CaoPreview
+	cao: CaoPreview,
+	'meia-palavra': MeiaPalavraPreview
 };
