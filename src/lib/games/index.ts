@@ -72,6 +72,16 @@ export const games = [
 		minPlayers: 2,
 		maxPlayers: 12,
 		route: 'chutometro/'
+	},
+	{
+		id: 'sintonia',
+		name: 'Sintonia',
+		description: 'Um dá a dica num espectro, o resto tenta acertar o ponto.',
+		emoji: '📡',
+		color: 'blue',
+		minPlayers: 3,
+		maxPlayers: 12,
+		route: 'sintonia/'
 	}
 ] as const satisfies readonly GameInfo[];
 
