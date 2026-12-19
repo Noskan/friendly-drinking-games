@@ -24,6 +24,12 @@ const FIGURAS: PaletaFiguras = {
 		{ id: 'um', name: 'Um', target: '#e0a010' },
 		{ id: 'dois', name: 'Dois', target: '#8020a0' },
 		{ id: 'tres', name: 'Três', target: '#20a0a0' }
+	],
+	bandeiras: [
+		{ id: 'norte-azul', name: 'Norte', group: 'norte', target: '#1040c0' },
+		{ id: 'norte-verde', name: 'Norte', group: 'norte', target: '#108040' },
+		{ id: 'sul-azul', name: 'Sul', group: 'sul', target: '#2050d0' },
+		{ id: 'leste-vermelho', name: 'Leste', group: 'leste', target: '#d01020' }
 	]
 };
 
@@ -198,6 +204,17 @@ test('start em modo de figura: item e nome em cada rodada, sem memorização', (
 	act(s, 'a', lock(), 4000);
 	refused(s, 'a', close(), 16499);
 	act(s, 'a', close(), 16500);
+});
+
+test('start em Bandeiras: um país por rodada, e a visão aberta não entrega a cor', () => {
+	const settings = mod.parseSettings({ ...CLASSIC, mode: 'bandeiras' });
+	assert.deepEqual(settings, { ...CLASSIC, mode: 'bandeiras' });
+	assert.equal(mod.parseSettings({ ...CLASSIC, mode: 'bandeiras', rounds: 4 }), null);
+	const s = start({ ...CLASSIC, mode: 'bandeiras' });
+	assert.deepEqual(s.plan.map((r) => r.label).sort(), ['Leste', 'Norte', 'Sul']);
+	const open = mod.view(s, by('a')).open;
+	assert.equal(open?.target, null);
+	assert.equal(open?.label, s.plan[0]?.label);
 });
 
 test('lock vale a partir de 1s antes do pintar e guarda a cor como a nota compara', () => {

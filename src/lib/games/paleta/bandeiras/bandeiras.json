@@ -1,0 +1,914 @@
+[
+	{
+		"id": "africa-do-sul-verde",
+		"name": "África do Sul",
+		"group": "africa-do-sul",
+		"target": "#007749",
+		"source": {
+			"file": "File:Flag of South Africa.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Africa.svg",
+			"license": "Public domain",
+			"author": "Flag design by Frederick Brownell, image by Wikimedia Commons users"
+		}
+	},
+	{
+		"id": "africa-do-sul-azul",
+		"name": "África do Sul",
+		"group": "africa-do-sul",
+		"target": "#001489",
+		"source": {
+			"file": "File:Flag of South Africa.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Africa.svg",
+			"license": "Public domain",
+			"author": "Flag design by Frederick Brownell, image by Wikimedia Commons users"
+		}
+	},
+	{
+		"id": "alemanha-amarelo",
+		"name": "Alemanha",
+		"group": "alemanha",
+		"target": "#ffce00",
+		"source": {
+			"file": "File:Flag of Germany.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Germany.svg",
+			"license": "Public domain",
+			"author": "User:SKopp, User:Madden, and other users"
+		}
+	},
+	{
+		"id": "alemanha-vermelho",
+		"name": "Alemanha",
+		"group": "alemanha",
+		"target": "#dd0000",
+		"source": {
+			"file": "File:Flag of Germany.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Germany.svg",
+			"license": "Public domain",
+			"author": "User:SKopp, User:Madden, and other users"
+		}
+	},
+	{
+		"id": "argentina-azul-claro",
+		"name": "Argentina",
+		"group": "argentina",
+		"target": "#74acdf",
+		"source": {
+			"file": "File:Flag of Argentina.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Argentina.svg",
+			"license": "Public domain",
+			"author": "Manuel Belgrano"
+		}
+	},
+	{
+		"id": "australia-azul",
+		"name": "Austrália",
+		"group": "australia",
+		"target": "#00008b",
+		"source": {
+			"file": "File:Flag of Australia.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Australia.svg",
+			"license": "Public domain",
+			"author": "Original: Ivor Evans, Leslie John Hawkins, Egbert John Nuttall, Annie Dorrington and William Stevens Vector: Ian Fieggen"
+		}
+	},
+	{
+		"id": "bahamas-turquesa",
+		"name": "Bahamas",
+		"group": "bahamas",
+		"target": "#00778b",
+		"source": {
+			"file": "File:Flag of the Bahamas.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Bahamas.svg",
+			"license": "Public domain",
+			"author": "Government of Bahamas"
+		}
+	},
+	{
+		"id": "bahamas-amarelo",
+		"name": "Bahamas",
+		"group": "bahamas",
+		"target": "#ffc72c",
+		"source": {
+			"file": "File:Flag of the Bahamas.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Bahamas.svg",
+			"license": "Public domain",
+			"author": "Government of Bahamas"
+		}
+	},
+	{
+		"id": "belgica-amarelo",
+		"name": "Bélgica",
+		"group": "belgica",
+		"target": "#fdda25",
+		"source": {
+			"file": "File:Flag of Belgium.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Belgium.svg",
+			"license": "Public domain",
+			"author": "Dbenbenn and others"
+		}
+	},
+	{
+		"id": "bolivia-verde",
+		"name": "Bolívia",
+		"group": "bolivia",
+		"target": "#007934",
+		"source": {
+			"file": "File:Flag of Bolivia.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Bolivia.svg",
+			"license": "Public domain",
+			"author": "See file history' below for details."
+		}
+	},
+	{
+		"id": "bolivia-amarelo",
+		"name": "Bolívia",
+		"group": "bolivia",
+		"target": "#f9e300",
+		"source": {
+			"file": "File:Flag of Bolivia.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Bolivia.svg",
+			"license": "Public domain",
+			"author": "See file history' below for details."
+		}
+	},
+	{
+		"id": "brasil-verde",
+		"name": "Brasil",
+		"group": "brasil",
+		"target": "#009440",
+		"source": {
+			"file": "File:Flag of Brazil.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg",
+			"license": "Public domain",
+			"author": "Raimundo Teixeira Mendes"
+		}
+	},
+	{
+		"id": "brasil-amarelo",
+		"name": "Brasil",
+		"group": "brasil",
+		"target": "#ffcb00",
+		"source": {
+			"file": "File:Flag of Brazil.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg",
+			"license": "Public domain",
+			"author": "Raimundo Teixeira Mendes"
+		}
+	},
+	{
+		"id": "brasil-azul",
+		"name": "Brasil",
+		"group": "brasil",
+		"target": "#302681",
+		"source": {
+			"file": "File:Flag of Brazil.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg",
+			"license": "Public domain",
+			"author": "Raimundo Teixeira Mendes"
+		}
+	},
+	{
+		"id": "cabo-verde-azul",
+		"name": "Cabo Verde",
+		"group": "cabo-verde",
+		"target": "#003893",
+		"source": {
+			"file": "File:Flag of Cape Verde.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Cape_Verde_(3-2).svg",
+			"license": "Public domain",
+			"author": "Original: Pedro Gregório Vector: SKopp"
+		}
+	},
+	{
+		"id": "camaroes-verde",
+		"name": "Camarões",
+		"group": "camaroes",
+		"target": "#007a5e",
+		"source": {
+			"file": "File:Flag of Cameroon.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Cameroon.svg",
+			"license": "Public domain",
+			"author": "(of code) -xfi-"
+		}
+	},
+	{
+		"id": "camaroes-amarelo",
+		"name": "Camarões",
+		"group": "camaroes",
+		"target": "#fcd116",
+		"source": {
+			"file": "File:Flag of Cameroon.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Cameroon.svg",
+			"license": "Public domain",
+			"author": "(of code) -xfi-"
+		}
+	},
+	{
+		"id": "canada-vermelho",
+		"name": "Canadá",
+		"group": "canada",
+		"target": "#ff0000",
+		"source": {
+			"file": "File:Flag of Canada.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Canada.svg",
+			"license": "Public domain",
+			"author": "Created by George F. G. Stanley / E Pluribus Anthony / User:Mzajac"
+		}
+	},
+	{
+		"id": "catar-vinho",
+		"name": "Catar",
+		"group": "catar",
+		"target": "#8a1538",
+		"source": {
+			"file": "File:Flag of Qatar.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Qatar.svg",
+			"license": "Public domain",
+			"author": "See File history below for details."
+		}
+	},
+	{
+		"id": "cazaquistao-turquesa",
+		"name": "Cazaquistão",
+		"group": "cazaquistao",
+		"target": "#00abc2",
+		"source": {
+			"file": "File:Flag of Kazakhstan.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Kazakhstan.svg",
+			"license": "Public domain",
+			"author": "Shaken Niyazbekop"
+		}
+	},
+	{
+		"id": "chile-azul",
+		"name": "Chile",
+		"group": "chile",
+		"target": "#0032a0",
+		"source": {
+			"file": "File:Flag of Chile.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Chile.svg",
+			"license": "Public domain",
+			"author": "See file history below for details."
+		}
+	},
+	{
+		"id": "chile-vermelho",
+		"name": "Chile",
+		"group": "chile",
+		"target": "#da291c",
+		"source": {
+			"file": "File:Flag of Chile.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Chile.svg",
+			"license": "Public domain",
+			"author": "See file history below for details."
+		}
+	},
+	{
+		"id": "china-vermelho",
+		"name": "China",
+		"group": "china",
+		"target": "#ee1c25",
+		"source": {
+			"file": "File:Flag of the People's Republic of China.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_People%27s_Republic_of_China.svg",
+			"license": "Public domain",
+			"author": "Zeng Liansong"
+		}
+	},
+	{
+		"id": "colombia-amarelo",
+		"name": "Colômbia",
+		"group": "colombia",
+		"target": "#ffcd00",
+		"source": {
+			"file": "File:Flag of Colombia.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Colombia.svg",
+			"license": "Public domain",
+			"author": "See File history below for details."
+		}
+	},
+	{
+		"id": "colombia-azul",
+		"name": "Colômbia",
+		"group": "colombia",
+		"target": "#003087",
+		"source": {
+			"file": "File:Flag of Colombia.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Colombia.svg",
+			"license": "Public domain",
+			"author": "See File history below for details."
+		}
+	},
+	{
+		"id": "costa-do-marfim-laranja",
+		"name": "Costa do Marfim",
+		"group": "costa-do-marfim",
+		"target": "#ff8200",
+		"source": {
+			"file": "File:Flag of Côte d'Ivoire.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_C%C3%B4te_d%27Ivoire.svg",
+			"license": "Public domain",
+			"author": "See File history below for details."
+		}
+	},
+	{
+		"id": "costa-do-marfim-verde",
+		"name": "Costa do Marfim",
+		"group": "costa-do-marfim",
+		"target": "#009a44",
+		"source": {
+			"file": "File:Flag of Côte d'Ivoire.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_C%C3%B4te_d%27Ivoire.svg",
+			"license": "Public domain",
+			"author": "See File history below for details."
+		}
+	},
+	{
+		"id": "cuba-azul",
+		"name": "Cuba",
+		"group": "cuba",
+		"target": "#002a8f",
+		"source": {
+			"file": "File:Flag of Cuba.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Cuba.svg",
+			"license": "Public domain",
+			"author": "Miguel Teurbe Tolón and Narciso López"
+		}
+	},
+	{
+		"id": "dinamarca-vermelho",
+		"name": "Dinamarca",
+		"group": "dinamarca",
+		"target": "#c8102e",
+		"source": {
+			"file": "File:Flag of Denmark.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Denmark.svg",
+			"license": "Public domain",
+			"author": "Madden and others"
+		}
+	},
+	{
+		"id": "estados-unidos-azul",
+		"name": "Estados Unidos",
+		"group": "estados-unidos",
+		"target": "#0a3161",
+		"source": {
+			"file": "File:Flag of the United States.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States.svg",
+			"license": "Public domain",
+			"author": "Uploaded by Dbenbenn; edited by users such as Zscout370, Jacobolus, Indolences, and Technion."
+		}
+	},
+	{
+		"id": "estados-unidos-vermelho",
+		"name": "Estados Unidos",
+		"group": "estados-unidos",
+		"target": "#b31942",
+		"source": {
+			"file": "File:Flag of the United States.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States.svg",
+			"license": "Public domain",
+			"author": "Uploaded by Dbenbenn; edited by users such as Zscout370, Jacobolus, Indolences, and Technion."
+		}
+	},
+	{
+		"id": "finlandia-azul",
+		"name": "Finlândia",
+		"group": "finlandia",
+		"target": "#002f6c",
+		"source": {
+			"file": "File:Flag of Finland.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Finland.svg",
+			"license": "Public domain",
+			"author": "Unknown"
+		}
+	},
+	{
+		"id": "franca-azul",
+		"name": "França",
+		"group": "franca",
+		"target": "#002654",
+		"source": {
+			"file": "File:Flag of France.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_France.svg",
+			"license": "Public domain",
+			"author": "Original: Unknown Vector: SKopp"
+		}
+	},
+	{
+		"id": "franca-vermelho",
+		"name": "França",
+		"group": "franca",
+		"target": "#ce1126",
+		"source": {
+			"file": "File:Flag of France.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_France.svg",
+			"license": "Public domain",
+			"author": "Original: Unknown Vector: SKopp"
+		}
+	},
+	{
+		"id": "gana-verde",
+		"name": "Gana",
+		"group": "gana",
+		"target": "#006b3f",
+		"source": {
+			"file": "File:Flag of Ghana.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Ghana.svg",
+			"license": "Public domain",
+			"author": "Theodosia Okoh"
+		}
+	},
+	{
+		"id": "gana-amarelo",
+		"name": "Gana",
+		"group": "gana",
+		"target": "#fcd116",
+		"source": {
+			"file": "File:Flag of Ghana.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Ghana.svg",
+			"license": "Public domain",
+			"author": "Theodosia Okoh"
+		}
+	},
+	{
+		"id": "grecia-azul",
+		"name": "Grécia",
+		"group": "grecia",
+		"target": "#0d5eaf",
+		"source": {
+			"file": "File:Flag of Greece.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Greece.svg",
+			"license": "Public domain",
+			"author": "Unknown authorUnknown author"
+		}
+	},
+	{
+		"id": "holanda-azul",
+		"name": "Holanda",
+		"group": "holanda",
+		"target": "#21468b",
+		"source": {
+			"file": "File:Flag of the Netherlands.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Netherlands.svg",
+			"license": "Public domain",
+			"author": "Zscout370"
+		}
+	},
+	{
+		"id": "india-laranja",
+		"name": "Índia",
+		"group": "india",
+		"target": "#ff6820",
+		"source": {
+			"file": "File:Flag of India.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_India.svg",
+			"license": "Public domain",
+			"author": "Government of India"
+		}
+	},
+	{
+		"id": "india-verde",
+		"name": "Índia",
+		"group": "india",
+		"target": "#046a38",
+		"source": {
+			"file": "File:Flag of India.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_India.svg",
+			"license": "Public domain",
+			"author": "Government of India"
+		}
+	},
+	{
+		"id": "irlanda-verde",
+		"name": "Irlanda",
+		"group": "irlanda",
+		"target": "#169b62",
+		"source": {
+			"file": "File:Flag of Ireland.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Ireland.svg",
+			"license": "Public domain",
+			"author": "Éire"
+		}
+	},
+	{
+		"id": "irlanda-laranja",
+		"name": "Irlanda",
+		"group": "irlanda",
+		"target": "#ff883e",
+		"source": {
+			"file": "File:Flag of Ireland.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Ireland.svg",
+			"license": "Public domain",
+			"author": "Éire"
+		}
+	},
+	{
+		"id": "islandia-azul",
+		"name": "Islândia",
+		"group": "islandia",
+		"target": "#02529c",
+		"source": {
+			"file": "File:Flag of Iceland.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Iceland.svg",
+			"license": "Public domain",
+			"author": "Original: Matthías Þórðarson Vector: Árni Dagur and Magasjukur2"
+		}
+	},
+	{
+		"id": "israel-azul",
+		"name": "Israel",
+		"group": "israel",
+		"target": "#0038b8",
+		"source": {
+			"file": "File:Flag of Israel.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Israel.svg",
+			"license": "Public domain",
+			"author": "Israel Belkind and Fanny Abramovitch (original) “The Provisional Council of State Proclamation of the Flag of the State of Israel” of 25 Tishrei 5709 (28 October 1948) provides the official specification for the design of the Israeli flag. The color of the Magen David and the stripes of the Israeli flag is not precisely specified by the above legislation. The color depicted in the current version of the image is typical of flags used in Israel today, although individual flags can and do vary. The flag legislation officially specifies dimensions of 220 cm × 160 cm. However, the sizes of actual flags vary (although the aspect ratio is usually retained)."
+		}
+	},
+	{
+		"id": "italia-verde",
+		"name": "Itália",
+		"group": "italia",
+		"target": "#009246",
+		"source": {
+			"file": "File:Flag of Italy.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Italy.svg",
+			"license": "Public domain",
+			"author": "See below."
+		}
+	},
+	{
+		"id": "italia-vermelho",
+		"name": "Itália",
+		"group": "italia",
+		"target": "#ce2b37",
+		"source": {
+			"file": "File:Flag of Italy.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Italy.svg",
+			"license": "Public domain",
+			"author": "See below."
+		}
+	},
+	{
+		"id": "jamaica-verde",
+		"name": "Jamaica",
+		"group": "jamaica",
+		"target": "#007749",
+		"source": {
+			"file": "File:Flag of Jamaica.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Jamaica.svg",
+			"license": "Public domain",
+			"author": "The SVG code is valid. This vector image was created with Inkscape by SKopp, and then manually edited by Zscout370, Madden and others."
+		}
+	},
+	{
+		"id": "jamaica-amarelo",
+		"name": "Jamaica",
+		"group": "jamaica",
+		"target": "#ffb81c",
+		"source": {
+			"file": "File:Flag of Jamaica.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Jamaica.svg",
+			"license": "Public domain",
+			"author": "The SVG code is valid. This vector image was created with Inkscape by SKopp, and then manually edited by Zscout370, Madden and others."
+		}
+	},
+	{
+		"id": "japao-vermelho",
+		"name": "Japão",
+		"group": "japao",
+		"target": "#bc002d",
+		"source": {
+			"file": "File:Flag of Japan.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Japan.svg",
+			"license": "Public domain",
+			"author": "Various"
+		}
+	},
+	{
+		"id": "mocambique-verde",
+		"name": "Moçambique",
+		"group": "mocambique",
+		"target": "#007168",
+		"source": {
+			"file": "File:Flag of Mozambique.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Mozambique.svg",
+			"license": "Public domain",
+			"author": "FRELIMO"
+		}
+	},
+	{
+		"id": "mocambique-amarelo",
+		"name": "Moçambique",
+		"group": "mocambique",
+		"target": "#fce100",
+		"source": {
+			"file": "File:Flag of Mozambique.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Mozambique.svg",
+			"license": "Public domain",
+			"author": "FRELIMO"
+		}
+	},
+	{
+		"id": "nigeria-verde",
+		"name": "Nigéria",
+		"group": "nigeria",
+		"target": "#008751",
+		"source": {
+			"file": "File:Flag of Nigeria.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Nigeria.svg",
+			"license": "Public domain",
+			"author": "Jon Harald Søby."
+		}
+	},
+	{
+		"id": "noruega-azul",
+		"name": "Noruega",
+		"group": "noruega",
+		"target": "#00205b",
+		"source": {
+			"file": "File:Flag of Norway.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Norway.svg",
+			"license": "Public domain",
+			"author": "Original: Fredrik Meltzer Vector: Gutten på Hemsen"
+		}
+	},
+	{
+		"id": "noruega-vermelho",
+		"name": "Noruega",
+		"group": "noruega",
+		"target": "#ba0c2f",
+		"source": {
+			"file": "File:Flag of Norway.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Norway.svg",
+			"license": "Public domain",
+			"author": "Original: Fredrik Meltzer Vector: Gutten på Hemsen"
+		}
+	},
+	{
+		"id": "nova-zelandia-azul",
+		"name": "Nova Zelândia",
+		"group": "nova-zelandia",
+		"target": "#012169",
+		"source": {
+			"file": "File:Flag of New Zealand.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_New_Zealand.svg",
+			"license": "Public domain",
+			"author": "Original: Albert Hastings Markham Vector: Zscout370, Hugh Jass, s. File history"
+		}
+	},
+	{
+		"id": "paraguai-azul",
+		"name": "Paraguai",
+		"group": "paraguai",
+		"target": "#0038a8",
+		"source": {
+			"file": "File:Flag of Paraguay.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Paraguay.svg",
+			"license": "Public domain",
+			"author": "Republica del Paraguay"
+		}
+	},
+	{
+		"id": "peru-vermelho",
+		"name": "Peru",
+		"group": "peru",
+		"target": "#d91023",
+		"source": {
+			"file": "File:Flag of Peru.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Peru.svg",
+			"license": "Public domain",
+			"author": "David Benbennick"
+		}
+	},
+	{
+		"id": "portugal-verde",
+		"name": "Portugal",
+		"group": "portugal",
+		"target": "#006600",
+		"source": {
+			"file": "File:Flag of Portugal.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Portugal.svg",
+			"license": "Public domain",
+			"author": "Original: Columbano Bordalo Pinheiro (1910; generic design) Vector: Vítor Luís Rodrigues; António Martins-Tuválkin (2004; this specific vector set: see sources)"
+		}
+	},
+	{
+		"id": "portugal-vermelho",
+		"name": "Portugal",
+		"group": "portugal",
+		"target": "#ff0000",
+		"source": {
+			"file": "File:Flag of Portugal.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Portugal.svg",
+			"license": "Public domain",
+			"author": "Original: Columbano Bordalo Pinheiro (1910; generic design) Vector: Vítor Luís Rodrigues; António Martins-Tuválkin (2004; this specific vector set: see sources)"
+		}
+	},
+	{
+		"id": "reino-unido-azul",
+		"name": "Reino Unido",
+		"group": "reino-unido",
+		"target": "#012169",
+		"source": {
+			"file": "File:Flag of the United Kingdom.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg",
+			"license": "Public domain",
+			"author": "Original: Acts of Union 1800 Vector: Yaddah"
+		}
+	},
+	{
+		"id": "reino-unido-vermelho",
+		"name": "Reino Unido",
+		"group": "reino-unido",
+		"target": "#c8102e",
+		"source": {
+			"file": "File:Flag of the United Kingdom.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg",
+			"license": "Public domain",
+			"author": "Original: Acts of Union 1800 Vector: Yaddah"
+		}
+	},
+	{
+		"id": "romenia-azul",
+		"name": "Romênia",
+		"group": "romenia",
+		"target": "#002b7f",
+		"source": {
+			"file": "File:Flag of Romania.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Romania.svg",
+			"license": "Public domain",
+			"author": "AdiJapan"
+		}
+	},
+	{
+		"id": "romenia-amarelo",
+		"name": "Romênia",
+		"group": "romenia",
+		"target": "#fcd116",
+		"source": {
+			"file": "File:Flag of Romania.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Romania.svg",
+			"license": "Public domain",
+			"author": "AdiJapan"
+		}
+	},
+	{
+		"id": "russia-azul",
+		"name": "Rússia",
+		"group": "russia",
+		"target": "#0039a6",
+		"source": {
+			"file": "File:Flag of Russia.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Russia.svg",
+			"license": "Public domain",
+			"author": "Peter the Great"
+		}
+	},
+	{
+		"id": "senegal-verde",
+		"name": "Senegal",
+		"group": "senegal",
+		"target": "#00853f",
+		"source": {
+			"file": "File:Flag of Senegal.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Senegal.svg",
+			"license": "Public domain",
+			"author": "Original upload by Nightstallion"
+		}
+	},
+	{
+		"id": "senegal-amarelo",
+		"name": "Senegal",
+		"group": "senegal",
+		"target": "#fdef42",
+		"source": {
+			"file": "File:Flag of Senegal.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Senegal.svg",
+			"license": "Public domain",
+			"author": "Original upload by Nightstallion"
+		}
+	},
+	{
+		"id": "suecia-azul",
+		"name": "Suécia",
+		"group": "suecia",
+		"target": "#005293",
+		"source": {
+			"file": "File:Flag of Sweden.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Sweden.svg",
+			"license": "Public domain",
+			"author": "Jon Harald Søby and others."
+		}
+	},
+	{
+		"id": "suecia-amarelo",
+		"name": "Suécia",
+		"group": "suecia",
+		"target": "#fecb00",
+		"source": {
+			"file": "File:Flag of Sweden.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Sweden.svg",
+			"license": "Public domain",
+			"author": "Jon Harald Søby and others."
+		}
+	},
+	{
+		"id": "suica-vermelho",
+		"name": "Suíça",
+		"group": "suica",
+		"target": "#ff0000",
+		"source": {
+			"file": "File:Flag of Switzerland.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Switzerland.svg",
+			"license": "Public domain",
+			"author": "Original: Unknown Vector: User:Marc Mongenet Credits: User:-xfi- User:Zscout370"
+		}
+	},
+	{
+		"id": "tailandia-azul",
+		"name": "Tailândia",
+		"group": "tailandia",
+		"target": "#2d2a4a",
+		"source": {
+			"file": "File:Flag of Thailand.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Thailand.svg",
+			"license": "Public domain",
+			"author": "Zscout370"
+		}
+	},
+	{
+		"id": "turquia-vermelho",
+		"name": "Turquia",
+		"group": "turquia",
+		"target": "#e30a17",
+		"source": {
+			"file": "File:Flag of Turkey.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Turkey.svg",
+			"license": "Public domain",
+			"author": "David Benbennick (original author)"
+		}
+	},
+	{
+		"id": "ucrania-azul",
+		"name": "Ucrânia",
+		"group": "ucrania",
+		"target": "#0057b7",
+		"source": {
+			"file": "File:Flag of Ukraine.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Ukraine.svg",
+			"license": "Public domain",
+			"author": "Government of Ukraine"
+		}
+	},
+	{
+		"id": "ucrania-amarelo",
+		"name": "Ucrânia",
+		"group": "ucrania",
+		"target": "#ffd700",
+		"source": {
+			"file": "File:Flag of Ukraine.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Ukraine.svg",
+			"license": "Public domain",
+			"author": "Government of Ukraine"
+		}
+	},
+	{
+		"id": "uruguai-azul",
+		"name": "Uruguai",
+		"group": "uruguai",
+		"target": "#0038a8",
+		"source": {
+			"file": "File:Flag of Uruguay.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Uruguay.svg",
+			"license": "Public domain",
+			"author": "See File history below for details."
+		}
+	},
+	{
+		"id": "venezuela-amarelo",
+		"name": "Venezuela",
+		"group": "venezuela",
+		"target": "#ffcc00",
+		"source": {
+			"file": "File:Flag of Venezuela.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Venezuela.svg",
+			"license": "Public domain",
+			"author": "Various, see File history below for details."
+		}
+	},
+	{
+		"id": "venezuela-azul",
+		"name": "Venezuela",
+		"group": "venezuela",
+		"target": "#00247d",
+		"source": {
+			"file": "File:Flag of Venezuela.svg",
+			"url": "https://commons.wikimedia.org/wiki/File:Flag_of_Venezuela.svg",
+			"license": "Public domain",
+			"author": "Various, see File history below for details."
+		}
+	}
+]

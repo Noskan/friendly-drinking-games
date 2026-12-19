@@ -1,0 +1,808 @@
+[
+	{
+		"id": "africa-do-sul",
+		"name": "África do Sul",
+		"file": "File:Flag of South Africa.svg",
+		"variants": [
+			{
+				"id": "verde",
+				"tones": [
+					"#007749"
+				]
+			},
+			{
+				"id": "azul",
+				"tones": [
+					"#001489"
+				]
+			}
+		]
+	},
+	{
+		"id": "alemanha",
+		"name": "Alemanha",
+		"file": "File:Flag of Germany.svg",
+		"variants": [
+			{
+				"id": "amarelo",
+				"tones": [
+					"#ffce00"
+				]
+			},
+			{
+				"id": "vermelho",
+				"tones": [
+					"#dd0000"
+				]
+			}
+		]
+	},
+	{
+		"id": "argentina",
+		"name": "Argentina",
+		"file": "File:Flag of Argentina.svg",
+		"variants": [
+			{
+				"id": "azul-claro",
+				"tones": [
+					"#74acdf"
+				]
+			}
+		]
+	},
+	{
+		"id": "australia",
+		"name": "Austrália",
+		"file": "File:Flag of Australia.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#00008b"
+				]
+			}
+		]
+	},
+	{
+		"id": "bahamas",
+		"name": "Bahamas",
+		"file": "File:Flag of the Bahamas.svg",
+		"variants": [
+			{
+				"id": "turquesa",
+				"tones": [
+					"#00778b"
+				]
+			},
+			{
+				"id": "amarelo",
+				"tones": [
+					"#ffc72c"
+				]
+			}
+		]
+	},
+	{
+		"id": "belgica",
+		"name": "Bélgica",
+		"file": "File:Flag of Belgium.svg",
+		"variants": [
+			{
+				"id": "amarelo",
+				"tones": [
+					"#fdda25"
+				]
+			}
+		]
+	},
+	{
+		"id": "bolivia",
+		"name": "Bolívia",
+		"file": "File:Flag of Bolivia.svg",
+		"variants": [
+			{
+				"id": "verde",
+				"tones": [
+					"#007934"
+				]
+			},
+			{
+				"id": "amarelo",
+				"tones": [
+					"#f9e300"
+				]
+			}
+		]
+	},
+	{
+		"id": "brasil",
+		"name": "Brasil",
+		"file": "File:Flag of Brazil.svg",
+		"variants": [
+			{
+				"id": "verde",
+				"tones": [
+					"#009440"
+				]
+			},
+			{
+				"id": "amarelo",
+				"tones": [
+					"#ffcb00"
+				]
+			},
+			{
+				"id": "azul",
+				"tones": [
+					"#302681"
+				]
+			}
+		]
+	},
+	{
+		"id": "cabo-verde",
+		"name": "Cabo Verde",
+		"file": "File:Flag of Cape Verde.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#003893"
+				]
+			}
+		]
+	},
+	{
+		"id": "camaroes",
+		"name": "Camarões",
+		"file": "File:Flag of Cameroon.svg",
+		"variants": [
+			{
+				"id": "verde",
+				"tones": [
+					"#007a5e"
+				]
+			},
+			{
+				"id": "amarelo",
+				"tones": [
+					"#fcd116"
+				]
+			}
+		]
+	},
+	{
+		"id": "canada",
+		"name": "Canadá",
+		"file": "File:Flag of Canada.svg",
+		"variants": [
+			{
+				"id": "vermelho",
+				"tones": [
+					"#ff0000"
+				]
+			}
+		]
+	},
+	{
+		"id": "catar",
+		"name": "Catar",
+		"file": "File:Flag of Qatar.svg",
+		"variants": [
+			{
+				"id": "vinho",
+				"tones": [
+					"#8a1538"
+				]
+			}
+		]
+	},
+	{
+		"id": "cazaquistao",
+		"name": "Cazaquistão",
+		"file": "File:Flag of Kazakhstan.svg",
+		"variants": [
+			{
+				"id": "turquesa",
+				"tones": [
+					"#00abc2"
+				]
+			}
+		]
+	},
+	{
+		"id": "chile",
+		"name": "Chile",
+		"file": "File:Flag of Chile.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#0032a0"
+				]
+			},
+			{
+				"id": "vermelho",
+				"tones": [
+					"#da291c"
+				]
+			}
+		]
+	},
+	{
+		"id": "china",
+		"name": "China",
+		"file": "File:Flag of the People's Republic of China.svg",
+		"variants": [
+			{
+				"id": "vermelho",
+				"tones": [
+					"#ee1c25"
+				]
+			}
+		]
+	},
+	{
+		"id": "colombia",
+		"name": "Colômbia",
+		"file": "File:Flag of Colombia.svg",
+		"variants": [
+			{
+				"id": "amarelo",
+				"tones": [
+					"#ffcd00"
+				]
+			},
+			{
+				"id": "azul",
+				"tones": [
+					"#003087"
+				]
+			}
+		]
+	},
+	{
+		"id": "costa-do-marfim",
+		"name": "Costa do Marfim",
+		"file": "File:Flag of Côte d'Ivoire.svg",
+		"variants": [
+			{
+				"id": "laranja",
+				"tones": [
+					"#ff8200"
+				]
+			},
+			{
+				"id": "verde",
+				"tones": [
+					"#009a44"
+				]
+			}
+		]
+	},
+	{
+		"id": "cuba",
+		"name": "Cuba",
+		"file": "File:Flag of Cuba.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#002a8f"
+				]
+			}
+		]
+	},
+	{
+		"id": "dinamarca",
+		"name": "Dinamarca",
+		"file": "File:Flag of Denmark.svg",
+		"variants": [
+			{
+				"id": "vermelho",
+				"tones": [
+					"#c8102e"
+				]
+			}
+		]
+	},
+	{
+		"id": "estados-unidos",
+		"name": "Estados Unidos",
+		"file": "File:Flag of the United States.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#0a3161"
+				]
+			},
+			{
+				"id": "vermelho",
+				"tones": [
+					"#b31942"
+				]
+			}
+		]
+	},
+	{
+		"id": "finlandia",
+		"name": "Finlândia",
+		"file": "File:Flag of Finland.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#002f6c"
+				]
+			}
+		]
+	},
+	{
+		"id": "franca",
+		"name": "França",
+		"file": "File:Flag of France.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#002654"
+				]
+			},
+			{
+				"id": "vermelho",
+				"tones": [
+					"#ce1126"
+				]
+			}
+		]
+	},
+	{
+		"id": "gana",
+		"name": "Gana",
+		"file": "File:Flag of Ghana.svg",
+		"variants": [
+			{
+				"id": "verde",
+				"tones": [
+					"#006b3f"
+				]
+			},
+			{
+				"id": "amarelo",
+				"tones": [
+					"#fcd116"
+				]
+			}
+		]
+	},
+	{
+		"id": "grecia",
+		"name": "Grécia",
+		"file": "File:Flag of Greece.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#0d5eaf"
+				]
+			}
+		]
+	},
+	{
+		"id": "holanda",
+		"name": "Holanda",
+		"file": "File:Flag of the Netherlands.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#21468b"
+				]
+			}
+		]
+	},
+	{
+		"id": "india",
+		"name": "Índia",
+		"file": "File:Flag of India.svg",
+		"variants": [
+			{
+				"id": "laranja",
+				"tones": [
+					"#ff6820"
+				]
+			},
+			{
+				"id": "verde",
+				"tones": [
+					"#046a38"
+				]
+			}
+		]
+	},
+	{
+		"id": "irlanda",
+		"name": "Irlanda",
+		"file": "File:Flag of Ireland.svg",
+		"variants": [
+			{
+				"id": "verde",
+				"tones": [
+					"#169b62"
+				]
+			},
+			{
+				"id": "laranja",
+				"tones": [
+					"#ff883e"
+				]
+			}
+		]
+	},
+	{
+		"id": "islandia",
+		"name": "Islândia",
+		"file": "File:Flag of Iceland.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#02529c"
+				]
+			}
+		]
+	},
+	{
+		"id": "israel",
+		"name": "Israel",
+		"file": "File:Flag of Israel.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#0038b8"
+				]
+			}
+		]
+	},
+	{
+		"id": "italia",
+		"name": "Itália",
+		"file": "File:Flag of Italy.svg",
+		"variants": [
+			{
+				"id": "verde",
+				"tones": [
+					"#009246"
+				]
+			},
+			{
+				"id": "vermelho",
+				"tones": [
+					"#ce2b37"
+				]
+			}
+		]
+	},
+	{
+		"id": "jamaica",
+		"name": "Jamaica",
+		"file": "File:Flag of Jamaica.svg",
+		"variants": [
+			{
+				"id": "verde",
+				"tones": [
+					"#007749"
+				]
+			},
+			{
+				"id": "amarelo",
+				"tones": [
+					"#ffb81c"
+				]
+			}
+		]
+	},
+	{
+		"id": "japao",
+		"name": "Japão",
+		"file": "File:Flag of Japan.svg",
+		"variants": [
+			{
+				"id": "vermelho",
+				"tones": [
+					"#bc002d"
+				]
+			}
+		]
+	},
+	{
+		"id": "mocambique",
+		"name": "Moçambique",
+		"file": "File:Flag of Mozambique.svg",
+		"variants": [
+			{
+				"id": "verde",
+				"tones": [
+					"#007168"
+				]
+			},
+			{
+				"id": "amarelo",
+				"tones": [
+					"#fce100"
+				]
+			}
+		]
+	},
+	{
+		"id": "nigeria",
+		"name": "Nigéria",
+		"file": "File:Flag of Nigeria.svg",
+		"variants": [
+			{
+				"id": "verde",
+				"tones": [
+					"#008751"
+				]
+			}
+		]
+	},
+	{
+		"id": "noruega",
+		"name": "Noruega",
+		"file": "File:Flag of Norway.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#00205b"
+				]
+			},
+			{
+				"id": "vermelho",
+				"tones": [
+					"#ba0c2f"
+				]
+			}
+		]
+	},
+	{
+		"id": "nova-zelandia",
+		"name": "Nova Zelândia",
+		"file": "File:Flag of New Zealand.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#012169"
+				]
+			}
+		]
+	},
+	{
+		"id": "paraguai",
+		"name": "Paraguai",
+		"file": "File:Flag of Paraguay.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#0038a8"
+				]
+			}
+		]
+	},
+	{
+		"id": "peru",
+		"name": "Peru",
+		"file": "File:Flag of Peru.svg",
+		"variants": [
+			{
+				"id": "vermelho",
+				"tones": [
+					"#d91023"
+				]
+			}
+		]
+	},
+	{
+		"id": "portugal",
+		"name": "Portugal",
+		"file": "File:Flag of Portugal.svg",
+		"variants": [
+			{
+				"id": "verde",
+				"tones": [
+					"#006600"
+				]
+			},
+			{
+				"id": "vermelho",
+				"tones": [
+					"#ff0000"
+				]
+			}
+		]
+	},
+	{
+		"id": "reino-unido",
+		"name": "Reino Unido",
+		"file": "File:Flag of the United Kingdom.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#012169"
+				]
+			},
+			{
+				"id": "vermelho",
+				"tones": [
+					"#c8102e"
+				]
+			}
+		]
+	},
+	{
+		"id": "romenia",
+		"name": "Romênia",
+		"file": "File:Flag of Romania.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#002b7f"
+				]
+			},
+			{
+				"id": "amarelo",
+				"tones": [
+					"#fcd116"
+				]
+			}
+		]
+	},
+	{
+		"id": "russia",
+		"name": "Rússia",
+		"file": "File:Flag of Russia.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#0039a6"
+				]
+			}
+		]
+	},
+	{
+		"id": "senegal",
+		"name": "Senegal",
+		"file": "File:Flag of Senegal.svg",
+		"variants": [
+			{
+				"id": "verde",
+				"tones": [
+					"#00853f"
+				]
+			},
+			{
+				"id": "amarelo",
+				"tones": [
+					"#fdef42"
+				]
+			}
+		]
+	},
+	{
+		"id": "suecia",
+		"name": "Suécia",
+		"file": "File:Flag of Sweden.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#005293"
+				]
+			},
+			{
+				"id": "amarelo",
+				"tones": [
+					"#fecb00"
+				]
+			}
+		]
+	},
+	{
+		"id": "suica",
+		"name": "Suíça",
+		"file": "File:Flag of Switzerland.svg",
+		"variants": [
+			{
+				"id": "vermelho",
+				"tones": [
+					"#ff0000"
+				]
+			}
+		]
+	},
+	{
+		"id": "tailandia",
+		"name": "Tailândia",
+		"file": "File:Flag of Thailand.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#2d2a4a"
+				]
+			}
+		]
+	},
+	{
+		"id": "turquia",
+		"name": "Turquia",
+		"file": "File:Flag of Turkey.svg",
+		"variants": [
+			{
+				"id": "vermelho",
+				"tones": [
+					"#e30a17"
+				]
+			}
+		]
+	},
+	{
+		"id": "ucrania",
+		"name": "Ucrânia",
+		"file": "File:Flag of Ukraine.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#0057b7"
+				]
+			},
+			{
+				"id": "amarelo",
+				"tones": [
+					"#ffd700"
+				]
+			}
+		]
+	},
+	{
+		"id": "uruguai",
+		"name": "Uruguai",
+		"file": "File:Flag of Uruguay.svg",
+		"variants": [
+			{
+				"id": "azul",
+				"tones": [
+					"#0038a8"
+				]
+			}
+		]
+	},
+	{
+		"id": "venezuela",
+		"name": "Venezuela",
+		"file": "File:Flag of Venezuela.svg",
+		"variants": [
+			{
+				"id": "amarelo",
+				"tones": [
+					"#ffcc00"
+				]
+			},
+			{
+				"id": "azul",
+				"tones": [
+					"#00247d"
+				]
+			}
+		]
+	}
+]

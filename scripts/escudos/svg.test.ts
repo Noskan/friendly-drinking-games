@@ -93,3 +93,23 @@ test('leftoverTones acha tom fora de fill/stroke', () => {
 	assert.deepEqual(leftoverTones(svg, ['#ff0000']), ['#ff0000']);
 	assert.deepEqual(leftoverTones('<svg><rect fill="currentColor"/></svg>', ['#ff0000']), []);
 });
+
+test('desenho esticado pela raiz (preserveAspectRatio="none") vira viewBox na proporção final', () => {
+	const out = normalizeSvg(
+		`<svg width="1400" height="550" viewBox="-5 0 75 18" preserveAspectRatio="none">
+			<path d="M-5 0H70V18H-5z" fill="#8a1538"/></svg>`,
+		'catar'
+	);
+	assert.match(out, /viewBox="0 0 1400 550"/);
+	assert.doesNotMatch(out, /preserveAspectRatio/);
+	assert.match(out, /d="M0 0h1400v550H0z"/);
+	assert.equal(rejectionReason(out), null);
+});
+
+test('recusa esticado sem largura e altura: não dá para saber a proporção', () => {
+	const out = normalizeSvg(
+		'<svg viewBox="0 0 75 18" preserveAspectRatio="none"><path d="M0 0h75v18H0z" fill="#8a1538"/></svg>',
+		'x'
+	);
+	assert.match(rejectionReason(out) ?? '', /preserveAspectRatio/);
+});

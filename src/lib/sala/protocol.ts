@@ -1,14 +1,14 @@
 // Mensagens trocadas entre o site e o servidor de salas. Site e servidor têm deploys separados:
 // qualquer mudança incompatível aqui (ou no formato do estado salvo da sala) sobe PROTOCOL_VERSION.
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 /** Nome da "party" no PartyServer: o Worker atende em /parties/sala/<CÓDIGO>. */
 export const ROOM_PARTY = 'sala';
 export const MAX_MEMBERS = 12;
 /** Tamanho máximo de um nome (o cadastro de jogadores usa o mesmo limite). */
 export const MAX_NAME_LENGTH = 20;
 
-const ROOM_GAME_IDS = ['chutometro', 'impostor', 'paleta'] as const;
+const ROOM_GAME_IDS = ['chutometro', 'impostor', 'paleta', 'sintonia'] as const;
 /** Jogos que rodam em sala no servidor. */
 export type RoomGameId = (typeof ROOM_GAME_IDS)[number];
 

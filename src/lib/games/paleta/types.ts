@@ -21,8 +21,8 @@ export type Lab = readonly [number, number, number];
 /** Cor do card de resultado conforme a nota. */
 export type ScoreTier = 'teal' | 'yellow' | 'orange';
 
-/** Modos do Paleta. `brasileirao` (escudos da Série A) e `marcas` (logos) são modos de figura. */
-export type PaletaModeId = 'classico' | 'brasileirao' | 'marcas';
+/** Modos do Paleta. `brasileirao` (escudos da Série A), `marcas` (logos) e `bandeiras` são modos de figura. */
+export type PaletaModeId = 'classico' | 'brasileirao' | 'marcas' | 'bandeiras';
 
 /** Uma rodada sorteada pelo modo. */
 export interface PaletaRound {
@@ -30,7 +30,7 @@ export interface PaletaRound {
 	target: Rgb8;
 	/** Dados extras do modo para desenhar (modos de figura: qual SVG). Clássico: nada. */
 	item?: unknown;
-	/** Nome mostrado na rodada (nome do time ou da marca). Clássico: nada. */
+	/** Nome mostrado na rodada (do time, da marca ou do país). Clássico: nada. */
 	label?: string;
 }
 

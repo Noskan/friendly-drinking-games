@@ -24,7 +24,7 @@ npm run check    # svelte-check (tipos + diagnósticos Svelte)
 npm run build    # gera build/
 npm run preview  # serve build/ localmente
 
-npm run sala:test     # testes da sala e dos módulos do Chutômetro, do Impostor e do Paleta (node --test)
+npm run sala:test     # testes da sala e dos módulos do Chutômetro, do Impostor, do Paleta e do Sintonia (node --test)
 npm run server:dev    # servidor de salas local (wrangler dev, porta 8787, aceita a rede de casa)
 npm run server:check  # tipos do servidor (tsc com server/tsconfig.json)
 npm run server:types  # regenera server/worker-configuration.d.ts depois de mudar wrangler.jsonc
@@ -42,9 +42,12 @@ Testes de funções puras rodam direto no Node 24 (`node --test`, sem dependênc
 (`tests/paleta/`), `npm run previews:test` (`tests/previews/`, roteiros das prévias da home) e
 `npm run escudos:test` (`scripts/escudos/`). Ficam fora de `src/` porque o
 `svelte-check` não tem os tipos do Node. Figuras do Paleta (SVGs do Wikimedia Commons), mesmo código para as
-duas coleções: `npm run escudos:baixar` e `escudos:processar` (fonte em `scripts/escudos/fontes.json`);
-`npm run marcas:baixar` e `marcas:processar` (fonte em `scripts/marcas/fontes.json`). Em `fontes.json`, `tones`
-são os hex do SVG que viram a região vazada e `target` é o gabarito, quando a cor do arquivo não é a oficial.
+três coleções: `npm run escudos:baixar` e `escudos:processar` (fonte em `scripts/escudos/fontes.json`);
+`npm run marcas:baixar` e `marcas:processar` (fonte em `scripts/marcas/fontes.json`); `npm run bandeiras:baixar` e
+`bandeiras:processar` (fonte em `scripts/bandeiras/fontes.json`). Em `fontes.json`, `tones` são os hex do SVG que
+viram a região vazada e `target` é o gabarito, quando a cor do arquivo não é a oficial. Nas bandeiras, `variants`
+entra no lugar de `tones`: cada cor vira uma figura (`brasil-verde`) do mesmo `group`, e a partida sorteia o país e
+depois a cor.
 
 ## Regras obrigatórias
 
@@ -124,8 +127,8 @@ src/
         data.json             # perguntas
         logic.ts              # funções puras + validação do data.json
         game.svelte.ts        # classe QuizGame com o estado da partida (runes)
-      paleta/                 # modos Clássico (só sorteia cores), Brasileirão Série A (escudos) e Marcas (logos);
-                              #   joga em sala (cada um no seu celular) ou sozinho
+      paleta/                 # modos Clássico (só sorteia cores), Brasileirão Série A (escudos), Marcas (logos)
+                              #   e Bandeiras (uma cor sorteada por país); joga em sala (cada um no seu celular) ou sozinho
         types.ts              # cores, modos, estado/ações/visão da sala
         color.ts              # HSV/RGB/Lab, ΔE2000 e nota (0–1000)
         modes.ts              # modos (sorteio, tempos, limite de rodadas): createModes(figuras), sem JSON
@@ -141,14 +144,16 @@ src/
                               #   Mural e SettingsSummary só na sala)
         swatches.ts           # SwatchProps, desenho de cada modo (SWATCHES) e pré-carga das figuras (só do site)
         ClassicSwatch.svelte  # desenho da cor do modo clássico
-        FiguraSwatch.svelte   # escudo ou logo inline com a região vazada pintada pela cor
+        FiguraSwatch.svelte   # escudo, logo ou bandeira inline com a região vazada pintada pela cor
         demo.ts               # prévia do modo na escolha: exemplo sorteado e vaivém da matiz
         ModeDemo.svelte       # prévia animada no card do modo escolhido (parada com movimento reduzido)
         figuras.ts            # carrega os SVGs das coleções sob demanda e valida os JSONs
         validarFiguras.ts     # tipos e validação das figuras (também usado pelos scripts)
         svgIds.ts             # sufixo por instância nos ids do SVG inline
+        viewBox.ts            # proporção do SVG (contorno das bandeiras)
         escudos/              # gerado por escudos:processar (não editar à mão): SVGs + escudos.json
         marcas/               # gerado por marcas:processar (não editar à mão): SVGs + marcas.json
+        bandeiras/            # gerado por bandeiras:processar (não editar à mão): SVGs + bandeiras.json
       chutometro/             # jogo de sala; perguntas do Se passou
         types.ts              # estado, ações e visão
         rules.ts              # quem perde, leitura do chute, régua, placar
@@ -164,6 +169,13 @@ src/
         ImpostorLocal.svelte  # modo de passar o celular
         ImpostorSala.svelte   # modo sala
         WordPair.svelte, PickList.svelte, CustomPairForm.svelte  # peças dos dois modos
+      sintonia/               # jogo de sala: guia vê alvo num espectro e dá dica ao vivo, resto chuta na barra
+        types.ts              # categorias, espectros, estado, ações e visão
+        data.json             # espectros por categoria
+        rules.ts              # faixas 4/3/2, média da guia, sorteio sem repetição, layout dos pinos
+        logic.ts              # validação em build do data.json
+        module.ts             # createSintoniaModule(data): GameModule usado pelo servidor
+        EspectroBar.svelte    # barra de espectro (guia com faixas, slider interativo e revelação com pinos)
   routes/
     +layout.ts                # prerender + trailingSlash
     +layout.svelte            # importa app.css, contêiner da página
@@ -173,6 +185,7 @@ src/
     paleta/+page.svelte       # página do Paleta: monta PaletaSala ou PaletaSolo
     chutometro/+page.svelte   # página do Chutômetro (sala no servidor)
     impostor/+page.svelte     # página do Impostor: monta ImpostorSala ou ImpostorLocal
+    sintonia/+page.svelte     # página do Sintonia (sala no servidor)
 server/                       # Worker do servidor de salas
   index.ts                    # confere origem e código, entrega a conexão ao Durable Object
   sala.ts                     # Durable Object Sala: guarda o estado, chama room.ts, manda snapshots
@@ -183,7 +196,7 @@ scripts/sala/smoke.ts         # teste de ponta a ponta do servidor
 static/
   .nojekyll                   # GitHub Pages não processa com Jekyll
 tests/previews/               # roteiros das prévias e conteúdo conferido contra cada data.json (node --test)
-tests/sala/, tests/chutometro/, tests/impostor/  # sala e módulos de jogo (npm run sala:test, com tests/paleta/module.test.ts)
+tests/sala/, tests/chutometro/, tests/impostor/, tests/sintonia/  # sala e módulos de jogo (npm run sala:test, com tests/paleta/module.test.ts)
 .github/workflows/deploy.yml  # servidor (Cloudflare) e depois site (Pages) a cada push na main
 ```
 
