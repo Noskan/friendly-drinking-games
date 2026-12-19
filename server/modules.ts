@@ -1,4 +1,6 @@
 // Jogos de sala que o servidor conhece. Só o servidor importa os dados (JSON) dos jogos.
+import { caoData } from '#lib/games/cao/logic.ts';
+import { createCaoModule } from '#lib/games/cao/module.ts';
 import { createChutometroModule } from '#lib/games/chutometro/module.ts';
 import { impostorData } from '#lib/games/impostor/logic.ts';
 import { createImpostorModule } from '#lib/games/impostor/module.ts';
@@ -11,5 +13,6 @@ import type { RoomGameId } from '#lib/sala/protocol.ts';
 export const MODULES: Record<RoomGameId, AnyGameModule> = {
 	chutometro: createChutometroModule(sePassouData),
 	impostor: createImpostorModule(impostorData),
-	paleta: createPaletaModule(PALETA_FIGURAS)
+	paleta: createPaletaModule(PALETA_FIGURAS),
+	cao: createCaoModule(caoData)
 };
