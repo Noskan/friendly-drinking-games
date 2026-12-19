@@ -24,7 +24,7 @@ npm run check    # svelte-check (tipos + diagnósticos Svelte)
 npm run build    # gera build/
 npm run preview  # serve build/ localmente
 
-npm run sala:test     # testes da sala e dos módulos do Chutômetro, do Impostor e do Paleta (node --test)
+npm run sala:test     # testes da sala e dos módulos do Chutômetro, do Impostor, do Paleta e do Caô (node --test)
 npm run server:dev    # servidor de salas local (wrangler dev, porta 8787, aceita a rede de casa)
 npm run server:check  # tipos do servidor (tsc com server/tsconfig.json)
 npm run server:types  # regenera server/worker-configuration.d.ts depois de mudar wrangler.jsonc
@@ -162,6 +162,12 @@ src/
         ImpostorLocal.svelte  # modo de passar o celular
         ImpostorSala.svelte   # modo sala
         WordPair.svelte, PickList.svelte, CustomPairForm.svelte  # peças dos dois modos
+      cao/                    # jogo de sala: inventar mentira pra completar fato/verbete e votar na verdade
+        types.ts              # categorias, prompts, estado, ações e visão
+        data.json             # fatos bizarros, curiosidades e verbetes por categoria
+        rules.ts              # normalização, checagem da verdade, agrupamento de caôs, pontuação e validação
+        logic.ts              # validação em build do data.json
+        module.ts             # createCaoModule(data): GameModule usado pelo servidor
   routes/
     +layout.ts                # prerender + trailingSlash
     +layout.svelte            # importa app.css, contêiner da página
@@ -171,6 +177,7 @@ src/
     paleta/+page.svelte       # página do Paleta: monta PaletaSala ou PaletaSolo
     chutometro/+page.svelte   # página do Chutômetro (sala no servidor)
     impostor/+page.svelte     # página do Impostor: monta ImpostorSala ou ImpostorLocal
+    cao/+page.svelte          # página do Caô (sala no servidor)
 server/                       # Worker do servidor de salas
   index.ts                    # confere origem e código, entrega a conexão ao Durable Object
   sala.ts                     # Durable Object Sala: guarda o estado, chama room.ts, manda snapshots
@@ -181,7 +188,7 @@ scripts/sala/smoke.ts         # teste de ponta a ponta do servidor
 static/
   .nojekyll                   # GitHub Pages não processa com Jekyll
 tests/previews/               # roteiros das prévias e conteúdo conferido contra cada data.json (node --test)
-tests/sala/, tests/chutometro/, tests/impostor/  # sala e módulos de jogo (npm run sala:test, com tests/paleta/module.test.ts)
+tests/sala/, tests/chutometro/, tests/impostor/, tests/cao/  # sala e módulos de jogo (npm run sala:test, com tests/paleta/module.test.ts)
 .github/workflows/deploy.yml  # servidor (Cloudflare) e depois site (Pages) a cada push na main
 ```
 
