@@ -1,8 +1,8 @@
 import type { SePassouHistory } from '#lib/games/se-passou/draw.ts';
 import type { SurfaceColor } from '#lib/types.ts';
 
-/** Cores aceitas para categorias (sem branco nem laranja, que no tema significa erro). */
-export type MeiaPalavraCategoryColor = Exclude<SurfaceColor, 'white' | 'orange'>;
+/** Cores aceitas para categorias: sem branco, sem laranja (erro) e sem verde (acerto, a cor do card da revelação). */
+export type MeiaPalavraCategoryColor = Exclude<SurfaceColor, 'white' | 'orange' | 'teal'>;
 
 export interface MeiaPalavraCategory {
 	id: string;

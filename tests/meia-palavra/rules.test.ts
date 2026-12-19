@@ -70,7 +70,8 @@ test('validateMeiaPalavraData: recusa frase com defeito', () => {
 		['variante que já valeria', withPhrase({ accept: ['sou seu pai'] })],
 		['origem vazia', withPhrase({ source: '' })],
 		['categoria sem frase', { ...valid, phrases: [valid.phrases[0]!] }],
-		['cor inválida', { ...valid, categories: [{ ...valid.categories[0]!, color: 'orange' }, valid.categories[1]!] }]
+		['cor inválida', { ...valid, categories: [{ ...valid.categories[0]!, color: 'orange' }, valid.categories[1]!] }],
+		['cor inválida', { ...valid, categories: [{ ...valid.categories[0]!, color: 'teal' }, valid.categories[1]!] }]
 	];
 	for (const [why, data] of bad) assert.throws(() => validateMeiaPalavraData(data), /meia-palavra/, why);
 });

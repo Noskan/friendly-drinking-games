@@ -46,7 +46,6 @@ const CATEGORY_COLORS: readonly MeiaPalavraCategoryColor[] = [
 	'pink',
 	'yellow',
 	'blue',
-	'teal',
 	'lime',
 	'tan',
 	'cyan',
