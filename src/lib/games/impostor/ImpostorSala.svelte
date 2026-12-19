@@ -176,7 +176,7 @@
 		<h3 id="voted-title">Já votaram ({voters.length - missingVotes.length}/{voters.length})</h3>
 		<ul class="rows">
 			{#each voters as player (player.id)}
-				<li class="row">
+				<li class={['row', { voted: player.voted }]}>
 					<span class="status" aria-hidden="true">{player.voted ? '✓' : '…'}</span>
 					<span class="name">{player.name}</span>
 					<span class="visually-hidden">{player.voted ? 'já votou' : 'ainda não votou'}</span>
@@ -511,6 +511,11 @@
 		background: var(--white);
 		border: var(--border);
 		border-radius: var(--radius);
+	}
+
+	/* Já votou: verde, para quem falta (branco) saltar aos olhos. */
+	.row.voted {
+		background: var(--teal);
 	}
 
 	.name {

@@ -135,12 +135,13 @@ src/
         catalog.ts            # MODES com as figuras dos JSONs (site, testes e server/modules.ts)
         timeline.ts           # fases do jogo sozinho e calendário da sala (fase pela hora do servidor, avisos do celular)
         module.ts             # createPaletaModule(figuras): GameModule do modo sala
-        text.ts               # textos curtos da sala ("Faltam Beto e Lia")
+        text.ts               # textos curtos da sala ("Faltam Beto e Lia", escolhas do anfitrião)
         game.svelte.ts        # classe PaletaGame do modo sozinho (runes)
         PaletaSala.svelte     # modo sala
         PaletaSolo.svelte     # modo sozinho
-        ModePicker, PickerField, SettingsSummary, Countdown, TimerBar, MemorizeScreen, PaintScreen,
-        ResultPair, RoundRow, RoundDialog, Mural (.svelte)  # peças de tela (Mural e SettingsSummary só na sala)
+        ModePicker, PickerField, CheckField, SettingsSummary, Countdown, TimerBar, MemorizeScreen, PaintScreen,
+        ResultPair, PositionCard, RoundRow, RoundDialog, Mural (.svelte)  # peças de tela (CheckField, PositionCard,
+                              #   Mural e SettingsSummary só na sala)
         swatches.ts           # SwatchProps, desenho de cada modo (SWATCHES) e pré-carga das figuras (só do site)
         ClassicSwatch.svelte  # desenho da cor do modo clássico
         FiguraSwatch.svelte   # escudo, logo ou bandeira inline com a região vazada pintada pela cor
@@ -284,6 +285,9 @@ então:
   servidor confere a hora, com folga para as mensagens em trânsito, e é ele que fecha
 - Toda ação leva a rodada, e o registro do que o celular já mandou leva a partida (`startedAt`): "Jogar de novo"
   repete os números das rodadas
+- Espera sem prazo (o anfitrião passa as rodadas, `manual`): a hora em que a fase acaba fica `null` no estado
+  (`nextAt`) até a ação `next`. O módulo não sabe quem está conectado: depois de `HOST_AWAY_MS` ele aceita o toque
+  de qualquer jogador, e a tela só mostra o botão se o anfitrião tiver caído
 - `leave` e `finish` não recebem a hora: se alguém sai e todos os que restam já jogaram, quem fecha a rodada é o
   aviso dos celulares
 

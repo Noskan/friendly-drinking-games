@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+	canPassRound,
 	CLOSE_GRACE_MS,
-	SALA_RESULT_MS,
+	HOST_AWAY_MS,
 	phaseSequence,
 	roundSchedule,
 	NOTHING_SENT,
@@ -22,6 +23,8 @@ function view(patch: Partial<PaletaSalaView> = {}): PaletaSalaView {
 		rounds: 3,
 		showMs: 5000,
 		adjustMs: 10000,
+		resultMs: 8000,
+		manual: false,
 		startedAt: 1000,
 		players: [
 			{ id: 'a', name: 'Ana', left: false },
@@ -36,10 +39,10 @@ function view(patch: Partial<PaletaSalaView> = {}): PaletaSalaView {
 	};
 }
 
-function closedRound(index: number, closedAt: number): PaletaSalaClosedView {
-	return { index, closedAt, target: [1, 2, 3], item: null, label: null, results: [] };
+/** Rodada fechada: o resultado dura 8s, ou espera alguém passar (`nextAt` null). */
+function closedRound(index: number, closedAt: number, nextAt: number | null = closedAt + 8000): PaletaSalaClosedView {
+	return { index, closedAt, nextAt, target: [1, 2, 3], item: null, label: null, results: [] };
 }
-
 
 test('roundSchedule: bordas da rodada, com e sem memorização', () => {
 	assert.deepEqual(roundSchedule(1000, 5000, 10000), { startsAt: 1000, showAt: 5000, adjustAt: 10000, deadline: 20000 });
@@ -76,7 +79,7 @@ test('salaPhaseAt: sem memorização, pinta logo depois da contagem', () => {
 test('salaPhaseAt: resultado da rodada fechada antes da rodada seguinte', () => {
 	const v = view({
 		closed: [closedRound(0, 15000)],
-		open: { index: 1, startsAt: 15000 + SALA_RESULT_MS, item: null, label: null, start: START, target: null, locked: [] }
+		open: { index: 1, startsAt: 23000, item: null, label: null, start: START, target: null, locked: [] }
 	});
 	assert.deepEqual(salaPhaseAt(v, 15000), { phase: 'result', round: 0, remainingMs: 8000, totalMs: 8000 });
 	assert.equal(salaPhaseAt(v, 22999).phase, 'result');
@@ -87,6 +90,56 @@ test('salaPhaseAt: partida acabada mostra o último resultado e depois o placar'
 	const v = view({ open: null, closed: [closedRound(0, 15000)] });
 	assert.equal(salaPhaseAt(v, 20000).phase, 'result');
 	assert.deepEqual(salaPhaseAt(v, 23000), { phase: 'summary', round: 1, remainingMs: 0, totalMs: null });
+});
+
+test('salaPhaseAt: o resultado dura o tempo de revisão escolhido', () => {
+	const v = view({ resultMs: 20000, open: null, closed: [closedRound(0, 15000, 35000)] });
+	assert.deepEqual(salaPhaseAt(v, 15000), { phase: 'result', round: 0, remainingMs: 20000, totalMs: 20000 });
+	assert.equal(salaPhaseAt(v, 34999).phase, 'result');
+	assert.equal(salaPhaseAt(v, 35000).phase, 'summary');
+});
+
+test('salaPhaseAt: na mão, o resultado espera sem tempo até alguém passar', () => {
+	const waiting = view({ manual: true, open: null, closed: [closedRound(0, 15000, null)] });
+	const point = { phase: 'result', round: 0, remainingMs: 0, totalMs: null };
+	assert.deepEqual(salaPhaseAt(waiting, 15000), point);
+	assert.deepEqual(salaPhaseAt(waiting, 15000 + 3_600_000), point);
+	const passed = view({
+		manual: true,
+		closed: [closedRound(0, 15000, 60000)],
+		open: { index: 1, startsAt: 60000, item: null, label: null, start: START, target: null, locked: [] }
+	});
+	assert.deepEqual(salaPhaseAt(passed, 60000), { phase: 'count', round: 1, remainingMs: 4000, totalMs: 4000 });
+});
+
+test('salaPhaseAt: encerrada na mão durante o resultado, vai direto para o placar', () => {
+	const v = view({ manual: true, open: null, closed: [closedRound(0, 15000, null)], totals: [], finished: true });
+	assert.equal(salaPhaseAt(v, 15100).phase, 'summary');
+});
+
+test('canPassRound: o anfitrião quando quiser; outro só 30s depois e com o anfitrião fora', () => {
+	const v = view({ manual: true, open: null, closed: [closedRound(0, 15000, null)] });
+	const host = { isHost: true, hostConnected: true };
+	const other = { isHost: false, hostConnected: true };
+	const orphan = { isHost: false, hostConnected: false };
+	assert.equal(canPassRound(v, 15000, host), true);
+	assert.equal(canPassRound(v, 999000, other), false);
+	// A margem evita tocar antes de o servidor aceitar.
+	assert.equal(canPassRound(v, 15000 + HOST_AWAY_MS + 299, orphan), false);
+	assert.equal(canPassRound(v, 15000 + HOST_AWAY_MS + 300, orphan), true);
+	assert.equal(canPassRound({ ...v, me: null }, 999000, orphan), false);
+});
+
+test('canPassRound: com o tempo, sem resultado ou já passada, ninguém passa', () => {
+	const host = { isHost: true, hostConnected: true };
+	assert.equal(canPassRound(view(), 15000, host), false);
+	assert.equal(canPassRound(view({ closed: [closedRound(0, 15000)] }), 15000, host), false);
+	assert.equal(canPassRound(view({ manual: true, closed: [closedRound(0, 15000, 16000)] }), 15500, host), false);
+});
+
+test('salaDuty: nada a mandar enquanto o resultado espera na mão', () => {
+	const v = view({ manual: true, open: null, closed: [closedRound(0, 15000, null)] });
+	assert.equal(salaDuty(v, 999000, NOTHING_SENT), null);
 });
 
 test('salaDuty: palpite automático no prazo, uma vez por rodada', () => {

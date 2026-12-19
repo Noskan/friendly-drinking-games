@@ -17,6 +17,7 @@
 	import type { ScoreEntry } from '#lib/types.ts';
 	import { screenIn, screenOut, settleTaps } from '#lib/utils/motion.ts';
 	import { getMode } from './catalog.ts';
+	import CheckField from './CheckField.svelte';
 	import Countdown from './Countdown.svelte';
 	import MemorizeScreen from './MemorizeScreen.svelte';
 	import ModePicker from './ModePicker.svelte';
@@ -24,16 +25,19 @@
 	import Mural from './Mural.svelte';
 	import PaintScreen from './PaintScreen.svelte';
 	import PickerField from './PickerField.svelte';
+	import PositionCard from './PositionCard.svelte';
 	import ResultPair from './ResultPair.svelte';
 	import RoundDialog from './RoundDialog.svelte';
 	import RoundRow from './RoundRow.svelte';
 	import SettingsSummary from './SettingsSummary.svelte';
 	import { preloadItems } from './swatches.ts';
-	import { missingText, secondsText } from './text.ts';
+	import { formatPoints, missingText, secondsText } from './text.ts';
 	import {
 		ADJUST_MS,
+		canPassRound,
 		NOTHING_SENT,
 		recordSent,
+		RESULT_MS,
 		salaDuty,
 		salaPhaseAt,
 		SHOW_MS,
@@ -156,7 +160,14 @@
 	const memberCount = $derived(session.snapshot?.members.length ?? 0);
 
 	function sameSettings(a: PaletaSalaSettings, b: PaletaSalaSettings): boolean {
-		return a.mode === b.mode && a.rounds === b.rounds && a.showMs === b.showMs && a.adjustMs === b.adjustMs;
+		return (
+			a.mode === b.mode &&
+			a.rounds === b.rounds &&
+			a.showMs === b.showMs &&
+			a.adjustMs === b.adjustMs &&
+			a.resultMs === b.resultMs &&
+			a.manual === b.manual
+		);
 	}
 
 	function change(patch: Partial<PaletaSalaSettings>) {
@@ -182,9 +193,23 @@
 	}
 
 	function finish() {
-		if (confirm('Encerrar a partida agora? A rodada que tá começando não conta.')) {
+		if (confirm('Encerrar a partida agora? Só contam as rodadas que já acabaram.')) {
 			session.sendRoom({ t: 'finish' });
 		}
+	}
+
+	// Rodadas na mão: o resultado espera o anfitrião, ou outro jogador se ele cair.
+	const canPass = $derived(
+		view !== null &&
+			canPassRound(view, now, {
+				isHost: session.isHost,
+				hostConnected: session.host?.connected ?? false
+			})
+	);
+
+	function passRound(round: number) {
+		const action: PaletaSalaAction = { type: 'next', round };
+		session.send(action);
 	}
 
 	const screen = $derived.by(() => {
@@ -199,11 +224,18 @@
 	const inRound = $derived(screen === 'count' || screen === 'show' || screen === 'adjust' || screen === 'result');
 	const screenKey = $derived(inRound ? `${screen}-${view?.startedAt}-${point?.round}` : screen);
 
-	const points = (n: number) => n.toLocaleString('pt-BR');
 	const result = $derived(point?.phase === 'result' ? (view?.closed[point.round] ?? null) : null);
+	/** Vem outra rodada depois do resultado na tela (senão, vem o placar). */
+	const hasNext = $derived(view !== null && view.totals === null && view.closed.length < view.rounds);
 	const myResult = (round: PaletaSalaClosedView) => round.results.find((r) => r.id === view?.me) ?? null;
-	const muralEntries = (round: PaletaSalaClosedView) =>
-		round.results.map((r) => ({ ...r, name: nameOf(r.id), me: r.id === view?.me }));
+	/** A nota já está na visão durante o último resultado; só o resumo mostra. */
+	const muralEntries = (round: PaletaSalaClosedView, scores: boolean) =>
+		round.results.map((r) => ({
+			...r,
+			score: scores ? r.score : null,
+			name: nameOf(r.id),
+			me: r.id === view?.me
+		}));
 
 	const finalEntries = $derived<ScoreEntry[]>(
 		view?.totals?.map(({ id, score }) => ({ name: nameOf(id), score })) ?? []
@@ -261,6 +293,23 @@
 					text={secondsText(settings.adjustMs)}
 					onchange={(adjustMs) => change({ adjustMs })}
 				/>
+				<CheckField
+					checked={settings.manual}
+					label="Eu passo as rodadas"
+					hint="O resultado fica na tela até você tocar em Próxima."
+					onchange={(manual) => change({ manual })}
+				/>
+				{#if !settings.manual}
+					<PickerField
+						label="Tempo de revisão"
+						value={settings.resultMs}
+						min={RESULT_MS.min}
+						max={RESULT_MS.max}
+						step={TIME_STEP_MS}
+						text={secondsText(settings.resultMs)}
+						onchange={(resultMs) => change({ resultMs })}
+					/>
+				{/if}
 			{/snippet}
 		</ModePicker>
 		{@render startButton('Começar')}
@@ -274,20 +323,31 @@
 	{/if}
 {/snippet}
 
-{#snippet roundResult(round: PaletaSalaClosedView)}
+{#snippet roundResult(round: PaletaSalaClosedView, scores: boolean)}
 	{@const own = myResult(round)}
 	{#if view && own}
-		<ResultPair
-			mode={view.mode}
-			target={round.target}
-			guess={own.guess}
-			item={round.item}
-			guessLabel={`Você fez · ${own.position}º de ${round.results.length}`}
-			position={own.position}
-		/>
+		<ResultPair mode={view.mode} target={round.target} guess={own.guess} item={round.item} />
+		<PositionCard position={own.position} total={round.results.length} score={scores ? own.score : null} />
 	{/if}
 	{#if view}
-		<Mural mode={view.mode} item={round.item} entries={muralEntries(round)} />
+		<Mural mode={view.mode} item={round.item} entries={muralEntries(round, scores)} />
+	{/if}
+{/snippet}
+
+{#snippet resultTop(round: number)}
+	{#if !view?.manual}
+		<TimerBar
+			remainingMs={point?.remainingMs ?? 0}
+			totalMs={point?.totalMs ?? 0}
+			prefix={hasNext ? 'Próxima em ' : 'Placar em '}
+		/>
+	{:else if session.isHost || canPass}
+		{#if !session.isHost}
+			<p class="waiting" role="status">{session.hostName} caiu. Passe você.</p>
+		{/if}
+		<Button block onclick={() => passRound(round)}>{hasNext ? 'Próxima' : 'Ver placar'}</Button>
+	{:else}
+		<p class="waiting" role="status">Esperando {session.hostName} passar.</p>
 	{/if}
 {/snippet}
 
@@ -314,7 +374,7 @@
 						{#if session.isHost}
 							{@render hostSettings()}
 						{:else if settings}
-							<SettingsSummary {settings} />
+							<SettingsSummary {settings} hostName={session.hostName} />
 							<p class="lead">Esperando {session.hostName} começar.</p>
 						{/if}
 					{/snippet}
@@ -357,16 +417,13 @@
 				</PaintScreen>
 			{:else if screen === 'result' && view && point && result}
 				<section class="result">
-					<TimerBar
-						remainingMs={point.remainingMs}
-						totalMs={point.totalMs ?? 0}
-						prefix={open ? 'Próxima em ' : 'Placar em '}
-					/>
+					{@render resultTop(result.index)}
+					<SalaAviso {session} />
 					{#if result.label}
 						<p class="round-label">{result.label}</p>
 					{/if}
-					{@render roundResult(result)}
-					{#if session.isHost && open}
+					{@render roundResult(result, false)}
+					{#if session.isHost && hasNext}
 						<Button block variant="white" onclick={finish}>Encerrar partida</Button>
 					{/if}
 				</section>
@@ -376,11 +433,11 @@
 					<SalaAnfitriaoFora {session} />
 					<FinalScoreboard
 						entries={finalEntries}
-						formatScore={(entry) => points(entry.score)}
+						formatScore={(entry) => formatPoints(entry.score)}
 						me={view.me === null ? undefined : nameOf(view.me)}
 					/>
 					{#if view.closed.length > 0}
-						<p class="hint">Dava pra fazer {points(view.closed.length * 1000)} pontos.</p>
+						<p class="hint">Dava pra fazer {formatPoints(view.closed.length * 1000)} pontos.</p>
 					{/if}
 					<SalaAviso {session} />
 					{#if session.isHost}
@@ -408,7 +465,14 @@
 											label={round.label}
 											onclick={() => (detailOn = { match, index: round.index })}
 										>
-											{#snippet trailing()}{own.position}º{/snippet}
+											{#snippet trailing()}
+												<span class={['row-result', { stacked: round.label !== null }]}>
+													<span class="row-position">{own.position}º</span>
+													{#if own.score !== null}
+														<span class="row-score">{formatPoints(own.score)}</span>
+													{/if}
+												</span>
+											{/snippet}
 										</RoundRow>
 									{/if}
 								{/each}
@@ -425,7 +489,7 @@
 								{/if}
 							</div>
 							<div class="detail-body">
-								{@render roundResult(detail)}
+								{@render roundResult(detail, true)}
 							</div>
 						</RoundDialog>
 					{/if}
@@ -497,6 +561,45 @@
 		text-align: center;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.waiting {
+		font-weight: 500;
+		text-align: center;
+	}
+
+	.row-result {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-3);
+		white-space: nowrap;
+	}
+
+	.row-position {
+		font-size: var(--text-base);
+		font-weight: 500;
+	}
+
+	/* Com o nome da figura na linha, a nota vai em cima da posição: o nome precisa da largura. */
+	.row-result.stacked {
+		flex-direction: column-reverse;
+		align-items: flex-end;
+		gap: 0;
+		line-height: 1.2;
+	}
+
+	.stacked .row-position {
+		font-size: var(--text-sm);
+	}
+
+	/* Largura de "1.000": as posições ficam alinhadas entre as linhas. */
+	.row-score {
+		min-width: 3.25rem;
+		text-align: right;
+	}
+
+	.stacked .row-score {
+		min-width: 0;
 	}
 
 	.rows {

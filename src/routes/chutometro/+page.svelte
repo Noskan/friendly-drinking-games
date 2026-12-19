@@ -258,7 +258,7 @@
 						<h3 id="sent-title">Já chutaram ({alive.length - missing.length}/{alive.length})</h3>
 						<ul class="rows">
 							{#each alive as player (player.id)}
-								<li class="row">
+								<li class={['row', { sent: player.sent }]}>
 									<span class="status" aria-hidden="true">{player.sent ? '✓' : '…'}</span>
 									<span class="name">{player.name}</span>
 									<span class="visually-hidden">{player.sent ? 'já chutou' : 'ainda não chutou'}</span>
@@ -296,7 +296,7 @@
 					</Card>
 
 					{#if result.entries.some((e) => e.guess !== null)}
-						<Regua {result} unit={view.question.unit} />
+						<Regua {result} />
 					{/if}
 
 					<ol class="rows">
@@ -471,6 +471,11 @@
 		background: var(--white);
 		border: var(--border);
 		border-radius: var(--radius);
+	}
+
+	/* Já chutou: verde, para quem falta (branco) saltar aos olhos. */
+	.row.sent {
+		background: var(--teal);
 	}
 
 	.name {

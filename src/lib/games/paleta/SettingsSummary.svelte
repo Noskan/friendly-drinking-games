@@ -4,14 +4,16 @@
 	import { pickDemo } from './demo.ts';
 	import ModeDemo from './ModeDemo.svelte';
 	import { preloadItems, SWATCHES } from './swatches.ts';
+	import { settingsText } from './text.ts';
 	import type { PaletaSalaSettings } from './types.ts';
 
 	// O que o anfitrião escolheu, para quem espera na sala.
 	interface Props {
 		settings: PaletaSalaSettings;
+		hostName: string;
 	}
 
-	let { settings }: Props = $props();
+	let { settings, hostName }: Props = $props();
 
 	const modeId = $derived(settings.mode);
 	const mode = $derived(getMode(modeId));
@@ -19,13 +21,7 @@
 	const demo = $derived(pickDemo(mode, Math.random));
 	$effect(() => preloadItems(modeId, [demo.item]));
 
-	const details = $derived(
-		[
-			`${settings.rounds} rodadas`,
-			...(mode.timings.showMs > 0 ? [`memorizar ${settings.showMs / 1000}s`] : []),
-			`pintar ${settings.adjustMs / 1000}s`
-		].join(' · ')
-	);
+	const details = $derived(settingsText(settings, { memorizes: mode.timings.showMs > 0, hostName }));
 </script>
 
 <Card>
