@@ -5,21 +5,27 @@
 
 	interface Props {
 		result: RoundResult;
-		unit?: string;
 	}
 
-	let { result, unit }: Props = $props();
+	let { result }: Props = $props();
 
-	/** Distância mínima entre rótulos (px): um rótulo de uma linha com folga. */
-	const GAP = 44;
+	/** Distância mínima entre rótulos do mesmo lado (px): um rótulo de duas linhas com folga. */
+	const GAP = 54;
+	/** Altura da faixa por marcador (px). Mais que GAP / 2, então os rótulos de cada lado sempre cabem. */
+	const ROOM = 40;
 	/** Margem de cima e de baixo da faixa (px). */
-	const PAD = 24;
+	const PAD = 28;
+	/** Do centro da faixa até o começo e o fim do risco que leva ao rótulo (px). */
+	const LEADER_START = 14;
+	const LEADER_END = 32;
 
 	interface Mark {
 		key: string;
-		value: number;
-		label: string;
+		value: string;
+		names: string;
 		kind: 'answer' | 'loser' | 'guess';
+		/** Lado do rótulo: alternam de cima para baixo. */
+		side: 'left' | 'right';
 		/** Posição do marcador na faixa e do rótulo ao lado (px a partir do topo). */
 		y: number;
 		labelY: number;
@@ -42,25 +48,27 @@
 			result.answer
 		);
 		const count = groups.size + 1;
-		const height = Math.max(240, count * GAP + 2 * PAD);
+		const height = Math.max(240, count * ROOM + 2 * PAD);
 		// Maior valor no topo.
 		const yOf = (value: number) => PAD + ((100 - percent(value)) / 100) * (height - 2 * PAD);
 
 		const marks: Mark[] = [
 			{
 				key: 'answer',
-				value: result.answer,
-				label: `Resposta: ${formatValue(result.answer, unit)}`,
+				value: formatValue(result.answer),
+				names: 'Resposta',
 				kind: 'answer',
+				side: 'right',
 				y: yOf(result.answer),
 				labelY: 0
 			},
 			...[...groups.entries()].map(([key, g]): Mark => ({
 				key: String(key),
-				value: g.value,
-				// Valor primeiro: com muitos nomes o rótulo é cortado no fim, e os nomes estão na lista abaixo.
-				label: `${formatValue(g.value, unit)} · ${joinNames(g.names)}`,
+				// Sem a unidade, que não cabe em meia largura e está no card da resposta e na lista.
+				value: formatValue(g.value),
+				names: joinNames(g.names),
 				kind: g.lost ? 'loser' : 'guess',
+				side: 'right',
 				y: yOf(g.value),
 				labelY: 0
 			}))
@@ -68,41 +76,61 @@
 		// De cima para baixo; no empate de posição, a resposta primeiro.
 		marks.sort((a, b) => a.y - b.y || (a.kind === 'answer' ? -1 : b.kind === 'answer' ? 1 : 0));
 
-		// Rótulos: cada um pelo menos GAP abaixo do anterior; se passar do fim, sobe o bloco de baixo.
-		let previous = -Infinity;
-		for (const mark of marks) {
-			mark.labelY = Math.max(mark.y, previous + GAP);
-			previous = mark.labelY;
-		}
-		let next = height - PAD + GAP;
-		// [...].reverse() e não toReversed(): este não existe no Safari do iOS 15.
-		for (const mark of [...marks].reverse()) {
-			mark.labelY = Math.min(mark.labelY, next - GAP);
-			next = mark.labelY;
+		// Lados alternados a partir da resposta, que fica sempre à direita.
+		const answerIndex = marks.findIndex((mark) => mark.kind === 'answer');
+		marks.forEach((mark, i) => (mark.side = (i - answerIndex) % 2 === 0 ? 'right' : 'left'));
+
+		// Rótulos de cada lado: pelo menos GAP abaixo do anterior; se passar do fim, sobe o bloco de baixo.
+		for (const side of ['left', 'right']) {
+			const column = marks.filter((mark) => mark.side === side);
+			let previous = -Infinity;
+			for (const mark of column) {
+				mark.labelY = Math.max(mark.y, previous + GAP);
+				previous = mark.labelY;
+			}
+			let next = height - PAD + GAP;
+			// filter já devolveu uma cópia, então reverse() não mexe em marks.
+			for (const mark of column.reverse()) {
+				mark.labelY = Math.min(mark.labelY, next - GAP);
+				next = mark.labelY;
+			}
 		}
 		return { height, marks };
 	});
 </script>
 
 <!-- A lista da rodada logo abaixo tem a mesma informação em texto: a régua é só o desenho. -->
-<div class="regua" style:height="{layout.height}px" aria-hidden="true">
+<div
+	class="regua"
+	style:height="{layout.height}px"
+	style:--leader-end="{LEADER_END}px"
+	aria-hidden="true"
+>
 	<div class="bar"></div>
-	<svg class="leaders" width="40" height={layout.height}>
+	<svg class="leaders" width="1" height={layout.height}>
 		{#each layout.marks as mark (mark.key)}
-			<line x1="0" y1={mark.y} x2="40" y2={mark.labelY} />
+			{@const direction = mark.side === 'right' ? 1 : -1}
+			<line
+				x1={direction * LEADER_START}
+				y1={mark.y}
+				x2={direction * LEADER_END}
+				y2={mark.labelY}
+			/>
 		{/each}
 	</svg>
 	{#each layout.marks as mark (mark.key)}
-		<span class={['tick', mark.kind]} style:top="{mark.y}px"></span>
-		<span class={['label', mark.kind]} style:top="{mark.labelY}px">{mark.label}</span>
+		<span class={['tick', mark.kind, mark.side]} style:top="{mark.y}px"></span>
+		<span class={['label', mark.kind, mark.side]} style:top="{mark.labelY}px">
+			<b>{mark.value}</b>
+			<span class="names">{mark.names}</span>
+		</span>
 	{/each}
 </div>
 
 <style>
+	/* Faixa no meio, rótulos dos dois lados. Medidas em px, como as posições calculadas acima. */
 	.regua {
-		--bar-x: 1.25rem;
-		--bar-width: 1rem;
-		--leaders-x: calc(var(--bar-x) + var(--bar-width) + 0.75rem);
+		--bar-width: 16px;
 		position: relative;
 		width: 100%;
 	}
@@ -111,7 +139,7 @@
 		position: absolute;
 		top: 0;
 		bottom: 0;
-		left: var(--bar-x);
+		left: calc(50% - var(--bar-width) / 2);
 		width: var(--bar-width);
 		background: var(--white);
 		border: var(--border);
@@ -121,7 +149,7 @@
 	.leaders {
 		position: absolute;
 		top: 0;
-		left: var(--leaders-x);
+		left: 50%;
 		overflow: visible;
 	}
 
@@ -130,20 +158,28 @@
 		stroke-width: 2;
 	}
 
-	/* Marcador: risco preto atravessando a faixa; a resposta é um quadrado verde maior. */
+	/* Marcador: risco preto que atravessa a faixa e sai para o lado do rótulo; a resposta é um quadrado
+	   verde maior. */
 	.tick {
 		position: absolute;
-		left: calc(var(--bar-x) - 0.5rem);
-		width: calc(var(--bar-width) + 1rem + 0.75rem);
+		width: calc(var(--bar-width) + 8px);
 		height: 4px;
 		background: var(--ink);
 		transform: translateY(-50%);
 	}
 
+	.tick.right {
+		left: calc(50% - var(--bar-width) / 2);
+	}
+
+	.tick.left {
+		right: calc(50% - var(--bar-width) / 2);
+	}
+
 	.tick.answer {
-		left: calc(var(--bar-x) - 0.375rem);
-		width: calc(var(--bar-width) + 0.75rem);
-		height: calc(var(--bar-width) + 0.75rem);
+		left: calc(50% - var(--bar-width) / 2 - 6px);
+		width: calc(var(--bar-width) + 12px);
+		height: calc(var(--bar-width) + 12px);
 		background: var(--teal);
 		border: var(--border);
 		border-radius: var(--radius-sm);
@@ -151,21 +187,38 @@
 
 	.label {
 		position: absolute;
-		left: calc(var(--leaders-x) + 40px);
-		right: 0;
-		width: fit-content;
-		max-width: calc(100% - var(--leaders-x) - 40px);
-		overflow: hidden;
-		padding: 0.125rem var(--space-2);
+		display: flex;
+		flex-direction: column;
+		max-width: calc(50% - var(--leader-end));
+		padding: 0.125rem 0.375rem;
 		background: var(--white);
 		border: var(--border-thin);
 		border-radius: var(--radius-sm);
 		font-size: var(--text-sm);
 		font-weight: 500;
-		line-height: 1.4;
-		text-overflow: ellipsis;
+		line-height: 1.25;
 		white-space: nowrap;
 		transform: translateY(-50%);
+	}
+
+	.label.right {
+		left: calc(50% + var(--leader-end));
+	}
+
+	.label.left {
+		right: calc(50% + var(--leader-end));
+		text-align: right;
+	}
+
+	.label b,
+	.names {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.label b {
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.label.answer {
