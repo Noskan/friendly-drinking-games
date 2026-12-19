@@ -16,7 +16,7 @@
 	import RoundDialog from './RoundDialog.svelte';
 	import RoundRow from './RoundRow.svelte';
 	import { preloadItems, SWATCHES } from './swatches.ts';
-	import TimerBar from './TimerBar.svelte';
+	import TimerBar from '#lib/components/TimerBar.svelte';
 
 	// Paleta sozinho: escolhe modo e rodadas e joga no próprio ritmo (o ajuste não tem tempo).
 	interface Props {

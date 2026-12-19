@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatSeconds } from './timeline.ts';
+	import { formatSeconds } from '#lib/utils/format.ts';
 
 	// Barra de tempo: o número desce junto com o preenchimento.
 	interface Props {
