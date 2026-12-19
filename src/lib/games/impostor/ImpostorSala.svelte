@@ -13,6 +13,7 @@
 	import SalaEntrada from '#lib/sala/ui/SalaEntrada.svelte';
 	import SalaEspera from '#lib/sala/ui/SalaEspera.svelte';
 	import SalaMembros from '#lib/sala/ui/SalaMembros.svelte';
+	import SalaTrocarJogo from '#lib/sala/ui/SalaTrocarJogo.svelte';
 	import { joinNames } from '#lib/utils/format.ts';
 	import { screenIn, screenOut, settleTaps } from '#lib/utils/motion.ts';
 	import CustomPairForm from './CustomPairForm.svelte';
@@ -162,6 +163,9 @@
 			</Button>
 			{#if !canSitOut}
 				<p class="hint">Precisa de 4 pessoas pra alguém ficar de fora.</p>
+			{/if}
+			{#if !first}
+				<SalaTrocarJogo {session} />
 			{/if}
 		</div>
 	{:else}
