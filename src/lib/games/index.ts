@@ -74,11 +74,21 @@ export const games = [
 		route: 'chutometro/'
 	},
 	{
+		id: 'sintonia',
+		name: 'Sintonia',
+		description: 'Um dá a dica num espectro, o resto tenta acertar o ponto.',
+		emoji: '📡',
+		color: 'blue',
+		minPlayers: 3,
+		maxPlayers: 12,
+		route: 'sintonia/'
+	},
+	{
 		id: 'cao',
 		name: 'Caô',
 		description: 'Invente uma mentira convincente e tente descobrir qual opção é verdade.',
 		emoji: '🤥',
-		color: 'blue',
+		color: 'yellow',
 		minPlayers: 3,
 		maxPlayers: 12,
 		route: 'cao/'

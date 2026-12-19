@@ -1,0 +1,640 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
+	import Button from '#lib/components/Button.svelte';
+	import Card from '#lib/components/Card.svelte';
+	import Chip from '#lib/components/Chip.svelte';
+	import FinalScoreboard from '#lib/components/FinalScoreboard.svelte';
+	import GameHeader from '#lib/components/GameHeader.svelte';
+	import { getGame } from '#lib/games/index.ts';
+	import EspectroBar from '#lib/games/sintonia/EspectroBar.svelte';
+	import {
+		DEFAULT_GUESS,
+		DEFAULT_LAPS,
+		MAX_LAPS,
+		MIN_LAPS,
+		formatLaps,
+		scoreEntries,
+		verdictLabel
+	} from '#lib/games/sintonia/rules.ts';
+	import type {
+		GuessPoints,
+		SintoniaAction,
+		SintoniaSettings,
+		SintoniaView
+	} from '#lib/games/sintonia/types.ts';
+	import type { MemberView } from '#lib/sala/protocol.ts';
+	import { SalaSession } from '#lib/sala/session.svelte.ts';
+	import SalaAguardando from '#lib/sala/ui/SalaAguardando.svelte';
+	import SalaAnfitriaoFora from '#lib/sala/ui/SalaAnfitriaoFora.svelte';
+	import SalaAviso from '#lib/sala/ui/SalaAviso.svelte';
+	import SalaEntrada from '#lib/sala/ui/SalaEntrada.svelte';
+	import SalaEspera from '#lib/sala/ui/SalaEspera.svelte';
+	import SalaMembros from '#lib/sala/ui/SalaMembros.svelte';
+	import { pageTitle } from '#lib/site.ts';
+	import type { ScoreEntry, SurfaceColor } from '#lib/types.ts';
+	import { joinNames } from '#lib/utils/format.ts';
+	import { screenIn, screenOut, settleTaps } from '#lib/utils/motion.ts';
+
+	const info = getGame('sintonia');
+	const ROUTE = resolve('sintonia/');
+	const LAP_OPTIONS = Array.from({ length: MAX_LAPS - MIN_LAPS + 1 }, (_, i) => MIN_LAPS + i);
+
+	/** Ação do jogo sem o turn, que vem da rodada na tela. */
+	type Move = {
+		[K in SintoniaAction['type']]: Omit<Extract<SintoniaAction, { type: K }>, 'turn'>;
+	}[SintoniaAction['type']];
+
+	const session = new SalaSession<SintoniaView>({
+		gameId: 'sintonia',
+		route: ROUTE,
+		minPlayers: info.minPlayers
+	});
+
+	const snapshot = $derived(session.snapshot);
+	const view = $derived(session.view);
+	const isHost = $derived(session.isHost);
+	const hostName = $derived(session.hostName);
+	const me = $derived(session.me);
+	const memberCount = $derived(snapshot?.members.length ?? 0);
+
+	const settings = $derived<SintoniaSettings>(
+		(snapshot?.settings as SintoniaSettings | undefined) ?? { laps: DEFAULT_LAPS }
+	);
+
+	const screen = $derived.by(() => {
+		if (session.screen === 'jogo' && view) {
+			return view.phase === 'guessing' ? 'rodada' : view.phase === 'revealed' ? 'revelacao' : 'fim';
+		}
+		return session.screen;
+	});
+
+	/** Trocar espectro ou mudar de rodada renova a transição da tela. */
+	const screenKey = $derived(
+		(screen === 'rodada' || screen === 'revelacao') && view
+			? `${screen}-${view.round}-${view.spectrum.id}`
+			: screen
+	);
+
+	// Rascunho do ponteiro: vale só para o espectro/turno atual; muda de espectro → volta ao meio (50).
+	const turnKey = $derived(view ? `${view.round}-${view.turn}` : null);
+	let draft = $state.raw<{ key: string; value: number } | null>(null);
+	const guessValue = $derived(draft !== null && draft.key === turnKey ? draft.value : DEFAULT_GUESS);
+
+	const guide = $derived(view?.players.find((p) => p.id === view.guideId) ?? null);
+	const guideName = $derived(guide?.name ?? 'a guia');
+	const activeGuessers = $derived(view?.players.filter((p) => !p.left && p.id !== view.guideId) ?? []);
+	const missing = $derived(activeGuessers.filter((p) => !p.sent));
+	const leftPlayers = $derived(view?.players.filter((p) => p.left) ?? []);
+	const isLastRound = $derived(view !== null && view.round >= view.totalRounds);
+
+	const finalEntries = $derived<ScoreEntry[]>(view ? scoreEntries(view.players) : []);
+
+	onMount(() => session.mount());
+
+	function setLaps(laps: number) {
+		if (!isHost || laps === settings.laps) return;
+		session.sendRoom({ t: 'settings', settings: { laps } });
+	}
+
+	function start() {
+		session.start(settings);
+	}
+
+	function setGuess(value: number) {
+		if (!turnKey) return;
+		draft = { key: turnKey, value };
+	}
+
+	function act(move: Move) {
+		if (!view) return;
+		session.send({ ...move, turn: view.turn });
+	}
+
+	function confirmGuess() {
+		if (session.client?.status !== 'open') return;
+		act({ type: 'guess', value: guessValue });
+	}
+
+	function skipSpectrum() {
+		act({ type: 'skip' });
+	}
+
+	function revealNow() {
+		const names = missing.map((p) => p.name);
+		const message =
+			names.length === activeGuessers.length
+				? 'Revelar agora? Ninguém chutou ainda, então ninguém pontua.'
+				: `Revelar agora? ${joinNames(names)} ${names.length === 1 ? 'fica' : 'ficam'} com 0 pontos.`;
+		if (confirm(message)) act({ type: 'reveal' });
+	}
+
+	function finish() {
+		if (confirm('Encerrar a partida agora? O placar fica como está.')) session.sendRoom({ t: 'finish' });
+	}
+
+	function removeMember(member: Pick<MemberView, 'id' | 'name'>) {
+		session.removeMember(member);
+	}
+
+	function pointsColor(points: GuessPoints | number): SurfaceColor {
+		if (points >= 4) return 'teal';
+		if (points === 3) return 'yellow';
+		if (points === 2) return 'blue';
+		return 'white';
+	}
+
+	function pointsText(points: number): string {
+		if (points === 0) return '0 pts';
+		return `+${points} ${points === 1 ? 'pt' : 'pts'}`;
+	}
+
+	function roundsSummary(laps: number, count: number): string {
+		const rounds = laps * count;
+		const vezes = laps === 1 ? '1 vez' : `${laps} vezes`;
+		return count >= info.minPlayers
+			? `${rounds} rodadas · cada um guia ${vezes}`
+			: `Cada um guia ${vezes}`;
+	}
+</script>
+
+<svelte:head>
+	<title>{pageTitle(info.name)}</title>
+</svelte:head>
+
+<GameHeader
+	title={info.name}
+	color={info.color}
+	confirmLeave={snapshot?.stage === 'playing' && me !== null}
+	leaveMessage="Sair da sala? Na partida, você sai das próximas rodadas."
+	onleave={() => session.leave()}
+>
+	{#if session.client?.status === 'reconnecting'}
+		<Chip color="orange">Reconectando…</Chip>
+	{:else if view && snapshot?.stage === 'playing'}
+		<Chip>Rodada {view.round}/{view.totalRounds}</Chip>
+	{/if}
+</GameHeader>
+
+{#snippet lapsPicker()}
+	<Card>
+		<p class="label">Voltas</p>
+		<div class="lap-options" role="radiogroup" aria-label="Quantas voltas">
+			{#each LAP_OPTIONS as option (option)}
+				<button
+					type="button"
+					class={['lap-btn', { selected: settings.laps === option }]}
+					role="radio"
+					aria-checked={settings.laps === option}
+					onclick={() => setLaps(option)}
+				>
+					{formatLaps(option)}
+				</button>
+			{/each}
+		</div>
+		<p class="hint">{roundsSummary(settings.laps, memberCount)}</p>
+	</Card>
+{/snippet}
+
+{#snippet startButton(text: string)}
+	<Button block disabled={memberCount < info.minPlayers} onclick={start}>{text}</Button>
+	{#if memberCount < info.minPlayers}
+		<p class="hint">Precisa de pelo menos {info.minPlayers} pessoas. Mande o link pra galera.</p>
+	{/if}
+{/snippet}
+
+<div class="stage">
+	{#key screenKey}
+		<div class="screen" in:screenIn out:screenOut {@attach settleTaps}>
+			{#if screen === 'inicio' || screen === 'codigo' || screen === 'nome' || screen === 'conectando' || screen === 'erro'}
+				<SalaEntrada {session}>
+					{#snippet intro()}
+						<Card color={info.color} padding="xl">
+							<p class="lead">
+								Um vê o ponto secreto num espectro e dá uma dica ao vivo. O resto desliza a barra tentando
+								acertar onde cai.
+							</p>
+						</Card>
+					{/snippet}
+				</SalaEntrada>
+			{:else if screen === 'espera'}
+				<SalaEspera {session}>
+					{#snippet actions()}
+						{#if isHost}
+							{@render lapsPicker()}
+							{@render startButton('Começar')}
+						{:else}
+							<Card padding="md">
+								<p class="label">Partida</p>
+								<p class="strong">{formatLaps(settings.laps)} · {roundsSummary(settings.laps, memberCount)}</p>
+							</Card>
+							<p class="lead">Esperando {hostName} começar.</p>
+						{/if}
+					{/snippet}
+				</SalaEspera>
+			{:else if screen === 'aguardando'}
+				<SalaAguardando {session} text="Partida em andamento. Você entra na próxima." />
+			{:else if screen === 'rodada' && view}
+				<section class="flow">
+					<SalaAnfitriaoFora {session} />
+
+					{#if view.isGuide}
+						<Card color="yellow" padding="md">
+							<p class="label">Sua vez de guiar</p>
+							<p class="strong">Fale uma dica ao vivo pra galera acertar a faixa verde. Não mostre a tela!</p>
+						</Card>
+						<Card>
+							<div class="meta">
+								<Chip color={view.spectrum.categoryColor}>{view.spectrum.categoryName}</Chip>
+								{#if view.restarted}
+									<Chip color="orange">Recomeçou do zero</Chip>
+								{/if}
+							</div>
+							<EspectroBar left={view.spectrum.left} right={view.spectrum.right} target={view.target} />
+						</Card>
+						{#if view.canSkip}
+							<div class="actions">
+								<Button block variant="white" onclick={skipSpectrum}>Trocar espectro</Button>
+								<p class="hint">Você pode trocar enquanto ninguém chutou.</p>
+							</div>
+						{/if}
+					{:else}
+						<Card>
+							<div class="meta">
+								<Chip color={view.spectrum.categoryColor}>{view.spectrum.categoryName}</Chip>
+								<Chip color="blue">Guia: {guideName}</Chip>
+								{#if view.restarted}
+									<Chip color="orange">Recomeçou do zero</Chip>
+								{/if}
+							</div>
+							{#if !view.isPlayer}
+								<EspectroBar left={view.spectrum.left} right={view.spectrum.right} />
+								<p class="strong">Você tá só assistindo esta partida.</p>
+							{:else if view.myGuess !== null}
+								<EspectroBar
+									left={view.spectrum.left}
+									right={view.spectrum.right}
+									value={view.myGuess}
+									locked
+								/>
+							{:else}
+								<p class="hint">Ouça a dica de {guideName} e arraste o ponteiro.</p>
+								<EspectroBar
+									left={view.spectrum.left}
+									right={view.spectrum.right}
+									value={guessValue}
+									interactive
+									onchange={setGuess}
+								/>
+							{/if}
+						</Card>
+						{#if view.isPlayer && view.myGuess !== null}
+							<Card color="teal" padding="md">
+								<p class="strong">Chute travado! Agora é esperar a galera.</p>
+							</Card>
+						{:else if view.isPlayer}
+							<Button block onclick={confirmGuess} disabled={session.client?.status !== 'open'}>
+								Travar chute
+							</Button>
+						{/if}
+					{/if}
+
+					<section class="block" aria-labelledby="sent-title">
+						<h3 id="sent-title">
+							Já chutaram ({activeGuessers.length - missing.length}/{activeGuessers.length})
+						</h3>
+						<ul class="rows">
+							{#if guide && !guide.left}
+								<li class="row guide-row">
+									<span class="status" aria-hidden="true">📡</span>
+									<span class="name">{guide.name}</span>
+									<Chip color="yellow">guia</Chip>
+									{#if guide.id === me?.id}<Chip color="blue">você</Chip>{/if}
+									<span class="pts-pill">{guide.score} pts</span>
+									{#if isHost && guide.id !== snapshot?.me}
+										<Button variant="white" onclick={() => removeMember(guide)}>Tirar</Button>
+									{/if}
+								</li>
+							{/if}
+							{#each activeGuessers as player (player.id)}
+								<li class="row">
+									<span class="status" aria-hidden="true">{player.sent ? '✓' : '…'}</span>
+									<span class="name">{player.name}</span>
+									<span class="visually-hidden">{player.sent ? 'já chutou' : 'ainda não chutou'}</span>
+									{#if player.id === me?.id}<Chip color="blue">você</Chip>{/if}
+									<span class="pts-pill">{player.score} pts</span>
+									{#if isHost && player.id !== snapshot?.me}
+										<Button variant="white" onclick={() => removeMember(player)}>Tirar</Button>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+						{#if leftPlayers.length > 0}
+							<p class="hint">Saíram: {joinNames(leftPlayers.map((p) => p.name))}</p>
+						{/if}
+					</section>
+
+					<SalaAviso {session} />
+					{#if isHost}
+						<div class="actions">
+							{#if missing.length > 0}
+								<Button block variant="yellow" onclick={revealNow}>Revelar agora</Button>
+							{/if}
+							<Button block variant="white" onclick={finish}>Encerrar partida</Button>
+						</div>
+					{/if}
+				</section>
+			{:else if screen === 'revelacao' && view && view.result}
+				{@const result = view.result}
+				<section class="flow">
+					<SalaAnfitriaoFora {session} />
+					<Card>
+						<div class="meta">
+							<Chip color={view.spectrum.categoryColor}>{view.spectrum.categoryName}</Chip>
+							<Chip color="blue">Guia: {result.guideName}</Chip>
+						</div>
+						<EspectroBar
+							left={view.spectrum.left}
+							right={view.spectrum.right}
+							target={result.target}
+							entries={result.entries}
+							meId={me?.id ?? null}
+						/>
+					</Card>
+
+					{#if result.guideLeft}
+						<Card color="orange" padding="md">
+							<p class="strong">{result.guideName} saiu da sala antes de revelar a rodada.</p>
+						</Card>
+					{/if}
+
+					<ol class="rows">
+						{#each result.entries as entry, index (entry.id)}
+							{@const isMe = entry.id === me?.id}
+							<Card as="li" color={pointsColor(entry.points)} padding="md">
+								<div class="result-row">
+									<span class={['rank-badge', { me: isMe }]} aria-hidden="true">
+										{entry.guess === null ? '–' : index + 1}
+									</span>
+									<div class="result-info">
+										<p class="result-name">
+											<span>{entry.name}</span>
+											{#if isMe}<Chip color="pink">você</Chip>{/if}
+										</p>
+										<p class="result-verdict">{verdictLabel(entry.points, entry.guess)}</p>
+									</div>
+									<span class="result-pts">{pointsText(entry.points)}</span>
+								</div>
+							</Card>
+						{/each}
+					</ol>
+
+					{#if !result.guideLeft}
+						<Card color={pointsColor(result.guidePoints)} padding="md">
+							<div class="result-row">
+								<span class="rank-badge guide" aria-hidden="true">📡</span>
+								<div class="result-info">
+									<p class="result-name">
+										<span>{result.guideName}</span>
+										<Chip color="white">guia</Chip>
+										{#if result.guideId === me?.id}<Chip color="pink">você</Chip>{/if}
+									</p>
+									<p class="result-verdict">Média dos chutes da rodada</p>
+								</div>
+								<span class="result-pts">{pointsText(result.guidePoints)}</span>
+							</div>
+						</Card>
+					{/if}
+
+					<SalaAviso {session} />
+					{#if isHost}
+						<div class="footer">
+							<Button block onclick={() => act({ type: 'next' })}>
+								{isLastRound ? 'Ver placar final' : 'Próxima rodada'}
+							</Button>
+						</div>
+						<Button block variant="white" onclick={finish}>Encerrar partida</Button>
+					{:else}
+						<p class="lead">Esperando {hostName} seguir.</p>
+					{/if}
+				</section>
+			{:else if screen === 'fim' && view}
+				<section class="flow">
+					<SalaAnfitriaoFora {session} />
+					<FinalScoreboard entries={finalEntries} me={me?.name} />
+					<SalaAviso {session} />
+					{#if isHost}
+						{@render lapsPicker()}
+						{@render startButton('Jogar de novo')}
+					{:else}
+						<p class="lead">Esperando {hostName} começar outra.</p>
+					{/if}
+					<SalaMembros {session} />
+				</section>
+			{/if}
+		</div>
+	{/key}
+</div>
+
+<style>
+	.screen,
+	.flow {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+	}
+
+	.actions {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.label {
+		font-size: var(--text-sm);
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+	}
+
+	.lead {
+		font-size: var(--text-lg);
+		font-weight: 500;
+	}
+
+	.strong {
+		font-weight: 700;
+	}
+
+	.hint {
+		color: var(--ink-soft);
+		font-size: var(--text-sm);
+	}
+
+	h3 {
+		font-size: var(--text-lg);
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	.lap-options {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--space-2);
+	}
+
+	.lap-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--tap-size);
+		padding: var(--space-2);
+		background: var(--white);
+		border: var(--border);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow-sm);
+		font-size: var(--text-sm);
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.lap-btn.selected {
+		background: var(--yellow);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.lap-btn {
+			transition:
+				transform 80ms ease,
+				box-shadow 80ms ease;
+		}
+
+		@media (hover: hover) {
+			.lap-btn:hover {
+				transform: translate(-1px, -1px);
+				box-shadow: var(--shadow-md);
+			}
+		}
+
+		.lap-btn:active {
+			transform: translate(2px, 2px);
+			box-shadow: none;
+		}
+	}
+
+	.block {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-3);
+	}
+
+	.rows {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		min-height: var(--tap-size);
+		padding: var(--space-2) var(--space-4);
+		background: var(--white);
+		border: var(--border);
+		border-radius: var(--radius);
+	}
+
+	.name {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		font-weight: 500;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.status {
+		width: 1.25rem;
+		font-weight: 700;
+		text-align: center;
+	}
+
+	.pts-pill {
+		font-size: var(--text-sm);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.result-row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	.rank-badge {
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+		width: 2rem;
+		height: 2rem;
+		background: var(--white);
+		border: var(--border-thin);
+		border-radius: var(--radius-pill);
+		font-size: var(--text-sm);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.rank-badge.me {
+		background: var(--pink);
+		border: var(--border);
+	}
+
+	.rank-badge.guide {
+		font-size: var(--text-base);
+	}
+
+	.result-info {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+	}
+
+	.result-name {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+		font-weight: 700;
+		overflow-wrap: anywhere;
+	}
+
+	.result-verdict {
+		font-size: var(--text-sm);
+		font-weight: 500;
+	}
+
+	.result-pts {
+		flex-shrink: 0;
+		font-size: var(--text-lg);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.footer {
+		position: sticky;
+		bottom: max(var(--space-4), env(safe-area-inset-bottom));
+	}
+</style>
