@@ -1,6 +1,6 @@
 # Paleta: modo Bandeiras
 
-Design curto. Data: 2026-12-18. Estado: esperando aprovação do usuário.
+Design curto. Data: 2026-12-18. Aprovado pelo usuário no mesmo dia (design e lista).
 
 ## Intenção
 
@@ -59,6 +59,8 @@ Critérios:
 - `fontes.json` aceita `variants` (cor e tons) no lugar de `tones`: uma entrada e um download por país. O
   `processar` gera uma figura por cor (`brasil-verde`, `brasil-amarelo`), todas com `name: "Brasil"` e
   `group: "brasil"`. Escudos e marcas não mudam.
+- O arquivo do Catar no Commons é esticado pela raiz do SVG (`preserveAspectRatio="none"`). A normalização embute o
+  esticamento no desenho; sem isso a bandeira sairia achatada.
 - Coleção nova `bandeiras` (`scripts/bandeiras/`, `src/lib/games/paleta/bandeiras/`) e scripts
   `bandeiras:baixar` e `bandeiras:processar`.
 - `createFigurasMode` sorteia por `group`; figura sem `group` é o próprio grupo. O máximo de rodadas conta países.
