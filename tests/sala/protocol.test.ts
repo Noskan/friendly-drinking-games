@@ -62,6 +62,7 @@ test('isRoomGameId', () => {
 	assert.equal(isRoomGameId('paleta'), true);
 	assert.equal(isRoomGameId('sintonia'), true);
 	assert.equal(isRoomGameId('cao'), true);
+	assert.equal(isRoomGameId('quem-da-roda'), true);
 	assert.equal(isRoomGameId('quiz'), false);
 	assert.equal(isRoomGameId(3), false);
 });
