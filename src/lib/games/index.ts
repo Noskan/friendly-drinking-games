@@ -23,17 +23,6 @@ export interface GameInfo {
 /** Registro central de jogos. A home lista exatamente esta ordem. */
 export const games = [
 	{
-		id: 'quiz',
-		name: 'Quiz',
-		description: 'Perguntas de conhecimentos gerais. Vale tudo, menos jogar no Google.',
-		emoji: '🧠',
-		color: 'pink',
-		minPlayers: 2,
-		maxPlayers: 8,
-		route: 'quiz/',
-		maintenance: true
-	},
-	{
 		id: 'se-passou',
 		name: 'Se passou',
 		description: 'Cada um chuta mais alto que o anterior. Passou da conta, perdeu vida.',
@@ -94,14 +83,35 @@ export const games = [
 		route: 'cao/'
 	},
 	{
+		id: 'meia-palavra',
+		name: 'Meia palavra',
+		description: 'A frase começa, você termina. Ditado, filme, meme e mais.',
+		emoji: '💬',
+		color: 'teal',
+		minPlayers: 2,
+		maxPlayers: 12,
+		route: 'meia-palavra/'
+	},
+	{
 		id: 'quem-da-roda',
 		name: 'Quem da roda?',
 		description: 'Todo mundo aponta alguém em segredo. Quem votar fora da maioria perde vida.',
 		emoji: '🫵',
-		color: 'teal',
+		color: 'yellow',
 		minPlayers: 3,
 		maxPlayers: 12,
 		route: 'quem-da-roda/'
+	},
+	{
+		id: 'quiz',
+		name: 'Quiz',
+		description: 'Perguntas de conhecimentos gerais. Vale tudo, menos jogar no Google.',
+		emoji: '🧠',
+		color: 'pink',
+		minPlayers: 2,
+		maxPlayers: 8,
+		route: 'quiz/',
+		maintenance: true
 	}
 ] as const satisfies readonly GameInfo[];
 

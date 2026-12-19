@@ -17,3 +17,8 @@ export function joinNames(names: readonly string[]): string {
 	if (names.length <= 1) return names.join('');
 	return `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`;
 }
+
+/** Segundos com uma casa, arredondados para cima, com vírgula: 9900 → "9,9". Sem o "s". */
+export function formatSeconds(ms: number): string {
+	return (Math.ceil(ms / 100) / 10).toFixed(1).replace('.', ',');
+}

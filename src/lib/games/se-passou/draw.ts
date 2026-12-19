@@ -1,6 +1,12 @@
 import { randomInt, shuffle, type Rng } from '#lib/utils/random.ts';
 import type { SePassouQuestion } from './types.ts';
 
+/** O que o sorteio precisa saber de um item (pergunta, frase…). */
+export interface DrawItem {
+	id: string;
+	category: string;
+}
+
 /**
  * Memória do sorteio, salva no navegador entre partidas e reloads.
  * Sem import de JSON aqui, para dar pra testar com Node.
@@ -16,15 +22,15 @@ export function emptyHistory(): SePassouHistory {
 	return { used: [], cycle: [] };
 }
 
-export interface DrawResult {
-	question: SePassouQuestion;
+export interface DrawResult<Q extends DrawItem = SePassouQuestion> {
+	question: Q;
 	history: SePassouHistory;
 	/** true se as perguntas tinham acabado e o histórico recomeçou do zero neste sorteio. */
 	restarted: boolean;
 }
 
 /** Categorias das perguntas, sem repetir, na ordem em que aparecem. */
-function categoriesOf(questions: readonly SePassouQuestion[]): string[] {
+function categoriesOf(questions: readonly DrawItem[]): string[] {
 	return [...new Set(questions.map((q) => q.category))];
 }
 
@@ -34,12 +40,12 @@ function categoriesOf(questions: readonly SePassouQuestion[]): string[] {
  * sem repetir categoria na virada. Quando não sobra pergunta nova, recomeça do zero
  * (sem repetir a que está na tela). Não altera `history`: devolve um novo.
  */
-export function drawQuestion(
-	questions: readonly SePassouQuestion[],
+export function drawQuestion<Q extends DrawItem>(
+	questions: readonly Q[],
 	history: SePassouHistory,
 	rng: Rng = Math.random
-): DrawResult {
-	if (questions.length === 0) throw new Error('Se passou: nenhuma pergunta para sortear.');
+): DrawResult<Q> {
+	if (questions.length === 0) throw new Error('Sorteio: nenhuma pergunta para sortear.');
 	const byId = new Map(questions.map((q) => [q.id, q]));
 
 	let used = history.used;
@@ -72,7 +78,7 @@ export function drawQuestion(
 
 	const [category, ...rest] = cycle as [string, ...string[]];
 	const pool = available.filter((q) => q.category === category);
-	const question = pool[randomInt(pool.length, rng)] as SePassouQuestion;
+	const question = pool[randomInt(pool.length, rng)] as Q;
 
 	return { question, history: { used: [...used, question.id], cycle: rest }, restarted };
 }

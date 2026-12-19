@@ -11,11 +11,6 @@ export function phaseSequence(t: ModeTimings): { phase: RoundPhase; ms: number |
 	return sequence;
 }
 
-/** Segundos com uma casa, arredondados para cima, com vírgula: 9900 → "9,9". Sem o "s". */
-export function formatSeconds(ms: number): string {
-	return (Math.ceil(ms / 100) / 10).toFixed(1).replace('.', ',');
-}
-
 /** Texto da contagem: "Prepare-se" no primeiro segundo, depois "3", "2", "1". */
 export function countdownLabel(remainingMs: number): string {
 	if (remainingMs > 3000) return 'Prepare-se';
