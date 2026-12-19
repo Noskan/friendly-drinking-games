@@ -110,8 +110,7 @@ export const games = [
 		color: 'pink',
 		minPlayers: 2,
 		maxPlayers: 8,
-		route: 'quiz/',
-		maintenance: true
+		route: 'quiz/'
 	}
 ] as const satisfies readonly GameInfo[];
 
