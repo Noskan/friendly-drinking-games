@@ -92,6 +92,16 @@ export const games = [
 		minPlayers: 3,
 		maxPlayers: 12,
 		route: 'cao/'
+	},
+	{
+		id: 'quem-da-roda',
+		name: 'Quem da roda?',
+		description: 'Todo mundo aponta alguém em segredo. Quem votar fora da maioria perde vida.',
+		emoji: '🫵',
+		color: 'teal',
+		minPlayers: 3,
+		maxPlayers: 12,
+		route: 'quem-da-roda/'
 	}
 ] as const satisfies readonly GameInfo[];
 

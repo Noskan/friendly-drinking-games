@@ -7,6 +7,7 @@ import CaoPreview from './cao/Preview.svelte';
 import ChutometroPreview from './chutometro/Preview.svelte';
 import ImpostorPreview from './impostor/Preview.svelte';
 import PaletaPreview from './paleta/Preview.svelte';
+import QuemDaRodaPreview from './quem-da-roda/Preview.svelte';
 import QuizPreview from './quiz/Preview.svelte';
 import SePassouPreview from './se-passou/Preview.svelte';
 import SintoniaPreview from './sintonia/Preview.svelte';
@@ -18,5 +19,6 @@ export const previews: Record<GameId, Component<PreviewProps>> = {
 	paleta: PaletaPreview,
 	chutometro: ChutometroPreview,
 	sintonia: SintoniaPreview,
-	cao: CaoPreview
+	cao: CaoPreview,
+	'quem-da-roda': QuemDaRodaPreview
 };
