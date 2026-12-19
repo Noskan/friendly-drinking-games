@@ -72,6 +72,16 @@ export const games = [
 		minPlayers: 2,
 		maxPlayers: 12,
 		route: 'chutometro/'
+	},
+	{
+		id: 'cao',
+		name: 'Caô',
+		description: 'Invente uma mentira convincente e tente descobrir qual opção é verdade.',
+		emoji: '🤥',
+		color: 'blue',
+		minPlayers: 3,
+		maxPlayers: 12,
+		route: 'cao/'
 	}
 ] as const satisfies readonly GameInfo[];
 
