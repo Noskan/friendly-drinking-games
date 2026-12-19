@@ -1,6 +1,6 @@
 # Meia palavra
 
-Data: 2026-12-18. Estado: aguardando aprovação do usuário.
+Data: 2026-12-18. Estado: aprovado em 2026-12-18.
 
 ## Intenção
 

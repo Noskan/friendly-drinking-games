@@ -24,7 +24,7 @@ npm run check    # svelte-check (tipos + diagnósticos Svelte)
 npm run build    # gera build/
 npm run preview  # serve build/ localmente
 
-npm run sala:test     # testes da sala e dos módulos do Chutômetro, do Impostor, do Paleta, do Sintonia e do Caô (node --test)
+npm run sala:test     # testes da sala e dos módulos do Chutômetro, do Impostor, do Paleta, do Sintonia, do Caô e do Meia palavra (node --test)
 npm run server:dev    # servidor de salas local (wrangler dev, porta 8787, aceita a rede de casa)
 npm run server:check  # tipos do servidor (tsc com server/tsconfig.json)
 npm run server:types  # regenera server/worker-configuration.d.ts depois de mudar wrangler.jsonc
@@ -93,6 +93,7 @@ src/
       PassDevice.svelte       # tela "passe o celular para <nome>"
       FinalScoreboard.svelte  # ranking final + jogar de novo
       ColorSlider.svelte      # barra deslizante acessível (cores e rodadas do Paleta)
+      TimerBar.svelte         # barra de tempo com os segundos (Paleta e Meia palavra)
       Lives.svelte            # vidas em copinhos (assets/shot.webp), apagados quando perdidas; ou copinho + número no placar
     utils/
       random.ts               # shuffle, randomInt, tipo Rng
@@ -102,7 +103,8 @@ src/
       scene.ts                # roteiro de cena em loop das prévias (defineScript, stateAt)
       previewClock.svelte.ts  # relógio das prévias (rAF, pausa com a aba escondida, parado com movimento reduzido)
       storage.ts              # localStorage/sessionStorage tolerante (modo privado, cota)
-      format.ts               # números e datas em pt-BR
+      format.ts               # números, datas e segundos em pt-BR
+      text.ts                 # normalizeText(): texto sem acento, maiúscula nem pontuação, para comparar respostas
       wakeLock.ts             # keepScreenOn(): tela acesa (Paleta e salas)
     home/
       GameCard.svelte         # card de jogo da home: Vitrine (≥ 40rem) e Sanfona (celular) na mesma marcação
@@ -139,7 +141,7 @@ src/
         game.svelte.ts        # classe PaletaGame do modo sozinho (runes)
         PaletaSala.svelte     # modo sala
         PaletaSolo.svelte     # modo sozinho
-        ModePicker, PickerField, CheckField, SettingsSummary, Countdown, TimerBar, MemorizeScreen, PaintScreen,
+        ModePicker, PickerField, CheckField, SettingsSummary, Countdown, MemorizeScreen, PaintScreen,
         ResultPair, PositionCard, RoundRow, RoundDialog, Mural (.svelte)  # peças de tela (CheckField, PositionCard,
                               #   Mural e SettingsSummary só na sala)
         swatches.ts           # SwatchProps, desenho de cada modo (SWATCHES) e pré-carga das figuras (só do site)
@@ -182,6 +184,16 @@ src/
         rules.ts              # normalização, checagem da verdade, agrupamento de caôs, pontuação e validação
         logic.ts              # validação em build do data.json
         module.ts             # createCaoModule(data): GameModule usado pelo servidor
+      meia-palavra/           # jogo de sala com tempo: a frase começa, cada um escreve o resto; pontos por rodada
+        types.ts              # categorias, frases, estado, ações e visão
+        data.json             # frases por categoria; accept = outras respostas que valem, source = origem mostrada no fim
+        match.ts              # correção: perdoa acento, artigo, forma falada e erro de digitação
+        rules.ts              # opções da partida, pontos (2 + 1 do primeiro) e validação
+        logic.ts              # validação em build do data.json
+        timeline.ts           # prazo pela hora do servidor e o que o celular manda sozinho
+        module.ts             # createMeiaPalavraModule(data): GameModule usado pelo servidor
+        OptionPicker.svelte   # escolha em botões (rodadas, tempo)
+        RoundList.svelte      # respostas e pontos da revelação, com Aceitar/Recusar do anfitrião
   routes/
     +layout.ts                # prerender + trailingSlash
     +layout.svelte            # importa app.css, contêiner da página
@@ -193,6 +205,7 @@ src/
     impostor/+page.svelte     # página do Impostor: monta ImpostorSala ou ImpostorLocal
     sintonia/+page.svelte     # página do Sintonia (sala no servidor)
     cao/+page.svelte          # página do Caô (sala no servidor)
+    meia-palavra/+page.svelte # página do Meia palavra (sala no servidor)
 server/                       # Worker do servidor de salas
   index.ts                    # confere origem e código, entrega a conexão ao Durable Object
   sala.ts                     # Durable Object Sala: guarda o estado, chama room.ts, manda snapshots
@@ -203,7 +216,8 @@ scripts/sala/smoke.ts         # teste de ponta a ponta do servidor
 static/
   .nojekyll                   # GitHub Pages não processa com Jekyll
 tests/previews/               # roteiros das prévias e conteúdo conferido contra cada data.json (node --test)
-tests/sala/, tests/chutometro/, tests/impostor/, tests/sintonia/, tests/cao/  # sala e módulos de jogo (npm run sala:test, com tests/paleta/module.test.ts)
+tests/sala/, tests/chutometro/, tests/impostor/, tests/sintonia/, tests/cao/, tests/meia-palavra/  # sala e módulos
+                              #   de jogo (npm run sala:test, com tests/utils/ e tests/paleta/module.test.ts)
 .github/workflows/deploy.yml  # servidor (Cloudflare) e depois site (Pages) a cada push na main
 ```
 
