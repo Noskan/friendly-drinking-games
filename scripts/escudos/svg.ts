@@ -33,13 +33,38 @@ const PAINT_ATTR = /(?<=\s)(fill|stroke)="([^"]*)"/g;
 const STYLE_ATTR = /(?<=\s)style="([^"]*)"/g;
 const PAINT_DECL = /(^|;)(\s*)(fill|stroke)(\s*:\s*)([^;]+)/g;
 
+const ROOT_TAG = /<svg\b[^>]*>/;
+
+/**
+ * SVG com `preserveAspectRatio="none"` na raiz estica o desenho do viewBox até a largura e a altura do
+ * arquivo (a bandeira do Catar é 75x18 esticada em 1400x550). Como a normalização tira largura e altura, o
+ * esticamento vai para dentro do desenho e o viewBox passa a ter a proporção final.
+ */
+function bakeStretch(svg: string): string {
+	const root = ROOT_TAG.exec(svg)?.[0];
+	if (!root) return svg;
+	const attr = (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(root)?.[1];
+	if (attr('preserveAspectRatio') !== 'none') return svg;
+	const [x, y, w, h] = (attr('viewBox') ?? '').trim().split(/[\s,]+/).map(Number);
+	const width = Number(attr('width'));
+	const height = Number(attr('height'));
+	if (x === undefined || y === undefined || !w || !h || !width || !height) return svg;
+	const [sx, sy] = [width / w, height / h];
+	const baked = root
+		.replace(/\spreserveAspectRatio="[^"]*"/, '')
+		.replace(/\sviewBox="[^"]*"/, ` viewBox="0 0 ${width} ${height}"`);
+	return svg
+		.replace(root, `${baked}<g transform="matrix(${sx} 0 0 ${sy} ${-x * sx} ${-y * sy})">`)
+		.replace(/<\/svg>\s*$/, '</g></svg>');
+}
+
 /**
  * Padroniza um SVG para a curadoria e o jogo: CSS e `style` viram atributos, cores viram
  * `#rrggbb` minúsculo, sai largura/altura fixa (fica o viewBox) e todo id ganha o prefixo
  * `<idPrefix>-`, para várias figuras inline na mesma página não trocarem `clipPath` entre si.
  */
 export function normalizeSvg(svg: string, idPrefix: string): string {
-	const { data } = optimize(svg, {
+	const { data } = optimize(bakeStretch(svg), {
 		multipass: true,
 		plugins: [
 			// O SVG vem de fora e o jogo põe inline: nada de <script> nem on*="...".
@@ -106,7 +131,8 @@ function paintValues(svg: string): string[] {
 /**
  * Motivo para recusar um SVG já normalizado, ou `null` se ele serve. Recusa o que o jogo não
  * consegue pintar com uma cor chapada ou não pode pôr inline com segurança: elemento fora da lista
- * (gradiente, filtro, máscara, imagem, CSS, animação, link...), href externo, `color` ou
+ * (gradiente, filtro, máscara, imagem, CSS, animação, link...), href externo, desenho esticado sem
+ * tamanho (a proporção certa se perdeu), `color` ou
  * `currentColor` já no original e fill/stroke em formato desconhecido.
  */
 export function rejectionReason(svg: string): string | null {
@@ -116,6 +142,7 @@ export function rejectionReason(svg: string): string | null {
 	for (const [, href] of svg.matchAll(/(?<=\s)(?:xlink:)?href="([^"]*)"/g)) {
 		if (!href?.startsWith('#')) return `href externo: ${href}`;
 	}
+	if (/\spreserveAspectRatio="none"/.test(svg)) return 'tem preserveAspectRatio="none" sem largura e altura';
 	// `color` pintaria um currentColor que já existisse, por fora da troca da cor-alvo.
 	if (/(?<=\s)color="/.test(svg) || /(?<=["\s;])color\s*:/.test(svg)) return 'tem atributo color';
 	for (const value of paintValues(svg)) {

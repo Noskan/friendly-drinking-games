@@ -1,5 +1,5 @@
 // Baixa do Commons o SVG original de cada fonte de fontes.json e guarda licença e autoria.
-// Uso: npm run escudos:baixar ou npm run marcas:baixar
+// Uso: npm run escudos:baixar, marcas:baixar ou bandeiras:baixar
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';

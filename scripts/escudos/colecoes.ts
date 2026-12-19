@@ -25,6 +25,12 @@ const COLLECTIONS: readonly Collection[] = [
 		title: 'Marcas',
 		dataDir: new URL('../marcas/', import.meta.url),
 		outDir: new URL('marcas/', gameDir)
+	},
+	{
+		name: 'bandeiras',
+		title: 'Bandeiras',
+		dataDir: new URL('../bandeiras/', import.meta.url),
+		outDir: new URL('bandeiras/', gameDir)
 	}
 ];
 
@@ -32,7 +38,7 @@ const COLLECTIONS: readonly Collection[] = [
 export function getCollection(name: string | undefined): Collection {
 	const collection = COLLECTIONS.find((c) => c.name === name);
 	if (!collection) {
-		const names = COLLECTIONS.map((c) => c.name).join(' ou ');
+		const names = new Intl.ListFormat('pt-BR', { type: 'disjunction' }).format(COLLECTIONS.map((c) => c.name));
 		throw new Error(`diga a coleção: ${names} (veio: ${name ?? 'nada'}).`);
 	}
 	return collection;
