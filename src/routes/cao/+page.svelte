@@ -30,6 +30,7 @@
 	import SalaEntrada from '#lib/sala/ui/SalaEntrada.svelte';
 	import SalaEspera from '#lib/sala/ui/SalaEspera.svelte';
 	import SalaMembros from '#lib/sala/ui/SalaMembros.svelte';
+	import SalaTrocarJogo from '#lib/sala/ui/SalaTrocarJogo.svelte';
 	import { pageTitle } from '#lib/site.ts';
 	import type { ScoreEntry } from '#lib/types.ts';
 	import { joinNames } from '#lib/utils/format.ts';
@@ -517,6 +518,7 @@
 					{#if isHost}
 						{@render roundsPicker()}
 						{@render startButton('Jogar de novo')}
+						<SalaTrocarJogo {session} />
 					{:else}
 						<p class="lead">Esperando {hostName} começar outra.</p>
 					{/if}

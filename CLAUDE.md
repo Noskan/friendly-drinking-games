@@ -118,7 +118,7 @@ src/
       client.svelte.ts        # SalaClient: conexão da página com a sala (runes)
       session.svelte.ts       # SalaSession: conexão, criar/entrar, nome, erros, avisos, link, tela acesa (só do site)
       ui/                     # telas comuns de sala: SalaEntrada, SalaEspera, SalaMembros, SalaAviso,
-                              #   SalaAnfitriaoFora, SalaAguardando (só do site)
+                              #   SalaAnfitriaoFora, SalaAguardando, SalaTrocarJogo (só do site)
     games/
       index.ts                # REGISTRO CENTRAL de jogos (a home lê daqui)
       previews.ts             # prévia de cada jogo na home (só a home importa; jogo sem prévia quebra o check)
@@ -304,9 +304,9 @@ Jogo em que cada um joga no próprio celular, com o estado no servidor. Modelo: 
 4. **Página**: crie uma `SalaSession` (`#lib/sala/session.svelte.ts`) na inicialização do componente e chame
    `session.mount()` no `onMount`. Ela cuida da conexão, do link no hash (`<rota>/#CÓDIGO`) e da tela acesa.
    As telas de sala vêm de `#lib/sala/ui/` (`SalaEntrada` com o card de abertura, `SalaEspera`,
-   `SalaAguardando`, `SalaMembros`, `SalaAviso`, `SalaAnfitriaoFora`); nunca as reescreva na página. A página
+   `SalaAguardando`, `SalaMembros`, `SalaAviso`, `SalaAnfitriaoFora`, `SalaTrocarJogo`); nunca as reescreva na página. A página
    troca `session.screen === 'jogo' | 'fim'` pelas telas do jogo, lidas de `session.view` (visão do módulo).
-   Ações: `session.send(action)`; começar: `session.start(settings?)`.
+   Ações: `session.send(action)`; começar: `session.start(settings?)`; trocar de jogo na mesma sala: `SalaTrocarJogo` (já incluído na `SalaEspera`, e montado na tela `fim`).
 5. **Registro** em `src/lib/games/index.ts` e **prévia da home**, como os outros jogos (passos 3 e 4 de
    "Como adicionar um jogo novo").
 

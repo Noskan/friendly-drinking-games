@@ -59,11 +59,16 @@ export interface RoomState {
 	/** Na ordem de entrada. */
 	members: Member[];
 	game: unknown | null;
-	/** O que o jogo leva de uma partida para a próxima na mesma sala. */
+	/** O que o jogo atual leva de uma partida para a próxima na mesma sala. */
 	carry: unknown;
+	/** Histórico guardado por jogo para quando a sala troca de jogo e volta depois. */
+	carries: Partial<Record<RoomGameId, unknown>>;
 	settings: unknown;
 	lastActivity: number;
 }
+
+/** Registro dos módulos de jogo conhecidos pelo servidor (ou pelos testes). */
+export type RoomModules = Partial<Record<RoomGameId, AnyGameModule>>;
 
 export type RoomEvent =
 	| { type: 'connect'; clientId: string }
@@ -92,6 +97,7 @@ export function createRoom(code: string, module: AnyGameModule, creatorClientId:
 		members: [],
 		game: null,
 		carry: undefined,
+		carries: {},
 		settings: module.defaultSettings(),
 		lastActivity: now
 	};
@@ -193,6 +199,7 @@ function handleMessage(
 	clientId: string,
 	msg: ClientMessage,
 	module: AnyGameModule,
+	modules: RoomModules,
 	ctx: ModuleCtx
 ): RoomResult {
 	if (msg.t === 'join') return join({ ...state, lastActivity: ctx.now }, clientId, msg.name, msg.reclaim, ctx.rng);
@@ -246,6 +253,25 @@ function handleMessage(
 			return ok({ ...s, carry });
 		}
 
+		case 'switch': {
+			if (!isHost || s.stage === 'playing' || msg.gameId === s.gameId) return fail(state, 'invalid');
+			const nextModule = modules[msg.gameId];
+			if (!nextModule) return fail(state, 'invalid');
+			const carries: Partial<Record<RoomGameId, unknown>> = { ...s.carries };
+			if (s.carry !== undefined) carries[s.gameId] = s.carry;
+			const members = s.members.map((m) => (m.waiting ? { ...m, waiting: false } : m));
+			return ok({
+				...s,
+				gameId: msg.gameId,
+				stage: 'lobby',
+				members,
+				game: null,
+				carry: carries[msg.gameId],
+				carries,
+				settings: nextModule.defaultSettings()
+			});
+		}
+
 		case 'game': {
 			if (s.stage !== 'playing') return fail(state, 'invalid');
 			const action = module.parseAction(msg.action);
@@ -257,7 +283,9 @@ function handleMessage(
 	}
 }
 
-export function reduceRoom(state: RoomState, event: RoomEvent, module: AnyGameModule, ctx: ModuleCtx): RoomResult {
+export function reduceRoom(state: RoomState, event: RoomEvent, modules: RoomModules, ctx: ModuleCtx): RoomResult {
+	const module = modules[state.gameId];
+	if (!module) return fail(state, 'invalid');
 	switch (event.type) {
 		case 'connect': {
 			const gone = state.gone.find((g) => g.clientId === event.clientId);
@@ -270,7 +298,7 @@ export function reduceRoom(state: RoomState, event: RoomEvent, module: AnyGameMo
 		case 'disconnect':
 			return ok(setConnected(state, event.clientId, false));
 		case 'message':
-			return handleMessage(state, event.clientId, event.msg, module, ctx);
+			return handleMessage(state, event.clientId, event.msg, module, modules, ctx);
 	}
 }
 
@@ -350,6 +378,7 @@ export function parseRoom(raw: string | null | undefined): RoomState | null {
 		!data.gone.every(isGone) ||
 		!Array.isArray(data.members) ||
 		!data.members.every(isMember) ||
+		!isRecord(data.carries) ||
 		typeof data.lastActivity !== 'number'
 	) {
 		return null;
@@ -365,6 +394,7 @@ export function parseRoom(raw: string | null | undefined): RoomState | null {
 		members: data.members,
 		game: data.game ?? null,
 		carry: data.carry,
+		carries: data.carries as Partial<Record<RoomGameId, unknown>>,
 		settings: data.settings,
 		lastActivity: data.lastActivity
 	};
