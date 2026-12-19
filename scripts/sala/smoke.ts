@@ -136,6 +136,13 @@ async function main() {
 	carla.close();
 	ok('tirada desconectada: ao voltar recebe removed');
 
+	ana.send({ t: 'finish' });
+	await ana.state('partida encerrada', (s) => s.stage === 'ended');
+	ana.send({ t: 'switch', gameId: 'paleta' });
+	await ana.state('trocou para o Paleta', (s) => s.gameId === 'paleta' && s.stage === 'lobby' && s.members.length === 2);
+	await beto2.state('Beto viu troca para o Paleta', (s) => s.gameId === 'paleta' && s.stage === 'lobby');
+	ok('anfitriã trocou de jogo mantendo a mesma sala');
+
 	ana.close();
 	beto2.close();
 

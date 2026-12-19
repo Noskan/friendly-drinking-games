@@ -1,14 +1,14 @@
 // Mensagens trocadas entre o site e o servidor de salas. Site e servidor têm deploys separados:
 // qualquer mudança incompatível aqui (ou no formato do estado salvo da sala) sobe PROTOCOL_VERSION.
 
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 /** Nome da "party" no PartyServer: o Worker atende em /parties/sala/<CÓDIGO>. */
 export const ROOM_PARTY = 'sala';
 export const MAX_MEMBERS = 12;
 /** Tamanho máximo de um nome (o cadastro de jogadores usa o mesmo limite). */
 export const MAX_NAME_LENGTH = 20;
 
-const ROOM_GAME_IDS = ['chutometro', 'impostor', 'paleta', 'sintonia', 'cao', 'meia-palavra', 'quem-da-roda'] as const;
+export const ROOM_GAME_IDS = ['chutometro', 'impostor', 'paleta', 'sintonia', 'cao', 'meia-palavra', 'quem-da-roda'] as const;
 /** Jogos que rodam em sala no servidor. */
 export type RoomGameId = (typeof ROOM_GAME_IDS)[number];
 
@@ -22,6 +22,7 @@ export type ClientMessage =
 	| { t: 'remove'; memberId: string }
 	| { t: 'settings'; settings: unknown }
 	| { t: 'carry'; carry: unknown }
+	| { t: 'switch'; gameId: RoomGameId }
 	| { t: 'game'; action: unknown };
 
 export type RoomErrorCode =
@@ -106,6 +107,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
 			return { t: 'settings', settings: data.settings };
 		case 'carry':
 			return { t: 'carry', carry: data.carry };
+		case 'switch':
+			return isRoomGameId(data.gameId) ? { t: 'switch', gameId: data.gameId } : null;
 		case 'game':
 			return { t: 'game', action: data.action };
 		default:
