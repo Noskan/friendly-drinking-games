@@ -142,9 +142,13 @@
 		return `${entry.name} chutou ${formatValue(entry.guess, unit)} e errou por ${formatValue(entry.distance ?? 0, unit)}`;
 	}
 
+	function livesOf(id: string): number {
+		return view?.players.find((p) => p.id === id)?.lives ?? 0;
+	}
+
 	function lossText(entry: RoundEntry): string {
 		if (!entry.lostLife) return '';
-		const lives = view?.players.find((p) => p.id === entry.id)?.lives ?? 0;
+		const lives = livesOf(entry.id);
 		if (lives === 0) return 'Tá fora!';
 		return `Perdeu 1 vida. ${lives === 1 ? 'Resta 1.' : `Restam ${lives}.`}`;
 	}
@@ -295,6 +299,7 @@
 				{@const result = view.result}
 				{@const nailed = result.entries.filter((e) => e.distance === 0).map((e) => e.name)}
 				{@const silent = result.entries.filter((e) => e.guess === null && e.lostLife).map((e) => e.name)}
+				{@const gone = result.entries.filter((e) => e.lostLife && livesOf(e.id) === 0).map((e) => e.name)}
 				<section class="flow">
 					<SalaAnfitriaoFora {session} />
 					{@render questionCard(view)}
@@ -326,6 +331,11 @@
 								{joinNames(silent)}
 								{silent.length === 1 ? 'não chutou e perdeu 1 vida.' : 'não chutaram e perderam 1 vida cada.'}
 							</p>
+						</Card>
+					{/if}
+					{#if gone.length > 0}
+						<Card color="orange" padding="md">
+							<p class="strong">{joinNames(gone)} {gone.length === 1 ? 'tá' : 'tão'} fora!</p>
 						</Card>
 					{/if}
 					{#if result.losers.length === 0}
