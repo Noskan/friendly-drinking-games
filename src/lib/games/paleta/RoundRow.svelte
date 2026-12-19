@@ -5,7 +5,7 @@
 	import type { PaletaModeId, Rgb8 } from './types.ts';
 
 	// Linha do resumo: número da rodada, a cor certa e a sua em miniatura, nome da figura e, no fim, a nota
-	// (sozinho) ou a posição (sala). É um botão que abre a rodada maior.
+	// (na sala, com a posição antes). É um botão que abre a rodada maior.
 	interface Props {
 		mode: PaletaModeId;
 		number: number;
@@ -80,16 +80,32 @@
 		}
 	}
 
+	/* Nome comprido ("Costa do Marfim") quebra a linha em vez de ser cortado. */
 	.row-label {
-		overflow: hidden;
 		font-weight: 500;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		line-height: 1.2;
+		overflow-wrap: anywhere;
 	}
 
 	.row-number {
 		min-width: 1.5rem;
 		font-weight: 700;
+	}
+
+	/* Celular estreito: a linha aperta para o nome quebrar entre palavras, não no meio delas. */
+	@media (max-width: 22.5rem) {
+		.row {
+			gap: var(--space-2);
+			padding-inline: var(--space-2);
+		}
+
+		.row-number {
+			min-width: 1.25rem;
+		}
+
+		.row-label {
+			font-size: var(--text-sm);
+		}
 	}
 
 	/* Par em miniatura: a cor de fundo vira a linha de 2px entre as duas. */

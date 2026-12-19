@@ -1,11 +1,12 @@
-// SVGs dos modos de figura do Paleta (escudos e marcas). As pastas `escudos/` e `marcas/` são geradas por
-// `npm run escudos:processar` e `npm run marcas:processar`; não edite os JSONs nem os SVGs à mão.
+// SVGs dos modos de figura do Paleta. As pastas `escudos/`, `marcas/` e `bandeiras/` são geradas por
+// `npm run <coleção>:processar`; não edite os JSONs nem os SVGs à mão.
+import rawBandeiras from './bandeiras/bandeiras.json';
 import rawEscudos from './escudos/escudos.json';
 import rawMarcas from './marcas/marcas.json';
 import { validateFiguras, type FiguraCollection } from './validarFiguras.ts';
 
 /** SVGs carregados sob demanda, para o modo não baixar a coleção inteira de uma vez. */
-const svgLoaders = import.meta.glob<string>(['./escudos/*.svg', './marcas/*.svg'], {
+const svgLoaders = import.meta.glob<string>(['./escudos/*.svg', './marcas/*.svg', './bandeiras/*.svg'], {
 	query: '?raw',
 	import: 'default'
 });
@@ -20,6 +21,7 @@ function idsWithSvg(collection: FiguraCollection): string[] {
 
 validateFiguras('escudos', rawEscudos, idsWithSvg('escudos'));
 validateFiguras('marcas', rawMarcas, idsWithSvg('marcas'));
+validateFiguras('bandeiras', rawBandeiras, idsWithSvg('bandeiras'));
 
 /** Texto do SVG da figura, para pôr inline e pintar com `color`. */
 export function loadFiguraSvg(collection: FiguraCollection, id: string): Promise<string> {

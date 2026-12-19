@@ -19,3 +19,11 @@ test('hex maiúsculo', () =>
 	assert.throws(() => validateFiguras('escudos', [{ ...inter, target: '#E30613' }], ['internacional'])));
 
 test('sem SVG', () => assert.throws(() => validateFiguras('escudos', [inter], []), /sem SVG/));
+
+test('mesmo grupo: mesmo nome', () => {
+	const verde: Figura = { ...inter, id: 'brasil-verde', name: 'Brasil', group: 'brasil' };
+	const azul: Figura = { ...verde, id: 'brasil-azul' };
+	const ids = ['brasil-verde', 'brasil-azul'];
+	assert.equal(validateFiguras('bandeiras', [verde, azul], ids).length, 2);
+	assert.throws(() => validateFiguras('bandeiras', [verde, { ...azul, name: 'Brazil' }], ids), /grupo brasil/);
+});

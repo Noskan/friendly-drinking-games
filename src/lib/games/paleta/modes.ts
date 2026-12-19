@@ -2,7 +2,7 @@
 // limite de rodadas. Barras, travar, nota, resultado, resumo e relógio são comuns a todos.
 // Sem JSON: o servidor importa este arquivo; as listas das figuras entram por `createModes` (o site monta os
 // modos em `catalog.ts`).
-import { shuffle, type Rng } from '#lib/utils/random.ts';
+import { randomInt, shuffle, type Rng } from '#lib/utils/random.ts';
 import { hexToRgb8, hsvToRgb8 } from './color.ts';
 import type { Figura, FiguraCollection } from './validarFiguras.ts';
 import type { FiguraItem, Hsv, ModeTimings, PaletaModeId, PaletaModeLogic, PaletaRound } from './types.ts';
@@ -44,12 +44,13 @@ export const classicMode: PaletaModeLogic = {
 };
 
 /** O que o sorteio usa de cada figura. */
-export type FiguraEntry = Pick<Figura, 'id' | 'name' | 'target'>;
+export type FiguraEntry = Pick<Figura, 'id' | 'name' | 'group' | 'target'>;
 
 /** Listas das figuras de cada coleção (dos JSONs gerados pelos scripts). */
 export interface PaletaFiguras {
 	escudos: readonly FiguraEntry[];
 	marcas: readonly FiguraEntry[];
+	bandeiras: readonly FiguraEntry[];
 }
 
 interface FigurasModeOptions {
@@ -60,18 +61,34 @@ interface FigurasModeOptions {
 	figuras: readonly FiguraEntry[];
 }
 
+/** Figuras juntas por grupo, na ordem da lista. Figura sem grupo fica sozinha. */
+function groupFiguras(figuras: readonly FiguraEntry[]): FiguraEntry[][] {
+	const groups = new Map<string, FiguraEntry[]>();
+	for (const figura of figuras) {
+		const key = figura.group ?? figura.id;
+		const group = groups.get(key);
+		if (group) group.push(figura);
+		else groups.set(key, [figura]);
+	}
+	return [...groups.values()];
+}
+
 /**
- * Modo de figura (escudos, marcas): cada rodada é uma figura da lista, sem repetir, e a cor-alvo é a da
- * região vazada.
+ * Modo de figura (escudos, marcas, bandeiras): cada rodada é uma figura da lista e a cor-alvo é a da região
+ * vazada. O sorteio é por grupo, sem repetir, e depois por uma figura dele: um país sai uma vez por partida,
+ * com a mesma chance tendo uma cor ou três.
  * Não tem memorização: o jogador pinta de cabeça.
  */
 export function createFigurasMode({ collection, figuras, ...info }: FigurasModeOptions): PaletaModeLogic {
+	const groups = groupFiguras(figuras);
 	return {
 		...info,
-		maxRounds: Math.min(MAX_ROUNDS, figuras.length),
+		maxRounds: Math.min(MAX_ROUNDS, groups.length),
 		timings: { ...CLASSIC_TIMINGS, showMs: 0 },
 		draw(rounds, rng) {
-			const picked = shuffle(figuras, rng).slice(0, rounds);
+			const picked = shuffle(groups, rng)
+				.slice(0, rounds)
+				.map((group) => group[randomInt(group.length, rng)] as FiguraEntry);
 			const drawn = picked.map((figura): PaletaRound => {
 				const item: FiguraItem = { collection, id: figura.id };
 				return { target: hexToRgb8(figura.target), item, label: figura.name };
@@ -81,7 +98,7 @@ export function createFigurasMode({ collection, figuras, ...info }: FigurasModeO
 	};
 }
 
-/** Todos os modos, na ordem da tela de escolha: Clássico, Brasileirão (escudos da Série A) e Marcas. */
+/** Todos os modos, na ordem da tela de escolha: Clássico, Brasileirão (escudos da Série A), Marcas e Bandeiras. */
 export function createModes(figuras: PaletaFiguras): readonly PaletaModeLogic[] {
 	return [
 		classicMode,
@@ -98,6 +115,13 @@ export function createModes(figuras: PaletaFiguras): readonly PaletaModeLogic[] 
 			blurb: 'Pinte o logo com a cor da marca, de cabeça.',
 			collection: 'marcas',
 			figuras: figuras.marcas
+		}),
+		createFigurasMode({
+			id: 'bandeiras',
+			name: 'Bandeiras',
+			blurb: 'Pinte a cor que falta na bandeira, de cabeça.',
+			collection: 'bandeiras',
+			figuras: figuras.bandeiras
 		})
 	];
 }

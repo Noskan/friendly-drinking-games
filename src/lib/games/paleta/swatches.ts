@@ -22,13 +22,15 @@ export interface SwatchProps {
 export const SWATCHES = {
 	classico: ClassicSwatch,
 	brasileirao: FiguraSwatch,
-	marcas: FiguraSwatch
+	marcas: FiguraSwatch,
+	bandeiras: FiguraSwatch
 } satisfies Record<PaletaModeId, Component<SwatchProps>>;
 
 /** Modos que baixam o desenho de cada rodada: começa assim que se sabe o que vem. */
 const PRELOADERS: Partial<Record<PaletaModeId, (items: readonly unknown[]) => void>> = {
 	brasileirao: preloadFiguras,
-	marcas: preloadFiguras
+	marcas: preloadFiguras,
+	bandeiras: preloadFiguras
 };
 
 export function preloadItems(mode: PaletaModeId, items: readonly unknown[]): void {

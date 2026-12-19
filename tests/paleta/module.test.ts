@@ -24,6 +24,12 @@ const FIGURAS: PaletaFiguras = {
 		{ id: 'um', name: 'Um', target: '#e0a010' },
 		{ id: 'dois', name: 'Dois', target: '#8020a0' },
 		{ id: 'tres', name: 'Três', target: '#20a0a0' }
+	],
+	bandeiras: [
+		{ id: 'norte-azul', name: 'Norte', group: 'norte', target: '#1040c0' },
+		{ id: 'norte-verde', name: 'Norte', group: 'norte', target: '#108040' },
+		{ id: 'sul-azul', name: 'Sul', group: 'sul', target: '#2050d0' },
+		{ id: 'leste-vermelho', name: 'Leste', group: 'leste', target: '#d01020' }
 	]
 };
 
@@ -35,7 +41,15 @@ const PLAYERS = [
 	{ id: 'b', name: 'Beto' },
 	{ id: 'c', name: 'Caio' }
 ];
-const CLASSIC: PaletaSalaSettings = { mode: 'classico', rounds: 3, showMs: 5000, adjustMs: 10000 };
+const CLASSIC: PaletaSalaSettings = {
+	mode: 'classico',
+	rounds: 3,
+	showMs: 5000,
+	adjustMs: 10000,
+	resultMs: 8000,
+	manual: false
+};
+const MANUAL: PaletaSalaSettings = { ...CLASSIC, manual: true };
 
 // Clássico começando em 1000: contagem até 5000, memorização até 10000, pintar até 20000 (prazo).
 const start = (settings: PaletaSalaSettings = CLASSIC): PaletaSalaState =>
@@ -45,6 +59,7 @@ const RED: Hsv = { h: 0, s: 1, v: 1 };
 const BLUE: Hsv = { h: 240, s: 1, v: 1 };
 const lock = (guess: Hsv = RED, round = 0): PaletaSalaAction => ({ type: 'lock', round, guess });
 const close = (round = 0): PaletaSalaAction => ({ type: 'close', round });
+const next = (round = 0): PaletaSalaAction => ({ type: 'next', round });
 
 function act(s: PaletaSalaState, id: string, action: PaletaSalaAction, now: number): PaletaSalaState {
 	const r = mod.act(s, by(id), action, ctx(now));
@@ -80,9 +95,9 @@ test('paleta é jogo de sala, de 2 a 12 pessoas', () => {
 	assert.equal(mod.maxPlayers, 12);
 });
 
-test('settings padrão: Clássico, 5 rodadas, memorizar 5s e pintar 10s, e passam na validação', () => {
+test('settings padrão: Clássico, 5 rodadas, memorizar 5s, pintar 10s e revisão de 8s, e passam na validação', () => {
 	const settings = mod.defaultSettings();
-	assert.deepEqual(settings, { mode: 'classico', rounds: 5, showMs: 5000, adjustMs: 10000 });
+	assert.deepEqual(settings, { ...CLASSIC, rounds: 5 });
 	assert.deepEqual(mod.parseSettings(settings), settings);
 });
 
@@ -91,6 +106,8 @@ test('parseSettings aceita as pontas das faixas', () => {
 		{ ...CLASSIC, rounds: 10 },
 		{ ...CLASSIC, showMs: 1000, adjustMs: 3000 },
 		{ ...CLASSIC, showMs: 10000, adjustMs: 30000 },
+		{ ...CLASSIC, resultMs: 3000 },
+		{ ...CLASSIC, resultMs: 30000, manual: true },
 		{ ...CLASSIC, mode: 'brasileirao' }
 	]) {
 		assert.deepEqual(mod.parseSettings(ok), ok);
@@ -111,6 +128,13 @@ test('parseSettings recusa o que está fora das faixas ou do formato', () => {
 		{ ...CLASSIC, showMs: 11000 },
 		{ ...CLASSIC, adjustMs: 2000 },
 		{ ...CLASSIC, adjustMs: 31000 },
+		{ ...CLASSIC, resultMs: 2000 },
+		{ ...CLASSIC, resultMs: 31000 },
+		{ ...CLASSIC, resultMs: 8500 },
+		{ ...CLASSIC, manual: 1 },
+		{ ...CLASSIC, manual: undefined },
+		// Escolhas de uma página antiga, sem o ritmo.
+		{ mode: 'classico', rounds: 3, showMs: 5000, adjustMs: 10000 },
 		{ ...CLASSIC, mode: 'xadrez' },
 		{ ...CLASSIC, mode: 'toString' },
 		{ ...CLASSIC, extra: 1 },
@@ -124,7 +148,8 @@ test('parseSettings recusa o que está fora das faixas ou do formato', () => {
 	}
 });
 
-test('parseAction aceita lock e close e descarta campos a mais', () => {
+test('parseAction aceita lock, close e next e descarta campos a mais', () => {
+	assert.deepEqual(mod.parseAction({ ...next(1), extra: 1 }), next(1));
 	assert.deepEqual(mod.parseAction({ ...lock(), extra: 1 }), lock());
 	assert.deepEqual(mod.parseAction({ ...close(2), extra: 1 }), close(2));
 });
@@ -138,6 +163,8 @@ test('parseAction recusa formato errado', () => {
 		{ type: 'lock', round: 0, guess: { h: 1, s: 1 } },
 		{ type: 'lock', round: 0, guess: { h: '1', s: 1, v: 1 } },
 		{ type: 'close', round: '0' },
+		{ type: 'next' },
+		{ type: 'next', round: null },
 		{ type: 'reveal', round: 0 },
 		null,
 		'lock'
@@ -179,6 +206,17 @@ test('start em modo de figura: item e nome em cada rodada, sem memorização', (
 	act(s, 'a', close(), 16500);
 });
 
+test('start em Bandeiras: um país por rodada, e a visão aberta não entrega a cor', () => {
+	const settings = mod.parseSettings({ ...CLASSIC, mode: 'bandeiras' });
+	assert.deepEqual(settings, { ...CLASSIC, mode: 'bandeiras' });
+	assert.equal(mod.parseSettings({ ...CLASSIC, mode: 'bandeiras', rounds: 4 }), null);
+	const s = start({ ...CLASSIC, mode: 'bandeiras' });
+	assert.deepEqual(s.plan.map((r) => r.label).sort(), ['Leste', 'Norte', 'Sul']);
+	const open = mod.view(s, by('a')).open;
+	assert.equal(open?.target, null);
+	assert.equal(open?.label, s.plan[0]?.label);
+});
+
 test('lock vale a partir de 1s antes do pintar e guarda a cor como a nota compara', () => {
 	const s = start();
 	refused(s, 'a', lock(), 8999);
@@ -215,6 +253,93 @@ test('todos travaram: a rodada fecha na hora e a próxima começa 8s depois', ()
 	// Ação atrasada da rodada que fechou não conta na nova.
 	refused(s, 'a', lock(RED, 0), 12100);
 	refused(s, 'a', close(0), 12100);
+});
+
+test('o tempo de revisão escolhido vale: a próxima rodada começa quando ele acaba', () => {
+	const s = lockAll(start({ ...CLASSIC, resultMs: 20000 }), 0, 12000);
+	const view = mod.view(s, by('a'));
+	assert.equal(view.resultMs, 20000);
+	assert.equal(view.closed[0]?.nextAt, 32000);
+	assert.equal(view.open?.startsAt, 32000);
+});
+
+test('com o tempo, ninguém passa a rodada', () => {
+	const s = lockAll(start(), 0, 12000);
+	refused(s, 'a', next(), 12500);
+	refused(s, 'a', next(), 90000);
+});
+
+test('na mão: o resultado espera, nada se joga, e a rodada seguinte começa quando o anfitrião passa', () => {
+	const s = lockAll(start(MANUAL), 0, 12000);
+	const waiting = mod.view(s, by('b'));
+	assert.equal(waiting.manual, true);
+	assert.equal(waiting.open, null);
+	assert.equal(waiting.totals, null);
+	assert.equal(waiting.closed[0]?.nextAt, null);
+	assert.equal(mod.isOver(s), false);
+	// Ninguém joga a rodada que ainda não começou.
+	refused(s, 'a', lock(RED, 1), 600000);
+	refused(s, 'a', close(1), 600000);
+
+	const passed = act(s, 'a', next(), 60000);
+	assert.equal(mod.view(passed, by('b')).closed[0]?.nextAt, 60000);
+	assert.equal(mod.view(passed, by('b')).open?.startsAt, 60000);
+	refused(passed, 'a', lock(RED, 1), 60000 + 7999);
+	act(passed, 'a', lock(RED, 1), 60000 + 8000);
+	assert.deepEqual(JSON.parse(JSON.stringify(s)), s);
+});
+
+test('na mão: um toque repetido ou atrasado não passa outra rodada', () => {
+	let s = start(MANUAL);
+	refused(s, 'a', next(), 12000);
+	refused(s, 'a', next(-1), 12000);
+	s = act(lockAll(s, 0, 12000), 'a', next(), 20000);
+	refused(s, 'a', next(), 20001);
+	s = lockAll(s, 1, 31000);
+	refused(s, 'a', next(0), 32000);
+	refused(s, 'a', next(2), 32000);
+	act(s, 'a', next(1), 32000);
+});
+
+test('na mão: outro jogador só passa 30s depois de a rodada fechar; quem não joga, nunca', () => {
+	const s = lockAll(start(MANUAL), 0, 12000);
+	refused(s, 'b', next(), 41999);
+	assert.equal(act(s, 'b', next(), 42000).closed[0]?.nextAt, 42000);
+	refused(s, 'z', next(), 90000);
+	refused(mod.leave(s, 'b'), 'b', next(), 90000);
+});
+
+test('na mão: a última rodada só acaba a partida quando alguém passa', () => {
+	let s = start(MANUAL);
+	for (const [round, at] of [12000, 32000, 52000].entries()) {
+		s = lockAll(s, round, at);
+		if (round < 2) s = act(s, 'a', next(round), at + 5000);
+	}
+	assert.equal(mod.isOver(s), false);
+	const waiting = mod.view(s, by('a'));
+	assert.equal(waiting.open, null);
+	assert.equal(waiting.totals, null);
+	assert.ok(waiting.closed.every((c) => c.results.every((r) => r.score === null)));
+
+	const over = act(s, 'a', next(2), 60000);
+	assert.equal(mod.isOver(over), true);
+	assert.equal(mod.view(over, by('a')).totals?.length, 3);
+	refused(over, 'a', next(2), 60001);
+
+	// O anfitrião saiu de vez: quem assume passa na hora.
+	const orphan = mod.leave(s, 'a');
+	assert.equal(mod.isOver(orphan), false);
+	const taken = mod.act(orphan, { id: 'b', isHost: true }, next(2), ctx(52100));
+	assert.ok(taken.ok && mod.isOver(taken.state));
+});
+
+test('na mão: encerrar durante o resultado acaba a partida na hora', () => {
+	const s = mod.finish(lockAll(start(MANUAL), 0, 12000));
+	assert.equal(mod.isOver(s), true);
+	const view = mod.view(s, by('a'));
+	assert.equal(view.totals?.length, 3);
+	assert.equal(view.open, null);
+	refused(s, 'a', next(), 13000);
 });
 
 test('close só depois do prazo com folga; quem não travou fica com a posição inicial das barras', () => {
@@ -351,12 +476,22 @@ test('nenhuma nota na visão durante a partida', () => {
 	const s = lockAll(start(), 0, 12000);
 	const view = mod.view(s, by('a'));
 	assert.equal(view.totals, null);
-	assert.ok(!JSON.stringify(view).includes('score'));
+	assert.deepEqual(
+		view.closed[0]?.results.map((r) => r.score),
+		[null, null, null]
+	);
 });
 
-test('no fim, a visão tem totais mas nenhuma nota por rodada', () => {
-	const view = mod.view(playAll(), by('a'));
-	assert.ok(!JSON.stringify(view.closed).includes('score'));
+test('no fim, cada rodada traz a nota de todos, e elas somam o total', () => {
+	const s = playAll();
+	const view = mod.view(s, by('a'));
+	for (const round of view.closed) {
+		for (const r of round.results) assert.equal(r.score, scoreColors(round.target, r.guess));
+	}
+	for (const total of view.totals ?? []) {
+		const sum = view.closed.reduce((n, c) => n + (c.results.find((r) => r.id === total.id)?.score ?? 0), 0);
+		assert.equal(sum, total.score);
+	}
 });
 
 test('quem só olha recebe me null', () => {

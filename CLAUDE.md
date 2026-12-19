@@ -42,9 +42,12 @@ Testes de funções puras rodam direto no Node 24 (`node --test`, sem dependênc
 (`tests/paleta/`), `npm run previews:test` (`tests/previews/`, roteiros das prévias da home) e
 `npm run escudos:test` (`scripts/escudos/`). Ficam fora de `src/` porque o
 `svelte-check` não tem os tipos do Node. Figuras do Paleta (SVGs do Wikimedia Commons), mesmo código para as
-duas coleções: `npm run escudos:baixar` e `escudos:processar` (fonte em `scripts/escudos/fontes.json`);
-`npm run marcas:baixar` e `marcas:processar` (fonte em `scripts/marcas/fontes.json`). Em `fontes.json`, `tones`
-são os hex do SVG que viram a região vazada e `target` é o gabarito, quando a cor do arquivo não é a oficial.
+três coleções: `npm run escudos:baixar` e `escudos:processar` (fonte em `scripts/escudos/fontes.json`);
+`npm run marcas:baixar` e `marcas:processar` (fonte em `scripts/marcas/fontes.json`); `npm run bandeiras:baixar` e
+`bandeiras:processar` (fonte em `scripts/bandeiras/fontes.json`). Em `fontes.json`, `tones` são os hex do SVG que
+viram a região vazada e `target` é o gabarito, quando a cor do arquivo não é a oficial. Nas bandeiras, `variants`
+entra no lugar de `tones`: cada cor vira uma figura (`brasil-verde`) do mesmo `group`, e a partida sorteia o país e
+depois a cor.
 
 ## Regras obrigatórias
 
@@ -124,34 +127,38 @@ src/
         data.json             # perguntas
         logic.ts              # funções puras + validação do data.json
         game.svelte.ts        # classe QuizGame com o estado da partida (runes)
-      paleta/                 # modos Clássico (só sorteia cores), Brasileirão Série A (escudos) e Marcas (logos);
-                              #   joga em sala (cada um no seu celular) ou sozinho
+      paleta/                 # modos Clássico (só sorteia cores), Brasileirão Série A (escudos), Marcas (logos)
+                              #   e Bandeiras (uma cor sorteada por país); joga em sala (cada um no seu celular) ou sozinho
         types.ts              # cores, modos, estado/ações/visão da sala
         color.ts              # HSV/RGB/Lab, ΔE2000 e nota (0–1000)
         modes.ts              # modos (sorteio, tempos, limite de rodadas): createModes(figuras), sem JSON
         catalog.ts            # MODES com as figuras dos JSONs (site, testes e server/modules.ts)
         timeline.ts           # fases do jogo sozinho e calendário da sala (fase pela hora do servidor, avisos do celular)
         module.ts             # createPaletaModule(figuras): GameModule do modo sala
-        text.ts               # textos curtos da sala ("Faltam Beto e Lia")
+        text.ts               # textos curtos da sala ("Faltam Beto e Lia", escolhas do anfitrião)
         game.svelte.ts        # classe PaletaGame do modo sozinho (runes)
         PaletaSala.svelte     # modo sala
         PaletaSolo.svelte     # modo sozinho
-        ModePicker, PickerField, SettingsSummary, Countdown, TimerBar, MemorizeScreen, PaintScreen,
-        ResultPair, RoundRow, RoundDialog, Mural (.svelte)  # peças de tela (Mural e SettingsSummary só na sala)
+        ModePicker, PickerField, CheckField, SettingsSummary, Countdown, TimerBar, MemorizeScreen, PaintScreen,
+        ResultPair, PositionCard, RoundRow, RoundDialog, Mural (.svelte)  # peças de tela (CheckField, PositionCard,
+                              #   Mural e SettingsSummary só na sala)
         swatches.ts           # SwatchProps, desenho de cada modo (SWATCHES) e pré-carga das figuras (só do site)
         ClassicSwatch.svelte  # desenho da cor do modo clássico
-        FiguraSwatch.svelte   # escudo ou logo inline com a região vazada pintada pela cor
+        FiguraSwatch.svelte   # escudo, logo ou bandeira inline com a região vazada pintada pela cor
         demo.ts               # prévia do modo na escolha: exemplo sorteado e vaivém da matiz
         ModeDemo.svelte       # prévia animada no card do modo escolhido (parada com movimento reduzido)
         figuras.ts            # carrega os SVGs das coleções sob demanda e valida os JSONs
         validarFiguras.ts     # tipos e validação das figuras (também usado pelos scripts)
         svgIds.ts             # sufixo por instância nos ids do SVG inline
+        viewBox.ts            # proporção do SVG (contorno das bandeiras)
         escudos/              # gerado por escudos:processar (não editar à mão): SVGs + escudos.json
         marcas/               # gerado por marcas:processar (não editar à mão): SVGs + marcas.json
+        bandeiras/            # gerado por bandeiras:processar (não editar à mão): SVGs + bandeiras.json
       chutometro/             # jogo de sala; perguntas do Se passou
         types.ts              # estado, ações e visão
         rules.ts              # quem perde, leitura do chute, régua, placar
         module.ts             # createChutometroModule(data): GameModule usado pelo servidor
+        regua.ts              # posições dos marcadores e rótulos da régua
         Regua.svelte          # régua da revelação
       impostor/               # dois modos: um celular só (passando) e sala (cada um no seu, votação no app)
         types.ts              # pares, estado do modo local e estado/ações/visão do modo sala
@@ -294,6 +301,9 @@ então:
   servidor confere a hora, com folga para as mensagens em trânsito, e é ele que fecha
 - Toda ação leva a rodada, e o registro do que o celular já mandou leva a partida (`startedAt`): "Jogar de novo"
   repete os números das rodadas
+- Espera sem prazo (o anfitrião passa as rodadas, `manual`): a hora em que a fase acaba fica `null` no estado
+  (`nextAt`) até a ação `next`. O módulo não sabe quem está conectado: depois de `HOST_AWAY_MS` ele aceita o toque
+  de qualquer jogador, e a tela só mostra o botão se o anfitrião tiver caído
 - `leave` e `finish` não recebem a hora: se alguém sai e todos os que restam já jogaram, quem fecha a rodada é o
   aviso dos celulares
 

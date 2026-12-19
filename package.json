@@ -24,6 +24,8 @@
 		"escudos:processar": "node scripts/escudos/processar.ts escudos",
 		"marcas:baixar": "node scripts/escudos/baixar.ts marcas",
 		"marcas:processar": "node scripts/escudos/processar.ts marcas",
+		"bandeiras:baixar": "node scripts/escudos/baixar.ts bandeiras",
+		"bandeiras:processar": "node scripts/escudos/processar.ts bandeiras",
 		"sala:test": "node --test tests/sala/*.test.ts tests/chutometro/*.test.ts tests/impostor/*.test.ts tests/paleta/module.test.ts tests/sintonia/*.test.ts tests/cao/*.test.ts",
 		"server:dev": "wrangler dev -c server/wrangler.jsonc --ip 0.0.0.0",
 		"server:check": "tsc -p server/tsconfig.json",

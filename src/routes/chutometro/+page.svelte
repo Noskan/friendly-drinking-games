@@ -131,16 +131,26 @@
 		session.start();
 	}
 
+	/** Linha de uma pessoa na rodada, para leitor de tela (na tela, quem mostra isso é a régua). */
 	function entryText(entry: RoundEntry, unit?: string): string {
+		return [guessText(entry, unit), lossText(entry)].filter(Boolean).join('. ');
+	}
+
+	function guessText(entry: RoundEntry, unit?: string): string {
 		if (entry.guess === null) return `${entry.name} não chutou`;
 		if (entry.distance === 0) return `${entry.name} cravou: ${formatValue(entry.guess, unit)}`;
 		return `${entry.name} chutou ${formatValue(entry.guess, unit)} e errou por ${formatValue(entry.distance ?? 0, unit)}`;
 	}
 
-	function entryColor(entry: RoundEntry): 'orange' | 'yellow' | 'white' {
-		if (!entry.lostLife) return 'white';
-		const player = view?.players.find((p) => p.id === entry.id);
-		return player && player.lives === 0 ? 'orange' : 'yellow';
+	function livesOf(id: string): number {
+		return view?.players.find((p) => p.id === id)?.lives ?? 0;
+	}
+
+	function lossText(entry: RoundEntry): string {
+		if (!entry.lostLife) return '';
+		const lives = livesOf(entry.id);
+		if (lives === 0) return 'Tá fora!';
+		return `Perdeu 1 vida. ${lives === 1 ? 'Resta 1.' : `Restam ${lives}.`}`;
 	}
 
 	const finalEntries = $derived<ScoreEntry[]>(view ? scoreEntries(view.players) : []);
@@ -258,7 +268,7 @@
 						<h3 id="sent-title">Já chutaram ({alive.length - missing.length}/{alive.length})</h3>
 						<ul class="rows">
 							{#each alive as player (player.id)}
-								<li class="row">
+								<li class={['row', { sent: player.sent }]}>
 									<span class="status" aria-hidden="true">{player.sent ? '✓' : '…'}</span>
 									<span class="name">{player.name}</span>
 									<span class="visually-hidden">{player.sent ? 'já chutou' : 'ainda não chutou'}</span>
@@ -287,6 +297,9 @@
 				</section>
 			{:else if screen === 'revelacao' && view && view.result}
 				{@const result = view.result}
+				{@const nailed = result.entries.filter((e) => e.distance === 0).map((e) => e.name)}
+				{@const silent = result.entries.filter((e) => e.guess === null && e.lostLife).map((e) => e.name)}
+				{@const gone = result.entries.filter((e) => e.lostLife && livesOf(e.id) === 0).map((e) => e.name)}
 				<section class="flow">
 					<SalaAnfitriaoFora {session} />
 					{@render questionCard(view)}
@@ -296,26 +309,35 @@
 					</Card>
 
 					{#if result.entries.some((e) => e.guess !== null)}
-						<Regua {result} unit={view.question.unit} />
+						<Regua {result} />
 					{/if}
 
-					<ol class="rows">
+					<ol class="visually-hidden">
 						{#each result.entries as entry (entry.id)}
-							<Card as="li" color={entryColor(entry)} padding="md">
-								<p class="entry">{entryText(entry, view.question.unit)}</p>
-								{#if entry.lostLife}
-									{@const player = view.players.find((p) => p.id === entry.id)}
-									<p class="strong">
-										{#if player && player.lives === 0}
-											Tá fora!
-										{:else if player}
-											Perdeu 1 vida. {player.lives === 1 ? 'Resta 1.' : `Restam ${player.lives}.`}
-										{/if}
-									</p>
-								{/if}
-							</Card>
+							<li>{entryText(entry, view.question.unit)}</li>
 						{/each}
 					</ol>
+					{#if nailed.length > 0}
+						<Card color="teal" padding="md">
+							<p class="strong">
+								{joinNames(nailed)} {nailed.length === 1 ? 'cravou' : 'cravaram'} a resposta!
+							</p>
+						</Card>
+					{/if}
+					<!-- Quem não chutou não aparece na régua: sem isto, perderia vida sem explicação na tela. -->
+					{#if silent.length > 0}
+						<Card color="orange" padding="md">
+							<p class="strong">
+								{joinNames(silent)}
+								{silent.length === 1 ? 'não chutou e perdeu 1 vida.' : 'não chutaram e perderam 1 vida cada.'}
+							</p>
+						</Card>
+					{/if}
+					{#if gone.length > 0}
+						<Card color="orange" padding="md">
+							<p class="strong">{joinNames(gone)} {gone.length === 1 ? 'tá' : 'tão'} fora!</p>
+						</Card>
+					{/if}
 					{#if result.losers.length === 0}
 						<Card color="yellow" padding="md">
 							<p class="strong">Empatou geral. Ninguém perde vida.</p>
@@ -386,6 +408,7 @@
 
 	.strong {
 		font-weight: 700;
+		overflow-wrap: anywhere;
 	}
 
 	.hint {
@@ -473,6 +496,11 @@
 		border-radius: var(--radius);
 	}
 
+	/* Já chutou: verde, para quem falta (branco) saltar aos olhos. */
+	.row.sent {
+		background: var(--teal);
+	}
+
 	.name {
 		flex: 1;
 		min-width: 0;
@@ -486,11 +514,6 @@
 		width: 1.25rem;
 		font-weight: 700;
 		text-align: center;
-	}
-
-	.entry {
-		font-weight: 500;
-		overflow-wrap: anywhere;
 	}
 
 	/* Fica grudado no rodapé para a ação estar sempre ao alcance. */
