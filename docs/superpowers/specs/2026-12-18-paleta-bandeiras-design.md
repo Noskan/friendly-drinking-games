@@ -64,7 +64,7 @@ Critérios:
 - Coleção nova `bandeiras` (`scripts/bandeiras/`, `src/lib/games/paleta/bandeiras/`) e scripts
   `bandeiras:baixar` e `bandeiras:processar`.
 - `createFigurasMode` sorteia por `group`; figura sem `group` é o próprio grupo. O máximo de rodadas conta países.
-- `PROTOCOL_VERSION` sobe para 2: página aberta antes da publicação não conhece o modo e quebraria na sala. Sala
+- `PROTOCOL_VERSION` sobe para 3 (2 é do resultado novo do Paleta): página aberta antes da publicação não conhece o modo e quebraria na sala. Sala
   aberta na hora da publicação cai, e a página antiga recebe "O site atualizou. Recarregue a página."
 - Testes: país não repete, toda cor pode sair, validação de `variants` e `group`, partida em sala no modo novo.
 - `CLAUDE.md` atualizado com a coleção e os scripts.

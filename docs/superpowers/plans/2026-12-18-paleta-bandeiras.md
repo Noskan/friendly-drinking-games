@@ -43,18 +43,18 @@ figura de cada. O desenho continua no `FiguraSwatch`, com contorno na proporçã
   `{ id, name, group?, tones, target? }`.
 - `normalizeSvg` embute o esticamento da raiz com `preserveAspectRatio="none"`.
 
-- [ ] Testes: `variants` vira uma figura por cor (`brasil-verde`, grupo `brasil`); fonte comum vira ela mesma, sem
+- [x] Testes: `variants` vira uma figura por cor (`brasil-verde`, grupo `brasil`); fonte comum vira ela mesma, sem
   grupo; recusa `variants` junto de `tones`, lista vazia, id repetido, tom repetido entre cores; grupo com nomes
   diferentes falha; `viewBox` 75x18 com 1400x550 sai 1400x550.
-- [ ] Ver falhar, implementar, ver passar.
-- [ ] `escudos:processar` e `marcas:processar` não mudam nada no git. Commit.
+- [x] Ver falhar, implementar, ver passar.
+- [x] `escudos:processar` e `marcas:processar` não mudam nada no git. Commit.
 
 ### Task 2: curadoria e SVGs
 
 **Files:** Create `scripts/bandeiras/fontes.json`, `scripts/bandeiras/originais/`, `src/lib/games/paleta/bandeiras/`.
 
-- [ ] `fontes.json` com a lista do spec. `npm run bandeiras:baixar` e `bandeiras:processar`: 76 prontos, 0 erros.
-- [ ] Conferir as 76 na folha. Commit.
+- [x] `fontes.json` com a lista do spec. `npm run bandeiras:baixar` e `bandeiras:processar`: 76 prontos, 0 erros.
+- [x] Conferir as 76 na folha. Commit.
 
 ### Task 3: modo
 
@@ -62,11 +62,11 @@ figura de cada. O desenho continua no `FiguraSwatch`, com contorno na proporçã
 `src/lib/sala/protocol.ts`. Test `tests/paleta/{modes,module}.test.ts`.
 
 **Interfaces — Consumes:** `Figura.group`, `isFiguraCollection`. **Produces:** `PaletaModeId` com `'bandeiras'`,
-`PaletaFiguras.bandeiras`, `PROTOCOL_VERSION = 2`.
+`PaletaFiguras.bandeiras`, `PROTOCOL_VERSION = 3` (a 2 já é do resultado novo do Paleta).
 
-- [ ] Testes: 10 rodadas dão 10 nomes diferentes em várias sementes; toda cor de um grupo sai em alguma semente;
+- [x] Testes: 10 rodadas dão 10 nomes diferentes em várias sementes; toda cor de um grupo sai em alguma semente;
   `maxRounds` conta grupos; quatro modos na ordem; partida em sala no modo novo.
-- [ ] Ver falhar, implementar, ver passar. Commit.
+- [x] Ver falhar, implementar, ver passar. Commit.
 
 ### Task 4: contorno e conferência no navegador
 
@@ -74,11 +74,11 @@ figura de cada. O desenho continua no `FiguraSwatch`, com contorno na proporçã
 
 **Interfaces — Produces:** `viewBoxRatio(svg: string): number | null`.
 
-- [ ] Testes: `0 0 1400 550`, separado por vírgula, sem `viewBox`, altura zero; toda bandeira gerada tem proporção.
-- [ ] Ver falhar, implementar, ver passar.
-- [ ] Navegador em 360px: escolha, pintar, resultado, resumo e sala com dois celulares. Commit.
+- [x] Testes: `0 0 1400 550`, separado por vírgula, sem `viewBox`, altura zero; toda bandeira gerada tem proporção.
+- [x] Ver falhar, implementar, ver passar.
+- [x] Navegador em 360px: escolha, pintar, resultado, resumo e sala com dois celulares. Commit.
 
 ### Task 5: documentação e verificação
 
-- [ ] `CLAUDE.md`: modo, coleção, scripts, `variants`.
-- [ ] `check`, `build`, `server:check` e todas as suítes passam. Commit.
+- [x] `CLAUDE.md`: modo, coleção, scripts, `variants`.
+- [x] `check`, `build`, `server:check` e todas as suítes passam. Commit.

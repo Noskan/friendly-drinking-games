@@ -92,6 +92,22 @@
 		font-weight: 700;
 	}
 
+	/* Celular estreito: a linha aperta para o nome quebrar entre palavras, não no meio delas. */
+	@media (max-width: 22.5rem) {
+		.row {
+			gap: var(--space-2);
+			padding-inline: var(--space-2);
+		}
+
+		.row-number {
+			min-width: 1.25rem;
+		}
+
+		.row-label {
+			font-size: var(--text-sm);
+		}
+	}
+
 	/* Par em miniatura: a cor de fundo vira a linha de 2px entre as duas. */
 	.mini-pair {
 		display: flex;
