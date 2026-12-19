@@ -26,20 +26,21 @@ export function countdownLabel(remainingMs: number): string {
 
 /** Contagem "Prepare-se, 3, 2, 1". */
 export const SALA_COUNT_MS = 4000;
-/** Resultado da rodada (o mural pede mais tempo que os 5s de antes). */
-export const SALA_RESULT_MS = 8000;
 /** Depois do prazo, o servidor espera isso pelos palpites automáticos em trânsito antes de aceitar `close`. */
 export const CLOSE_GRACE_MS = 1500;
 /** Tolerância de relógio: `lock` aceito até isso antes do começo do pintar. */
 export const LOCK_EARLY_MS = 1000;
-/** Margem do celular sobre a folga do servidor, para o `close` não chegar cedo demais. */
+/** Margem do celular sobre as esperas do servidor, para o aviso não chegar cedo demais. */
 const CLOSE_MARGIN_MS = 300;
 /** Intervalo entre dois `close` da mesma rodada enquanto ela não fecha. */
 const CLOSE_RETRY_MS = 2000;
+/** Rodada na mão: depois disso outro jogador também pode passar (o anfitrião pode ter caído). */
+export const HOST_AWAY_MS = 30000;
 
 /** Tempos que o anfitrião escolhe, em ms. */
 export const SHOW_MS = { min: 1000, max: 10000, default: 5000 } as const;
 export const ADJUST_MS = { min: 3000, max: 30000, default: 10000 } as const;
+export const RESULT_MS = { min: 3000, max: 30000, default: 8000 } as const;
 export const TIME_STEP_MS = 1000;
 
 export interface RoundSchedule {
@@ -70,12 +71,15 @@ export interface SalaPoint {
 /** Onde a partida da sala está em `now` (hora do servidor). */
 export function salaPhaseAt(view: PaletaSalaView, now: number): SalaPoint {
 	const last = view.closed.at(-1);
-	if (last && now < last.closedAt + SALA_RESULT_MS) {
+	// Encerrada com o resultado esperando: não há mais o que passar, vai para o placar.
+	const nextAt = last?.nextAt ?? null;
+	if (last && (nextAt === null ? view.totals === null : now < nextAt)) {
+		const timed = nextAt !== null && !view.manual;
 		return {
 			phase: 'result',
 			round: last.index,
-			remainingMs: Math.min(SALA_RESULT_MS, last.closedAt + SALA_RESULT_MS - now),
-			totalMs: SALA_RESULT_MS
+			remainingMs: timed ? Math.min(view.resultMs, nextAt - now) : 0,
+			totalMs: timed ? view.resultMs : null
 		};
 	}
 	const open = view.open;
@@ -89,6 +93,20 @@ export function salaPhaseAt(view: PaletaSalaView, now: number): SalaPoint {
 	if (now < s.adjustAt) return { phase: 'show', round, remainingMs: s.adjustAt - now, totalMs: view.showMs };
 	if (now < s.deadline) return { phase: 'adjust', round, remainingMs: s.deadline - now, totalMs: view.adjustMs };
 	return { phase: 'revealing', round, remainingMs: 0, totalMs: null };
+}
+
+/**
+ * Este celular pode passar o resultado na tela? O anfitrião, quando quiser. Outro jogador, só se o anfitrião
+ * estiver sem conexão e depois da espera (o servidor confere a espera, mas não sabe quem está conectado).
+ */
+export function canPassRound(
+	view: PaletaSalaView,
+	now: number,
+	{ isHost, hostConnected }: { isHost: boolean; hostConnected: boolean }
+): boolean {
+	const last = view.closed.at(-1);
+	if (!last || last.nextAt !== null || view.me === null) return false;
+	return isHost || (!hostConnected && now >= last.closedAt + HOST_AWAY_MS + CLOSE_MARGIN_MS);
 }
 
 /** O que este celular já mandou sozinho: palpite automático e `close` (com a hora do último). */
