@@ -80,11 +80,11 @@
 		}
 	}
 
+	/* Nome comprido ("Costa do Marfim") quebra a linha em vez de ser cortado. */
 	.row-label {
-		overflow: hidden;
 		font-weight: 500;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		line-height: 1.2;
+		overflow-wrap: anywhere;
 	}
 
 	.row-number {

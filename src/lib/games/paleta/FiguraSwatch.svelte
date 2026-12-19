@@ -109,6 +109,8 @@
 		height: auto;
 		aspect-ratio: var(--flag-ratio);
 		outline: var(--border-thin);
+		/* Metade por cima da bandeira: sem fio branco entre as duas quando a medida cai no meio de um pixel. */
+		outline-offset: -1px;
 	}
 
 	.over {
