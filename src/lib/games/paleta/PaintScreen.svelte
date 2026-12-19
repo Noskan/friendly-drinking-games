@@ -10,7 +10,7 @@
 	interface Props {
 		mode: PaletaModeId;
 		item: unknown;
-		/** Nome do time ou da marca (modos de figura). */
+		/** Nome do time, da marca ou do país (modos de figura). */
 		label: string | null;
 		guess: Hsv;
 		locked: boolean;

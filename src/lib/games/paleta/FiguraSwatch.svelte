@@ -1,6 +1,7 @@
 <script module lang="ts">
 	import { loadFiguraSvg } from './figuras.ts';
 	import type { FiguraItem } from './types.ts';
+	import { isFiguraCollection } from './validarFiguras.ts';
 
 	/** Texto dos SVGs já baixados: a troca de tela desenha a figura sem esperar. */
 	const cache = new Map<string, string>();
@@ -21,7 +22,7 @@
 	function asFigura(item: unknown): FiguraItem | null {
 		if (typeof item !== 'object' || item === null || !('id' in item) || !('collection' in item)) return null;
 		const { collection, id } = item;
-		if (typeof id !== 'string' || (collection !== 'escudos' && collection !== 'marcas')) return null;
+		if (typeof id !== 'string' || !isFiguraCollection(collection)) return null;
 		return { collection, id };
 	}
 
@@ -37,9 +38,10 @@
 <script lang="ts">
 	import { uniqueSvgIds } from './svgIds.ts';
 	import type { SwatchProps } from './swatches.ts';
+	import { viewBoxRatio } from './viewBox.ts';
 
-	// Modos de figura (escudos e marcas): o SVG inline, com a região vazada (`currentColor`) pintada pela
-	// cor recebida.
+	// Modos de figura (escudos, marcas e bandeiras): o SVG inline, com a região vazada (`currentColor`)
+	// pintada pela cor recebida.
 	let { color, item, size, children }: SwatchProps = $props();
 
 	const uid = $props.id();
@@ -48,6 +50,8 @@
 	let loaded = $state<{ key: string; svg: string } | null>(null);
 	const raw = $derived(key === null ? null : (cache.get(key) ?? (loaded?.key === key ? loaded.svg : null)));
 	const svg = $derived(raw === null ? null : uniqueSvgIds(raw, uid));
+	/** Só nas bandeiras: proporção do contorno, para o branco da borda não sumir no quadro branco. */
+	const flagRatio = $derived(raw !== null && figura?.collection === 'bandeiras' ? viewBoxRatio(raw) : null);
 
 	$effect(() => {
 		const current = figura;
@@ -65,7 +69,7 @@
 </script>
 
 <div class={['figura', size]} style:color>
-	<div class="art" aria-hidden="true">
+	<div class={['art', { flag: flagRatio !== null }]} style:--flag-ratio={flagRatio} aria-hidden="true">
 		{#if svg}
 			<!-- SVG gerado por scripts/escudos (lista branca de elementos, sem script nem link externo). -->
 			{@html svg}
@@ -91,6 +95,20 @@
 		display: block;
 		width: 100%;
 		height: 100%;
+	}
+
+	/* A caixa do SVG fica do tamanho exato da bandeira (cabe na largura e na altura), e o contorno vai nela. */
+	.flag {
+		display: grid;
+		place-items: center;
+		container-type: size;
+	}
+
+	.flag :global(svg) {
+		width: min(100cqw, 100cqh * var(--flag-ratio));
+		height: auto;
+		aspect-ratio: var(--flag-ratio);
+		outline: var(--border-thin);
 	}
 
 	.over {
