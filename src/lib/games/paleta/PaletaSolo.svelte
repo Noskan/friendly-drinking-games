@@ -139,7 +139,6 @@
 						target={game.currentRound.target}
 						guess={roundGuess}
 						item={game.currentRound.item}
-						guessLabel="Você fez"
 					/>
 					<Card color={scoreTier(roundScore)}>
 						<div class="score">

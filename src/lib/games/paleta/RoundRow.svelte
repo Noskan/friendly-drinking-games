@@ -5,7 +5,7 @@
 	import type { PaletaModeId, Rgb8 } from './types.ts';
 
 	// Linha do resumo: número da rodada, a cor certa e a sua em miniatura, nome da figura e, no fim, a nota
-	// (sozinho) ou a posição (sala). É um botão que abre a rodada maior.
+	// (na sala, com a posição antes). É um botão que abre a rodada maior.
 	interface Props {
 		mode: PaletaModeId;
 		number: number;
