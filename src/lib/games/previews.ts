@@ -8,11 +8,13 @@ import ImpostorPreview from './impostor/Preview.svelte';
 import PaletaPreview from './paleta/Preview.svelte';
 import QuizPreview from './quiz/Preview.svelte';
 import SePassouPreview from './se-passou/Preview.svelte';
+import SintoniaPreview from './sintonia/Preview.svelte';
 
 export const previews: Record<GameId, Component<PreviewProps>> = {
 	quiz: QuizPreview,
 	'se-passou': SePassouPreview,
 	impostor: ImpostorPreview,
 	paleta: PaletaPreview,
-	chutometro: ChutometroPreview
+	chutometro: ChutometroPreview,
+	sintonia: SintoniaPreview
 };
