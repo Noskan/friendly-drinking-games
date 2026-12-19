@@ -23,17 +23,6 @@ export interface GameInfo {
 /** Registro central de jogos. A home lista exatamente esta ordem. */
 export const games = [
 	{
-		id: 'quiz',
-		name: 'Quiz',
-		description: 'Perguntas de conhecimentos gerais. Vale tudo, menos jogar no Google.',
-		emoji: '🧠',
-		color: 'pink',
-		minPlayers: 2,
-		maxPlayers: 8,
-		route: 'quiz/',
-		maintenance: true
-	},
-	{
 		id: 'se-passou',
 		name: 'Se passou',
 		description: 'Cada um chuta mais alto que o anterior. Passou da conta, perdeu vida.',
@@ -92,6 +81,17 @@ export const games = [
 		minPlayers: 3,
 		maxPlayers: 12,
 		route: 'cao/'
+	},
+	{
+		id: 'quiz',
+		name: 'Quiz',
+		description: 'Perguntas de conhecimentos gerais. Vale tudo, menos jogar no Google.',
+		emoji: '🧠',
+		color: 'pink',
+		minPlayers: 2,
+		maxPlayers: 8,
+		route: 'quiz/',
+		maintenance: true
 	}
 ] as const satisfies readonly GameInfo[];
 
