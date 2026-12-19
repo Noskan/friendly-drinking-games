@@ -158,6 +158,7 @@ src/
         types.ts              # estado, ações e visão
         rules.ts              # quem perde, leitura do chute, régua, placar
         module.ts             # createChutometroModule(data): GameModule usado pelo servidor
+        regua.ts              # posições dos marcadores e rótulos da régua
         Regua.svelte          # régua da revelação
       impostor/               # dois modos: um celular só (passando) e sala (cada um no seu, votação no app)
         types.ts              # pares, estado do modo local e estado/ações/visão do modo sala

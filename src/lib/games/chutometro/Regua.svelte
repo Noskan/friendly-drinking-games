@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { joinNames } from '#lib/utils/format.ts';
-	import { formatValue, rulerPercent, toCents } from './rules.ts';
+	import { reguaLayout } from './regua.ts';
 	import type { RoundResult } from './types.ts';
 
 	interface Props {
@@ -9,97 +8,16 @@
 
 	let { result }: Props = $props();
 
-	/** Distância mínima entre rótulos do mesmo lado (px): um rótulo de duas linhas com folga. */
-	const GAP = 54;
-	/** Altura da faixa por marcador (px). Mais que GAP / 2, então os rótulos de cada lado sempre cabem. */
-	const ROOM = 40;
-	/** Margem de cima e de baixo da faixa (px). */
-	const PAD = 28;
 	/** Do centro da faixa até o começo e o fim do risco que leva ao rótulo (px). */
 	const LEADER_START = 14;
 	const LEADER_END = 32;
 
-	interface Mark {
-		key: string;
-		value: string;
-		names: string;
-		kind: 'answer' | 'loser' | 'guess';
-		/** Lado do rótulo: alternam de cima para baixo. */
-		side: 'left' | 'right';
-		/** Posição do marcador na faixa e do rótulo ao lado (px a partir do topo). */
-		y: number;
-		labelY: number;
-	}
-
-	const layout = $derived.by(() => {
-		// Chutes iguais (em centavos, como nas regras) viram um marcador só.
-		const groups = new Map<number, { value: number; names: string[]; lost: boolean }>();
-		for (const entry of result.entries) {
-			if (entry.guess === null) continue;
-			const key = toCents(entry.guess);
-			const group = groups.get(key) ?? { value: entry.guess, names: [], lost: false };
-			group.names.push(entry.name);
-			group.lost ||= entry.lostLife;
-			groups.set(key, group);
-		}
-
-		const percent = rulerPercent(
-			[...groups.values()].map((g) => g.value),
-			result.answer
-		);
-		const count = groups.size + 1;
-		const height = Math.max(240, count * ROOM + 2 * PAD);
-		// Maior valor no topo.
-		const yOf = (value: number) => PAD + ((100 - percent(value)) / 100) * (height - 2 * PAD);
-
-		const marks: Mark[] = [
-			{
-				key: 'answer',
-				value: formatValue(result.answer),
-				names: 'Resposta',
-				kind: 'answer',
-				side: 'right',
-				y: yOf(result.answer),
-				labelY: 0
-			},
-			...[...groups.entries()].map(([key, g]): Mark => ({
-				key: String(key),
-				// Sem a unidade, que não cabe em meia largura e está no card da resposta e na lista.
-				value: formatValue(g.value),
-				names: joinNames(g.names),
-				kind: g.lost ? 'loser' : 'guess',
-				side: 'right',
-				y: yOf(g.value),
-				labelY: 0
-			}))
-		];
-		// De cima para baixo; no empate de posição, a resposta primeiro.
-		marks.sort((a, b) => a.y - b.y || (a.kind === 'answer' ? -1 : b.kind === 'answer' ? 1 : 0));
-
-		// Lados alternados a partir da resposta, que fica sempre à direita.
-		const answerIndex = marks.findIndex((mark) => mark.kind === 'answer');
-		marks.forEach((mark, i) => (mark.side = (i - answerIndex) % 2 === 0 ? 'right' : 'left'));
-
-		// Rótulos de cada lado: pelo menos GAP abaixo do anterior; se passar do fim, sobe o bloco de baixo.
-		for (const side of ['left', 'right']) {
-			const column = marks.filter((mark) => mark.side === side);
-			let previous = -Infinity;
-			for (const mark of column) {
-				mark.labelY = Math.max(mark.y, previous + GAP);
-				previous = mark.labelY;
-			}
-			let next = height - PAD + GAP;
-			// filter já devolveu uma cópia, então reverse() não mexe em marks.
-			for (const mark of column.reverse()) {
-				mark.labelY = Math.min(mark.labelY, next - GAP);
-				next = mark.labelY;
-			}
-		}
-		return { height, marks };
-	});
+	/** Altura de cada rótulo na tela: com nomes compridos ele quebra linha e a régua abre espaço. */
+	const labelHeights = $state<Record<string, number>>({});
+	const layout = $derived(reguaLayout(result, labelHeights));
 </script>
 
-<!-- A lista da rodada logo abaixo tem a mesma informação em texto: a régua é só o desenho. -->
+<!-- Só o desenho: quem usa a régua põe a mesma informação em texto para leitor de tela. -->
 <div
 	class="regua"
 	style:height="{layout.height}px"
@@ -120,9 +38,13 @@
 	</svg>
 	{#each layout.marks as mark (mark.key)}
 		<span class={['tick', mark.kind, mark.side]} style:top="{mark.y}px"></span>
-		<span class={['label', mark.kind, mark.side]} style:top="{mark.labelY}px">
+		<span
+			class={['label', mark.kind, mark.side]}
+			style:top="{mark.labelY}px"
+			bind:offsetHeight={labelHeights[mark.key]}
+		>
 			<b>{mark.value}</b>
-			<span class="names">{mark.names}</span>
+			<span>{mark.names}</span>
 		</span>
 	{/each}
 </div>
@@ -197,7 +119,7 @@
 		font-size: var(--text-sm);
 		font-weight: 500;
 		line-height: 1.25;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 		transform: translateY(-50%);
 	}
 
@@ -208,12 +130,6 @@
 	.label.left {
 		right: calc(50% + var(--leader-end));
 		text-align: right;
-	}
-
-	.label b,
-	.names {
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 
 	.label b {
