@@ -1,0 +1,532 @@
+{
+	"categories": [
+		{ "id": "bizarro", "name": "Fato bizarro", "color": "pink" },
+		{ "id": "dicionario", "name": "Dicionário", "color": "lilac" },
+		{ "id": "animais", "name": "Animais", "color": "lime" },
+		{ "id": "brasil", "name": "Brasil", "color": "yellow" },
+		{ "id": "historia", "name": "História", "color": "tan" },
+		{ "id": "cultura", "name": "Cultura e ciência", "color": "cyan" }
+	],
+	"prompts": [
+		{
+			"id": "vombate-coco",
+			"category": "animais",
+			"prompt": "O vombate, marsupial da Austrália, é o único animal conhecido que faz cocô em formato de ____.",
+			"answer": "Cubo",
+			"aliases": ["quadrado", "cubos", "quadrados", "dado", "dados"],
+			"note": "Os cubos não rolam, o que ajuda o animal a marcar território em pedras e troncos."
+		},
+		{
+			"id": "polvo-coracoes",
+			"category": "animais",
+			"prompt": "Além de ter sangue azul, o polvo possui três ____.",
+			"answer": "Corações",
+			"aliases": ["coracao", "3 coracoes"],
+			"note": "Dois bombeiam sangue para as brânquias e o terceiro para o resto do corpo."
+		},
+		{
+			"id": "lontra-maos",
+			"category": "animais",
+			"prompt": "Para não se separarem com a correnteza enquanto dormem na água, lontras-marinhas costumam dormir ____.",
+			"answer": "De mãos dadas",
+			"aliases": ["dando as maos", "segurando as maos", "maos dadas", "segurando a mao"],
+			"note": "Elas também se enrolam em algas marinhas para ficar ancoradas."
+		},
+		{
+			"id": "camarao-coracao",
+			"category": "animais",
+			"prompt": "O coração de um camarão fica localizado na sua ____.",
+			"answer": "Cabeça",
+			"aliases": ["cabeca", "testa"],
+			"note": "Na verdade fica no cefalotórax, que junta cabeça e tórax sob a mesma carapaça."
+		},
+		{
+			"id": "tubarao-arvores",
+			"category": "animais",
+			"prompt": "Na história da Terra, os tubarões surgiram antes do que ____.",
+			"answer": "As árvores",
+			"aliases": ["arvores", "arvore", "florestas"],
+			"note": "Os primeiros tubarões têm cerca de 400 milhões de anos; as árvores, cerca de 350 milhões."
+		},
+		{
+			"id": "borboleta-gosto",
+			"category": "animais",
+			"prompt": "As borboletas sentem o gosto dos alimentos usando ____.",
+			"answer": "As patas",
+			"aliases": ["patas", "pes", "pernas", "os pes", "as pernas"],
+			"note": "Basta pousar numa folha ou fruta para saber na hora se é comestível."
+		},
+		{
+			"id": "baleia-azul-lingua",
+			"category": "animais",
+			"prompt": "A língua de uma baleia-azul adulta pode pesar tanto quanto ____.",
+			"answer": "Um elefante",
+			"aliases": ["elefante", "elefantes", "um elefante adulto"],
+			"note": "A língua sozinha chega perto de 3 toneladas."
+		},
+		{
+			"id": "galinha-voo",
+			"category": "animais",
+			"prompt": "O voo mais longo já registrado de uma galinha durou ____.",
+			"answer": "13 segundos",
+			"aliases": ["treze segundos", "13s"],
+			"note": "Ela percorreu cerca de 90 metros nesse recorde."
+		},
+		{
+			"id": "ornitorrinco-estomago",
+			"category": "animais",
+			"prompt": "Além de botar ovos e ter bico de pato, o ornitorrinco não tem ____.",
+			"answer": "Estômago",
+			"aliases": ["estomago"],
+			"note": "O esôfago liga direto ao intestino."
+		},
+		{
+			"id": "esquilo-arvores",
+			"category": "animais",
+			"prompt": "Milhares de árvores nascem todos os anos porque os esquilos ____.",
+			"answer": "Esquecem onde enterraram nozes",
+			"aliases": ["esquecem onde esconderam", "esquecem as nozes", "esquecem onde enterraram", "esquecem onde guardaram"],
+			"note": "As sementes esquecidas no solo acabam germinando."
+		},
+		{
+			"id": "coalas-digitais",
+			"category": "animais",
+			"prompt": "As impressões digitais dos coalas são quase idênticas às ____.",
+			"answer": "Dos humanos",
+			"aliases": ["humanas", "nossas", "de humanos", "dos seres humanos", "gente"],
+			"note": "Até no microscópio é difícil distinguir uma digital de coala de uma humana."
+		},
+		{
+			"id": "petricor",
+			"category": "dicionario",
+			"prompt": "No dicionário, 'petricor' é o nome dado ao ____.",
+			"answer": "Cheiro de chuva na terra seca",
+			"aliases": ["cheiro de chuva", "cheiro de terra molhada", "cheiro da chuva"],
+			"note": "O cheiro vem de óleos de plantas e bactérias do solo liberados pelas primeiras gotas."
+		},
+		{
+			"id": "borborigmo",
+			"category": "dicionario",
+			"prompt": "Na medicina e no dicionário, 'borborigmo' é o nome técnico para ____.",
+			"answer": "Barriga roncando",
+			"aliases": ["ronco da barriga", "ronco no estomago", "ronco na barriga", "barulho na barriga", "estomago roncando"],
+			"note": "É o som de líquidos e gases se mexendo no intestino."
+		},
+		{
+			"id": "lunula",
+			"category": "dicionario",
+			"prompt": "No corpo humano, 'lúnula' é o nome da ____.",
+			"answer": "Meia-lua branca na base da unha",
+			"aliases": ["meia lua da unha", "mancha branca da unha", "parte branca da unha", "base da unha"],
+			"note": "O nome vem do latim para 'pequena lua'."
+		},
+		{
+			"id": "glabela",
+			"category": "dicionario",
+			"prompt": "Em anatomia, 'glabela' é a região do rosto que fica ____.",
+			"answer": "Entre as sobrancelhas",
+			"aliases": ["no meio das sobrancelhas", "entre os olhos"],
+			"note": "É a área lisinha logo acima do nariz."
+		},
+		{
+			"id": "fosfeno",
+			"category": "dicionario",
+			"prompt": "O termo 'fosfeno' descreve aquelas ____.",
+			"answer": "Luzes vistas ao esfregar os olhos",
+			"aliases": ["luzes ao fechar os olhos", "manchas ao fechar os olhos", "luzinhas nos olhos", "estrelinhas nos olhos", "cores ao esfregar os olhos"],
+			"note": "A pressão mecânica estimula a retina como se houvesse luz entrando."
+		},
+		{
+			"id": "herrete",
+			"category": "dicionario",
+			"prompt": "No dicionário, 'herrete' é o nome oficial da ____.",
+			"answer": "Pontinha de plástico do cadarço",
+			"aliases": ["ponta do cadarco", "plastico do cadarco", "pontinha do cadarco", "ponteira do cadarco"],
+			"note": "Serve para o cadarço não desfiar e passar fácil pelos furos do tênis."
+		},
+		{
+			"id": "bustrofedon",
+			"category": "dicionario",
+			"prompt": "Na escrita antiga, 'bustrofédon' era o jeito de escrever ____.",
+			"answer": "Alternando esquerda e direita a cada linha",
+			"aliases": ["ida e volta", "zigue zague", "uma linha pra cada lado", "alternando o sentido"],
+			"note": "O nome significa literalmente 'como o boi ara o campo'."
+		},
+		{
+			"id": "calipigio",
+			"category": "dicionario",
+			"prompt": "O adjetivo raro 'calipígio' descreve alguém que tem ____.",
+			"answer": "Nádegas bonitas",
+			"aliases": ["bunda bonita", "bumbum bonito", "gluteos bonitos", "belas nadegas"],
+			"note": "Vem do grego antigo e dava nome até a estátuas clássicas de Afrodite."
+		},
+		{
+			"id": "almoeda",
+			"category": "dicionario",
+			"prompt": "No dicionário, 'almoeda' é um sinônimo antigo para ____.",
+			"answer": "Leilão",
+			"aliases": ["leilao", "bazar", "venda publica"],
+			"note": "A palavra veio do árabe para designar a venda em voz alta."
+		},
+		{
+			"id": "pabulagem",
+			"category": "dicionario",
+			"prompt": "No dicionário e na gíria regional, fazer 'pabulagem' significa ____.",
+			"answer": "Se gabar à toa",
+			"aliases": ["se gabar", "contar vantagem", "ostentar", "se achar", "arrogancia"],
+			"note": "Muito usada no Norte e Nordeste para quem conta vantagem demais."
+		},
+		{
+			"id": "acrasia",
+			"category": "dicionario",
+			"prompt": "Em filosofia e no dicionário, 'acrasia' é o nome de ____.",
+			"answer": "Agir contra o próprio bom senso",
+			"aliases": ["falta de autocontrole", "fazer o que sabe que e errado", "fraqueza de vontade"],
+			"note": "Tipo saber que precisa dormir cedo e ficar no celular até 3h da manhã."
+		},
+		{
+			"id": "serendipidade",
+			"category": "dicionario",
+			"prompt": "No dicionário, 'serendipidade' significa ____.",
+			"answer": "Fazer uma descoberta feliz por acaso",
+			"aliases": ["descoberta por acaso", "achar algo bom sem querer", "sorte de encontrar algo"],
+			"note": "A palavra nasceu de um conto persa sobre três príncipes sortudos."
+		},
+		{
+			"id": "rio-capital-portugal",
+			"category": "brasil",
+			"prompt": "Entre 1808 e 1821, o Rio de Janeiro foi a única cidade fora da Europa a ser ____.",
+			"answer": "Capital de um império europeu",
+			"aliases": ["capital de portugal", "capital do imperio portugues", "capital europeia"],
+			"note": "A corte portuguesa se mudou para o Rio fugindo de Napoleão."
+		},
+		{
+			"id": "santos-dumont-relogio",
+			"category": "brasil",
+			"prompt": "O relógio de pulso popularizou-se porque Santos Dumont queria ____.",
+			"answer": "Ver as horas sem tirar as mãos do avião",
+			"aliases": ["ver as horas voando", "ver as horas no aviao", "nao soltar o manche", "pilotar e ver a hora"],
+			"note": "Ele pediu a solução ao amigo joalheiro Louis Cartier em 1904."
+		},
+		{
+			"id": "ilha-marajo-bufalos",
+			"category": "brasil",
+			"prompt": "Na Ilha de Marajó (PA), existem mais ____ do que habitantes.",
+			"answer": "Búfalos",
+			"aliases": ["bufalos", "bufalo"],
+			"note": "Os búfalos fazem parte da paisagem, da culinária e até da polícia montada local."
+		},
+		{
+			"id": "gramado-semaforos",
+			"category": "brasil",
+			"prompt": "Uma curiosidade famosa do trânsito de Gramado (RS) é que a cidade não tem ____.",
+			"answer": "Semáforos",
+			"aliases": ["semaforos", "farol", "farois", "sinaleiro", "sinaleiros", "sinal de transito"],
+			"note": "O trânsito funciona com rotatórias e preferência rigorosa nas faixas de pedestre."
+		},
+		{
+			"id": "fordlandia",
+			"category": "brasil",
+			"prompt": "Nos anos 1920, Henry Ford construiu uma cidade no meio da Amazônia para produzir ____.",
+			"answer": "Borracha",
+			"aliases": ["latex", "pneus", "pneu"],
+			"note": "Fordlândia tinha casas estilo americano, mas pragas nas seringueiras arruinaram o plano."
+		},
+		{
+			"id": "hino-nacional-melodia",
+			"category": "brasil",
+			"prompt": "A melodia do Hino Nacional Brasileiro foi composta mais de 70 anos antes da ____.",
+			"answer": "Letra oficial",
+			"aliases": ["letra", "sua letra", "letra atual"],
+			"note": "A música é de 1831; a letra que cantamos hoje só venceu o concurso em 1909."
+		},
+		{
+			"id": "batalha-toninhas",
+			"category": "brasil",
+			"prompt": "Na 1ª Guerra Mundial, a Marinha do Brasil confundiu um submarino alemão com ____ e abriu fogo.",
+			"answer": "Um cardume de toninhas",
+			"aliases": ["golfinhos", "toninhas", "baleias", "peixes", "cardume"],
+			"note": "O episódio em 1918 ficou conhecido como a Batalha das Toninhas."
+		},
+		{
+			"id": "carlos-luz-presidente",
+			"category": "brasil",
+			"prompt": "O presidente brasileiro com o mandato mais curto da história, Carlos Luz, governou por apenas ____.",
+			"answer": "3 dias",
+			"aliases": ["tres dias"],
+			"note": "Ele assumiu em 8 de novembro de 1955 e foi deposto em 11 de novembro."
+		},
+		{
+			"id": "cacareco-vereador",
+			"category": "brasil",
+			"prompt": "Em 1959, o candidato mais votado para vereador em São Paulo, com cerca de 100 mil votos, foi ____.",
+			"answer": "Um rinoceronte",
+			"aliases": ["rinoceronte", "cacareco", "uma rinoceronte"],
+			"note": "Cacareco era uma fêmea do zoológico e virou símbolo de voto de protesto."
+		},
+		{
+			"id": "dia-do-saci",
+			"category": "brasil",
+			"prompt": "No Brasil, o Dia do Saci é comemorado oficialmente na mesma data que ____.",
+			"answer": "O Halloween",
+			"aliases": ["halloween", "dia das bruxas"],
+			"note": "A data de 31 de outubro foi criada para valorizar o folclore nacional."
+		},
+		{
+			"id": "macaco-tiao",
+			"category": "brasil",
+			"prompt": "Em 1988, o chimpanzé Tião ficou em terceiro lugar na eleição para prefeito do ____.",
+			"answer": "Rio de Janeiro",
+			"aliases": ["rio"],
+			"note": "Em voto de papel, ele recebeu cerca de 400 mil votos de protesto."
+		},
+		{
+			"id": "varginha-caixa-dagua",
+			"category": "brasil",
+			"prompt": "Em Varginha (MG), a caixa d'água do centro da cidade tem o formato de ____.",
+			"answer": "Uma nave espacial",
+			"aliases": ["disco voador", "ovni", "nave", "espaconave", "nave alienigena"],
+			"note": "A cidade abraçou a fama do ET de Varginha no turismo local."
+		},
+		{
+			"id": "australia-emus",
+			"category": "historia",
+			"prompt": "Em 1932, o exército da Austrália declarou 'guerra' e perdeu uma operação militar contra ____.",
+			"answer": "Emas",
+			"aliases": ["emus", "avestruzes", "passaros"],
+			"note": "Os emus eram rápidos demais para as metralhadoras e os soldados desistiram."
+		},
+		{
+			"id": "guerra-mais-curta",
+			"category": "historia",
+			"prompt": "A guerra mais curta da história, entre Reino Unido e Zanzibar em 1896, durou cerca de ____.",
+			"answer": "38 minutos",
+			"aliases": ["40 minutos", "meia hora", "38 a 45 minutos"],
+			"note": "O palácio se rendeu logo após o bombardeio naval britânico."
+		},
+		{
+			"id": "ketchup-remedio",
+			"category": "historia",
+			"prompt": "Na década de 1830, nos Estados Unidos, o ketchup chegou a ser vendido como ____.",
+			"answer": "Remédio",
+			"aliases": ["remedio", "medicamento", "pilula", "remedio pra dor de barriga"],
+			"note": "Um médico vendia 'pílulas de tomate' prometendo curar dor de barriga."
+		},
+		{
+			"id": "cleopatra-piramides",
+			"category": "historia",
+			"prompt": "Na linha do tempo, Cleópatra viveu mais perto da invenção do iPhone do que da ____.",
+			"answer": "Construção das pirâmides de Gizé",
+			"aliases": ["piramides", "piramides do egito", "construcao das piramides", "piramide de gize"],
+			"note": "As pirâmides já tinham mais de 2.500 anos quando Cleópatra nasceu."
+		},
+		{
+			"id": "oxford-astecas",
+			"category": "historia",
+			"prompt": "A Universidade de Oxford já dava aulas centenas de anos antes da fundação do ____.",
+			"answer": "Império Asteca",
+			"aliases": ["imperio asteca", "astecas", "tenochtitlan"],
+			"note": "Oxford começou por volta de 1096; Tenochtitlán foi fundada em 1325."
+		},
+		{
+			"id": "olimpiadas-arte",
+			"category": "historia",
+			"prompt": "Entre 1912 e 1948, os Jogos Olímpicos distribuíam medalhas oficiais também para ____.",
+			"answer": "Arte e literatura",
+			"aliases": ["arte", "artes", "pintura", "literatura", "musica", "escultura", "arquitetura"],
+			"note": "As obras precisavam ser inspiradas em temas esportivos."
+		},
+		{
+			"id": "torre-eiffel-verao",
+			"category": "historia",
+			"prompt": "Por causa da dilatação do ferro no calor, a Torre Eiffel fica até 15 cm ____ no verão.",
+			"answer": "Mais alta",
+			"aliases": ["maior", "mais comprida"],
+			"note": "Ela também chega a inclinar levemente para o lado oposto ao sol."
+		},
+		{
+			"id": "roma-urina",
+			"category": "historia",
+			"prompt": "Na Roma Antiga, lavanderias coletavam urina nas ruas para usar como ____.",
+			"answer": "Alvejante de roupas",
+			"aliases": ["sabao", "detergente", "alvejante", "produto de limpeza", "lavar roupa"],
+			"note": "A amônia formada na urina servia para tirar manchas e clarear tecidos."
+		},
+		{
+			"id": "napoleao-coelhos",
+			"category": "historia",
+			"prompt": "Em 1807, uma caçada para homenagear Napoleão deu errado quando ele foi atacado por centenas de ____.",
+			"answer": "Coelhos",
+			"aliases": ["coelho", "coelhos domesticos"],
+			"note": "Compraram coelhos mansos em vez de selvagens; eles correram pro imperador achando que era hora da comida."
+		},
+		{
+			"id": "lincoln-luta-livre",
+			"category": "historia",
+			"prompt": "Antes de virar presidente dos EUA, Abraham Lincoln entrou para o Hall da Fama nacional de ____.",
+			"answer": "Luta livre",
+			"aliases": ["wrestling", "luta"],
+			"note": "Na juventude, ele teria perdido apenas 1 de cerca de 300 combates."
+		},
+		{
+			"id": "suica-porquinho-india",
+			"category": "bizarro",
+			"prompt": "Na Suíça, é contra a lei ter apenas um ____ em casa, porque o bicho sofre de solidão.",
+			"answer": "Porquinho-da-índia",
+			"aliases": ["porquinho da india", "porquinhos da india"],
+			"note": "Existem até serviços de 'aluguel de companhia' quando um deles morre antes do outro."
+		},
+		{
+			"id": "japao-melancia-quadrada",
+			"category": "bizarro",
+			"prompt": "No Japão, melancias são cultivadas em caixas para ficarem quadradas e ____.",
+			"answer": "Caberem melhor na geladeira",
+			"aliases": ["caber na geladeira", "caibam na geladeira", "empilhar", "economizar espaco", "nao rolar"],
+			"note": "Hoje muitas são compradas mais como presente de luxo do que para comer."
+		},
+		{
+			"id": "escocia-unicornio",
+			"category": "bizarro",
+			"prompt": "O animal nacional oficial da Escócia é ____.",
+			"answer": "O unicórnio",
+			"aliases": ["unicornio"],
+			"note": "Na mitologia celta, ele simboliza pureza e força indomável."
+		},
+		{
+			"id": "singapura-chiclete",
+			"category": "bizarro",
+			"prompt": "Desde 1992, Singapura proíbe a venda comum de ____ para manter ruas e metrôs limpos.",
+			"answer": "Chiclete",
+			"aliases": ["chicletes", "goma de mascar"],
+			"note": "Só versões terapêuticas ou odontológicas podem ser vendidas em farmácia."
+		},
+		{
+			"id": "alasca-gato-prefeito",
+			"category": "bizarro",
+			"prompt": "Por 20 anos, a cidade de Talkeetna, no Alasca, teve como 'prefeito honorário' ____.",
+			"answer": "Um gato",
+			"aliases": ["gato", "um gatinho", "stubbs"],
+			"note": "O gato Stubbs virou atração turística e atendia os moradores numa mercearia."
+		},
+		{
+			"id": "nintendo-baralho",
+			"category": "bizarro",
+			"prompt": "Quando foi fundada em 1889 no Japão, a Nintendo fabricava ____.",
+			"answer": "Cartas de baralho",
+			"aliases": ["baralho", "cartas", "hanafuda", "jogos de cartas"],
+			"note": "Ela produzia baralhos artesanais de hanafuda quase um século antes do Mario."
+		},
+		{
+			"id": "aviao-paladar",
+			"category": "bizarro",
+			"prompt": "Dentro de um avião em voo, a comida leva mais tempero porque perdemos parte do paladar para ____.",
+			"answer": "Doce e salgado",
+			"aliases": ["sal", "salgado", "doce", "acucar e sal"],
+			"note": "O ar seco e a baixa pressão da cabine derrubam a sensibilidade em cerca de 30%."
+		},
+		{
+			"id": "vaticano-latim",
+			"category": "bizarro",
+			"prompt": "No Vaticano, os caixas eletrônicos oferecem uma opção de idioma inusitada: ____.",
+			"answer": "Latim",
+			"aliases": ["lingua latina"],
+			"note": "Você pode escolher sacar dinheiro seguindo instruções em latim clássico."
+		},
+		{
+			"id": "mcdonalds-brocolis",
+			"category": "bizarro",
+			"prompt": "O McDonald's já testou nos EUA uma receita de brócolis com sabor de ____ para crianças.",
+			"answer": "Chiclete",
+			"aliases": ["tutti frutti", "goma de mascar"],
+			"note": "O experimento deu errado porque as crianças acharam o gosto confuso demais."
+		},
+		{
+			"id": "coca-cola-cuba",
+			"category": "bizarro",
+			"prompt": "Apenas dois países no mundo não vendem Coca-Cola oficialmente: Coreia do Norte e ____.",
+			"answer": "Cuba",
+			"aliases": [],
+			"note": "A venda oficial parou por causa dos embargos comerciais dos EUA."
+		},
+		{
+			"id": "venus-dia-ano",
+			"category": "cultura",
+			"prompt": "No planeta Vênus, um único dia dura mais tempo do que ____.",
+			"answer": "Um ano",
+			"aliases": ["um ano inteiro", "ano", "o ano dele"],
+			"note": "Vênus gira tão devagar em torno de si mesmo que dá a volta no Sol antes de completar uma rotação."
+		},
+		{
+			"id": "mel-validade",
+			"category": "cultura",
+			"prompt": "Arqueólogos encontraram potes de ____ com mais de 3 mil anos no Egito que ainda podiam ser comidos.",
+			"answer": "Mel",
+			"aliases": ["mel de abelha"],
+			"note": "A baixíssima umidade e a acidez impedem que bactérias se multipliquem."
+		},
+		{
+			"id": "banana-radioativa",
+			"category": "cultura",
+			"prompt": "Por ser rica em potássio, a banana é naturalmente levemente ____.",
+			"answer": "Radioativa",
+			"aliases": ["radioativo", "radiativa"],
+			"note": "A dose é minúscula e inofensiva, mas cientistas até usam a 'dose equivalente de banana'."
+		},
+		{
+			"id": "lego-pneus",
+			"category": "cultura",
+			"prompt": "Em quantidade de unidades por ano, a maior fabricante de pneus do mundo é a ____.",
+			"answer": "Lego",
+			"aliases": [],
+			"note": "São mais de 300 milhões de mini pneus produzidos todo ano."
+		},
+		{
+			"id": "saturno-flutua",
+			"category": "cultura",
+			"prompt": "Por ser menos denso que a água, se existisse uma banheira gigante pro planeta Saturno ele ____.",
+			"answer": "Flutuaria",
+			"aliases": ["boiaria", "iria boiar", "iria flutuar", "boia", "flutua"],
+			"note": "Saturno é um gigante gasoso com densidade média menor que a da água."
+		},
+		{
+			"id": "nuvem-peso",
+			"category": "cultura",
+			"prompt": "Uma nuvem branca fofinha comum (cumulus) pesa em média cerca de ____.",
+			"answer": "500 toneladas",
+			"aliases": ["meio milhao de quilos", "500 mil quilos", "100 elefantes"],
+			"note": "Mesmo pesando tudo isso, a água fica espalhada em trilhões de gotículas minúsculas."
+		},
+		{
+			"id": "plastico-bolha",
+			"category": "cultura",
+			"prompt": "Os inventores do plástico-bolha criaram o material em 1957 tentando fazer ____.",
+			"answer": "Papel de parede",
+			"aliases": ["papel de parede 3d", "decoracao de parede", "revestimento de parede"],
+			"note": "Como ninguém quis na parede, eles tentaram vender pra estufas antes de virar embalagem."
+		},
+		{
+			"id": "play-doh-limpeza",
+			"category": "cultura",
+			"prompt": "Antes de virar massinha de brincar para crianças, a Play-Doh era vendida como ____.",
+			"answer": "Limpador de papel de parede",
+			"aliases": ["limpa parede", "produto de limpeza", "limpador de parede"],
+			"note": "Ela servia para tirar fuligem de carvão das paredes das casas."
+		},
+		{
+			"id": "micro-ondas-chocolate",
+			"category": "cultura",
+			"prompt": "O forno de micro-ondas foi inventado por acidente depois que um radar derreteu ____ no bolso do engenheiro.",
+			"answer": "Uma barra de chocolate",
+			"aliases": ["chocolate", "um chocolate", "doce"],
+			"note": "Logo depois, Percy Spencer testou estourar pipoca na frente do aparelho."
+		},
+		{
+			"id": "espaco-cheiro",
+			"category": "cultura",
+			"prompt": "Astronautas que voltam de caminhadas espaciais dizem que o traje fica com cheiro de ____.",
+			"answer": "Churrasco / carne grelhada",
+			"aliases": ["churrasco", "carne", "bife", "carne queimada", "metal quente", "polvora"],
+			"note": "O aroma vem de partículas ionizadas que reagem com o oxigênio ao entrar na estação."
+		}
+	]
+}

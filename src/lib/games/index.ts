@@ -82,6 +82,16 @@ export const games = [
 		minPlayers: 3,
 		maxPlayers: 12,
 		route: 'sintonia/'
+	},
+	{
+		id: 'cao',
+		name: 'Caô',
+		description: 'Invente uma mentira convincente e tente descobrir qual opção é verdade.',
+		emoji: '🤥',
+		color: 'yellow',
+		minPlayers: 3,
+		maxPlayers: 12,
+		route: 'cao/'
 	}
 ] as const satisfies readonly GameInfo[];
 
