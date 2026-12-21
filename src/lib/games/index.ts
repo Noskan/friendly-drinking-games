@@ -32,10 +32,36 @@ export interface GameInfo {
 	route: Path;
 	/** Em manutenção: na home o card aparece desabilitado, sem "Jogar", com a etiqueta "Em manutenção". */
 	maintenance?: boolean;
+	/** Jogo recém-chegado: na home ganha a etiqueta brilhante "Novo". */
+	isNew?: boolean;
 }
 
 /** Registro central de jogos. A home lista exatamente esta ordem. */
 export const games = [
+	{
+		id: 'vai-na-onda',
+		name: 'Vai na onda',
+		description: 'Escreva o que a galera vai escrever. Pensou igual, pontua.',
+		emoji: '🌊',
+		icon: vaiNaOndaIcon,
+		color: 'blue',
+		minPlayers: 3,
+		maxPlayers: 12,
+		route: 'vai-na-onda/',
+		isNew: true
+	},
+	{
+		id: 'relampago',
+		name: 'Relâmpago',
+		description: 'Provas de reflexo de poucos segundos. O mais lento perde um copinho.',
+		emoji: '⚡',
+		icon: relampagoIcon,
+		color: 'yellow',
+		minPlayers: 2,
+		maxPlayers: 12,
+		route: 'relampago/',
+		isNew: true
+	},
 	{
 		id: 'se-passou',
 		name: 'Se passou',
@@ -123,28 +149,6 @@ export const games = [
 		minPlayers: 3,
 		maxPlayers: 12,
 		route: 'quem-da-roda/'
-	},
-	{
-		id: 'vai-na-onda',
-		name: 'Vai na onda',
-		description: 'Escreva o que a galera vai escrever. Pensou igual, pontua.',
-		emoji: '🌊',
-		icon: vaiNaOndaIcon,
-		color: 'blue',
-		minPlayers: 3,
-		maxPlayers: 12,
-		route: 'vai-na-onda/'
-	},
-	{
-		id: 'relampago',
-		name: 'Relâmpago',
-		description: 'Provas de reflexo de poucos segundos. O mais lento perde um copinho.',
-		emoji: '⚡',
-		icon: relampagoIcon,
-		color: 'yellow',
-		minPlayers: 2,
-		maxPlayers: 12,
-		route: 'relampago/'
 	},
 	{
 		id: 'quiz',

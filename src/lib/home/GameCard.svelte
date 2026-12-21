@@ -125,6 +125,8 @@
 
 	{#if maintenance}
 		<span class="sticker">Em manutenção</span>
+	{:else if game.isNew}
+		<span class="sticker new">Novo</span>
 	{/if}
 </li>
 
@@ -187,6 +189,36 @@
 		/* Menos inclinado que o "Novo!" (10deg): o texto é longo e a ponta esquerda subiria até o título da seção. */
 		transform: rotate(8deg);
 		pointer-events: none;
+	}
+
+	/* "Novo": mesma etiqueta, com um brilho que cruza a pílula de tempos em tempos. */
+	.new {
+		overflow: hidden;
+		background: var(--lime);
+		transform: rotate(10deg);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.new::after {
+			content: '';
+			position: absolute;
+			inset: 0 auto 0 0;
+			width: 40%;
+			background: var(--white);
+			opacity: 0.8;
+			transform: translateX(-150%) skewX(-20deg);
+			animation: shiny 2.8s ease-in-out infinite;
+		}
+
+		@keyframes shiny {
+			0%,
+			55% {
+				transform: translateX(-150%) skewX(-20deg);
+			}
+			100% {
+				transform: translateX(350%) skewX(-20deg);
+			}
+		}
 	}
 
 	.icon {
