@@ -9,6 +9,7 @@ import ImpostorPreview from './impostor/Preview.svelte';
 import MeiaPalavraPreview from './meia-palavra/Preview.svelte';
 import PaletaPreview from './paleta/Preview.svelte';
 import QuizPreview from './quiz/Preview.svelte';
+import RelampagoPreview from './relampago/Preview.svelte';
 import SePassouPreview from './se-passou/Preview.svelte';
 import SintoniaPreview from './sintonia/Preview.svelte';
 import VaiNaOndaPreview from './vai-na-onda/Preview.svelte';
@@ -22,5 +23,6 @@ export const previews: Record<GameId, Component<PreviewProps>> = {
 	sintonia: SintoniaPreview,
 	cao: CaoPreview,
 	'meia-palavra': MeiaPalavraPreview,
+	relampago: RelampagoPreview,
 	'vai-na-onda': VaiNaOndaPreview
 };

@@ -93,6 +93,16 @@ export const games = [
 		route: 'meia-palavra/'
 	},
 	{
+		id: 'relampago',
+		name: 'Relâmpago',
+		description: 'Provas de reflexo de poucos segundos. O mais lento perde um copinho.',
+		emoji: '⚡',
+		color: 'yellow',
+		minPlayers: 2,
+		maxPlayers: 12,
+		route: 'relampago/'
+	},
+	{
 		id: 'vai-na-onda',
 		name: 'Vai na onda',
 		description: 'Escreva o que a galera vai escrever. Pensou igual, pontua.',
