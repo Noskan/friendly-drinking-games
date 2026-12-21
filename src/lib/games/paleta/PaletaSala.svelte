@@ -20,6 +20,8 @@
 	import { getMode } from './catalog.ts';
 	import CheckField from './CheckField.svelte';
 	import Countdown from './Countdown.svelte';
+	import { bestAndWorst, type Highlight } from './highlights.ts';
+	import Highlights from './Highlights.svelte';
 	import MemorizeScreen from './MemorizeScreen.svelte';
 	import ModePicker from './ModePicker.svelte';
 	import { SALA_MIN_PLAYERS } from './modes.ts';
@@ -236,6 +238,23 @@
 		view?.totals?.map(({ id, score }) => ({ name: nameOf(id), score })) ?? []
 	);
 
+	// Destaques: a melhor e a pior nota de uma rodada entre todo mundo.
+	const highlights = $derived(
+		bestAndWorst<Highlight>(
+			view?.closed.flatMap((round) =>
+				round.results.map((r) => ({
+					round: round.index,
+					name: nameOf(r.id),
+					score: r.score,
+					target: round.target,
+					guess: r.guess,
+					item: round.item,
+					label: round.label
+				}))
+			) ?? []
+		)
+	);
+
 	// "Suas rodadas": tocar numa linha abre o resultado daquela rodada (só nesta partida).
 	let detailOn = $state.raw<{ match: number; index: number } | null>(null);
 	const detail = $derived(
@@ -434,6 +453,14 @@
 					/>
 					{#if view.closed.length > 0}
 						<p class="hint">Dava pra fazer {formatPoints(view.closed.length * 1000)} pontos.</p>
+					{/if}
+					{#if highlights}
+						<Highlights
+							mode={view.mode}
+							best={highlights.best}
+							worst={highlights.worst}
+							onopen={(index) => (detailOn = { match, index })}
+						/>
 					{/if}
 					<SalaAviso {session} />
 					{#if session.isHost}

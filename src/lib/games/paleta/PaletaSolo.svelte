@@ -9,6 +9,8 @@
 	import { rgb8ToCss, scoreReaction, scoreTier } from './color.ts';
 	import Countdown from './Countdown.svelte';
 	import { PaletaGame } from './game.svelte.ts';
+	import { bestAndWorst, type Highlight } from './highlights.ts';
+	import Highlights from './Highlights.svelte';
 	import MemorizeScreen from './MemorizeScreen.svelte';
 	import ModePicker from './ModePicker.svelte';
 	import PaintScreen from './PaintScreen.svelte';
@@ -69,6 +71,20 @@
 		const score = game.scores[detailIndex];
 		if (!round || !guess || score === undefined) return null;
 		return { number: detailIndex + 1, round, guess, score };
+	});
+
+	// Destaques: a sua melhor e a sua pior rodada.
+	const highlights = $derived.by(() => {
+		const rounds = game.plan?.rounds ?? [];
+		return bestAndWorst(
+			game.scores.flatMap((score, i): Highlight[] => {
+				const round = rounds[i];
+				const guess = game.guesses[i];
+				if (!round || !guess) return [];
+				const { target, item, label } = round;
+				return [{ round: i, name: null, score, target, guess, item, label: label ?? null }];
+			})
+		);
 	});
 
 	function playAgain() {
@@ -161,6 +177,14 @@
 							<p class="score-of">de {points(game.rounds * 1000)}</p>
 						</div>
 					</Card>
+					{#if highlights}
+						<Highlights
+							mode={game.mode.id}
+							best={highlights.best}
+							worst={highlights.worst}
+							onopen={(i) => (detailIndex = i)}
+						/>
+					{/if}
 					<p class="hint">Em cada linha: a cor certa à esquerda, a sua à direita. Toque numa linha pra ver maior.</p>
 					<ol class="rows">
 						{#each game.scores as score, i (i)}
