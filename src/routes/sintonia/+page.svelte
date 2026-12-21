@@ -11,8 +11,10 @@
 	import {
 		DEFAULT_GUESS,
 		DEFAULT_LAPS,
+		MAX_CLUE_LENGTH,
 		MAX_LAPS,
 		MIN_LAPS,
+		cleanClue,
 		formatLaps,
 		scoreEntries,
 		verdictLabel
@@ -69,10 +71,10 @@
 		return session.screen;
 	});
 
-	/** Trocar espectro ou mudar de rodada renova a transição da tela. */
+	/** Trocar espectro, chegar a dica ou mudar de rodada renova a transição da tela. */
 	const screenKey = $derived(
 		(screen === 'rodada' || screen === 'revelacao') && view
-			? `${screen}-${view.round}-${view.spectrum.id}`
+			? `${screen}-${view.round}-${view.spectrum.id}-${view.clue === null ? 'sem-dica' : 'dica'}`
 			: screen
 	);
 
@@ -80,6 +82,11 @@
 	const turnKey = $derived(view ? `${view.round}-${view.turn}` : null);
 	let draft = $state.raw<{ key: string; value: number } | null>(null);
 	const guessValue = $derived(draft !== null && draft.key === turnKey ? draft.value : DEFAULT_GUESS);
+
+	// Rascunho da dica da guia: trocar o espectro sobe o turn e limpa o campo.
+	let clueDraft = $state.raw<{ key: string; text: string }>({ key: '', text: '' });
+	const clueText = $derived(clueDraft.key === turnKey ? clueDraft.text : '');
+	const cleanedClue = $derived(cleanClue(clueText));
 
 	const guide = $derived(view?.players.find((p) => p.id === view.guideId) ?? null);
 	const guideName = $derived(guide?.name ?? 'a guia');
@@ -109,6 +116,17 @@
 	function act(move: Move) {
 		if (!view) return;
 		session.send({ ...move, turn: view.turn });
+	}
+
+	function updateClue(event: Event & { currentTarget: HTMLInputElement }) {
+		if (!turnKey) return;
+		clueDraft = { key: turnKey, text: event.currentTarget.value };
+	}
+
+	function sendClue(event: SubmitEvent) {
+		event.preventDefault();
+		if (!cleanedClue || session.client?.status !== 'open') return;
+		act({ type: 'clue', text: clueText });
 	}
 
 	function confirmGuess() {
@@ -211,7 +229,7 @@
 					{#snippet intro()}
 						<Card color={info.color} padding="xl">
 							<p class="lead">
-								Um vê o ponto secreto num espectro e dá uma dica ao vivo. O resto desliza a barra tentando
+								Um vê o ponto secreto num espectro e escreve uma dica. O resto desliza a barra tentando
 								acertar onde cai.
 							</p>
 						</Card>
@@ -239,10 +257,12 @@
 					<SalaAnfitriaoFora {session} />
 
 					{#if view.isGuide}
-						<Card color="yellow" padding="md">
-							<p class="label">Sua vez de guiar</p>
-							<p class="strong">Fale uma dica ao vivo pra galera acertar a faixa verde. Não mostre a tela!</p>
-						</Card>
+						{#if view.clue === null}
+							<Card color="yellow" padding="md">
+								<p class="label">Sua vez de guiar</p>
+								<p class="strong">Escreva uma dica pra galera acertar a faixa verde. Não mostre a tela!</p>
+							</Card>
+						{/if}
 						<Card>
 							<div class="meta">
 								<Chip color={view.spectrum.categoryColor}>{view.spectrum.categoryName}</Chip>
@@ -252,13 +272,50 @@
 							</div>
 							<EspectroBar left={view.spectrum.left} right={view.spectrum.right} target={view.target} />
 						</Card>
-						{#if view.canSkip}
-							<div class="actions">
-								<Button block variant="white" onclick={skipSpectrum}>Trocar espectro</Button>
-								<p class="hint">Você pode trocar enquanto ninguém chutou.</p>
-							</div>
+						{#if view.clue === null}
+							<form class="form" onsubmit={sendClue}>
+								<label class="label" for="sintonia-clue">Sua dica</label>
+								<input
+									id="sintonia-clue"
+									class="text-input"
+									value={clueText}
+									oninput={updateClue}
+									maxlength={MAX_CLUE_LENGTH}
+									autocomplete="off"
+									placeholder="Digite a dica"
+									enterkeyhint="send"
+								/>
+								<p class="hint">
+									{#if clueText.length > MAX_CLUE_LENGTH - 15}
+										{clueText.length}/{MAX_CLUE_LENGTH} caracteres.
+									{:else}
+										Uma palavra ou frase curta. Nada de número.
+									{/if}
+								</p>
+								<Button block type="submit" disabled={!cleanedClue || session.client?.status !== 'open'}>
+									Enviar dica
+								</Button>
+							</form>
+							{#if view.canSkip}
+								<div class="actions">
+									<Button block variant="white" onclick={skipSpectrum}>Trocar espectro</Button>
+									<p class="hint">Você pode trocar enquanto não mandar a dica.</p>
+								</div>
+							{/if}
+						{:else}
+							<Card color="teal">
+								<p class="label">Sua dica</p>
+								<p class="big">{view.clue}</p>
+								<p class="strong">Dica enviada! Agora é esperar a galera chutar.</p>
+							</Card>
 						{/if}
 					{:else}
+						{#if view.clue !== null}
+							<Card color={info.color} padding="md">
+								<p class="label">Dica de {guideName}</p>
+								<p class="big">{view.clue}</p>
+							</Card>
+						{/if}
 						<Card>
 							<div class="meta">
 								<Chip color={view.spectrum.categoryColor}>{view.spectrum.categoryName}</Chip>
@@ -277,8 +334,10 @@
 									value={view.myGuess}
 									locked
 								/>
+							{:else if view.clue === null}
+								<EspectroBar left={view.spectrum.left} right={view.spectrum.right} />
 							{:else}
-								<p class="hint">Ouça a dica de {guideName} e arraste o ponteiro.</p>
+								<p class="hint">Arraste o ponteiro até onde a dica cai.</p>
 								<EspectroBar
 									left={view.spectrum.left}
 									right={view.spectrum.right}
@@ -291,6 +350,10 @@
 						{#if view.isPlayer && view.myGuess !== null}
 							<Card color="teal" padding="md">
 								<p class="strong">Chute travado! Agora é esperar a galera.</p>
+							</Card>
+						{:else if view.isPlayer && view.clue === null}
+							<Card padding="md">
+								<p class="strong">Esperando a dica de {guideName}…</p>
 							</Card>
 						{:else if view.isPlayer}
 							<Button block onclick={confirmGuess} disabled={session.client?.status !== 'open'}>
@@ -305,9 +368,12 @@
 						</h3>
 						<ul class="rows">
 							{#if guide && !guide.left}
-								<li class="row guide-row">
+								<li class={['row', { sent: view.clue !== null }]}>
 									<span class="status" aria-hidden="true">📡</span>
 									<span class="name">{guide.name}</span>
+									<span class="visually-hidden">
+										{view.clue !== null ? 'já mandou a dica' : 'escrevendo a dica'}
+									</span>
 									<Chip color="yellow">guia</Chip>
 									{#if guide.id === me?.id}<Chip color="blue">você</Chip>{/if}
 									<span class="pts-pill">{guide.score} pts</span>
@@ -353,6 +419,12 @@
 							<Chip color={view.spectrum.categoryColor}>{view.spectrum.categoryName}</Chip>
 							<Chip color="blue">Guia: {result.guideName}</Chip>
 						</div>
+						{#if view.clue !== null}
+							<div class="reveal-clue">
+								<p class="label">Dica</p>
+								<p class="clue-text">{view.clue}</p>
+							</div>
+						{/if}
 						<EspectroBar
 							left={view.spectrum.left}
 							right={view.spectrum.right}
@@ -469,6 +541,53 @@
 	.hint {
 		color: var(--ink-soft);
 		font-size: var(--text-sm);
+	}
+
+	.big {
+		font-size: var(--text-2xl);
+		font-weight: 700;
+		line-height: 1.1;
+		overflow-wrap: anywhere;
+	}
+
+	.form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.text-input {
+		min-width: 0;
+		min-height: var(--tap-size);
+		padding: var(--space-3) var(--space-4);
+		background: var(--white);
+		border: var(--border);
+		border-radius: var(--radius);
+		color: var(--ink);
+		font-size: var(--text-base);
+	}
+
+	.text-input:focus-visible {
+		outline: 3px solid var(--blue);
+		outline-offset: 3px;
+	}
+
+	.text-input::placeholder {
+		color: var(--ink-soft);
+		opacity: 1;
+	}
+
+	.reveal-clue {
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+	}
+
+	.clue-text {
+		font-size: var(--text-xl);
+		font-weight: 700;
+		line-height: 1.15;
+		overflow-wrap: anywhere;
 	}
 
 	h3 {

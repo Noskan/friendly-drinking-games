@@ -10,6 +10,7 @@ import {
 	MIN_VALUE,
 	buildRoundResult,
 	clampGuess,
+	cleanClue,
 	drawSpectrum,
 	randomTarget
 } from './rules.ts';
@@ -61,7 +62,7 @@ export function createSintoniaModule(data: SintoniaData): SintoniaModule {
 		return guessers.length > 0 && guessers.every((p) => hasGuess(s, p.id));
 	}
 
-	/** Sorteia um espectro novo e um alvo novo, zerando chutes e subindo o `turn`. */
+	/** Sorteia um espectro novo e um alvo novo, zerando dica e chutes e subindo o `turn`. */
 	function withNewSpectrum(s: SintoniaState, rng: Rng): SintoniaState {
 		const drawn = drawSpectrum(data.spectra, s.used, s.lastCategory, rng);
 		return {
@@ -69,6 +70,7 @@ export function createSintoniaModule(data: SintoniaData): SintoniaModule {
 			turn: s.turn + 1,
 			spectrumId: drawn.spectrum.id,
 			target: randomTarget(rng),
+			clue: null,
 			guesses: {},
 			result: null,
 			used: drawn.used,
@@ -122,6 +124,8 @@ export function createSintoniaModule(data: SintoniaData): SintoniaModule {
 			if (!isRecord(raw) || !Number.isInteger(raw.turn)) return null;
 			const turn = raw.turn as number;
 			switch (raw.type) {
+				case 'clue':
+					return typeof raw.text === 'string' ? { type: 'clue', text: raw.text, turn } : null;
 				case 'guess':
 					return typeof raw.value === 'number' &&
 						Number.isFinite(raw.value) &&
@@ -165,6 +169,7 @@ export function createSintoniaModule(data: SintoniaData): SintoniaModule {
 				queue,
 				spectrumId: '',
 				target: 50,
+				clue: null,
 				guesses: {},
 				result: null,
 				used: ctx.carry?.used ?? [],
@@ -178,8 +183,17 @@ export function createSintoniaModule(data: SintoniaData): SintoniaModule {
 			const refuse = (reason: string) => ({ ok: false as const, reason });
 			if (action.turn !== s.turn) return refuse('a rodada já mudou');
 			switch (action.type) {
+				case 'clue': {
+					if (s.phase !== 'guessing') return refuse('fora da hora da dica');
+					if (by.id !== s.guideId) return refuse('só a guia dá a dica');
+					if (s.clue !== null) return refuse('a dica já foi');
+					const clue = cleanClue(action.text);
+					if (clue === '') return refuse('escreva a dica');
+					return { ok: true, state: { ...s, clue } };
+				}
 				case 'guess': {
 					if (s.phase !== 'guessing') return refuse('fora da hora de chutar');
+					if (s.clue === null) return refuse('a dica ainda não chegou');
 					const player = s.players.find((p) => p.id === by.id);
 					if (!player || player.left || player.id === s.guideId) return refuse('não está chutando');
 					if (hasGuess(s, by.id)) return refuse('já chutou');
@@ -192,7 +206,7 @@ export function createSintoniaModule(data: SintoniaData): SintoniaModule {
 				case 'skip': {
 					if (s.phase !== 'guessing') return refuse('fora da hora de trocar');
 					if (by.id !== s.guideId) return refuse('só a guia pode trocar');
-					if (Object.keys(s.guesses).length > 0) return refuse('alguém já chutou');
+					if (s.clue !== null) return refuse('a dica já foi');
 					return { ok: true, state: withNewSpectrum(s, ctx.rng) };
 				}
 				case 'reveal':
@@ -271,8 +285,9 @@ export function createSintoniaModule(data: SintoniaData): SintoniaModule {
 				isGuide,
 				// Em guessing só a guia recebe o alvo; os outros recebem null.
 				target: revealTarget ? s.target : null,
+				clue: s.phase === 'end' ? null : s.clue,
 				myGuess: isPlayer && !isGuide && hasGuess(s, viewer.id) ? (s.guesses[viewer.id] ?? null) : null,
-				canSkip: s.phase === 'guessing' && isGuide && Object.keys(s.guesses).length === 0,
+				canSkip: s.phase === 'guessing' && isGuide && s.clue === null,
 				result: s.phase === 'revealed' ? s.result : null
 			};
 		},

@@ -171,7 +171,7 @@ src/
         ImpostorLocal.svelte  # modo de passar o celular
         ImpostorSala.svelte   # modo sala
         WordPair.svelte, PickList.svelte, CustomPairForm.svelte  # peças dos dois modos
-      sintonia/               # jogo de sala: guia vê alvo num espectro e dá dica ao vivo, resto chuta na barra
+      sintonia/               # jogo de sala: guia vê alvo num espectro e escreve a dica, resto chuta na barra
         types.ts              # categorias, espectros, estado, ações e visão
         data.json             # espectros por categoria
         rules.ts              # faixas 4/3/2, média da guia, sorteio sem repetição, layout dos pinos

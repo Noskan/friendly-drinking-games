@@ -5,11 +5,13 @@ import {
 	BAND_2,
 	BAND_3,
 	BAND_4,
+	MAX_CLUE_LENGTH,
 	MAX_TARGET,
 	MIN_TARGET,
 	bandRange,
 	buildRoundResult,
 	clampGuess,
+	cleanClue,
 	drawSpectrum,
 	guidePointsFor,
 	layoutPins,
@@ -58,6 +60,14 @@ test('clampGuess arredonda e limita entre 0 e 100', () => {
 	assert.equal(clampGuess(105), 100);
 	assert.equal(clampGuess(42.6), 43);
 	assert.equal(clampGuess(42.4), 42);
+});
+
+test('cleanClue junta espaços, apara as pontas e corta no limite', () => {
+	assert.equal(cleanClue('  Jack   Sparrow \n'), 'Jack Sparrow');
+	assert.equal(cleanClue('   '), '');
+	assert.equal(cleanClue('x'.repeat(MAX_CLUE_LENGTH + 10)).length, MAX_CLUE_LENGTH);
+	// Corte que cai num espaço não deixa espaço sobrando no fim.
+	assert.equal(cleanClue(`${'a'.repeat(MAX_CLUE_LENGTH - 1)} bcd`), 'a'.repeat(MAX_CLUE_LENGTH - 1));
 });
 
 test('randomTarget fica sempre dentro de [MIN_TARGET, MAX_TARGET]', () => {

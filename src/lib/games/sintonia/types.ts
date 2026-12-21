@@ -36,7 +36,7 @@ export interface SintoniaPlayer {
 	left: boolean;
 }
 
-/** guessing (guia vê o alvo, resto chuta) → revealed (faixas e chutes) → guessing … → end */
+/** guessing (guia vê o alvo e escreve a dica, resto chuta) → revealed (faixas e chutes) → guessing … → end */
 export type SintoniaPhase = 'guessing' | 'revealed' | 'end';
 
 export type GuessPoints = 0 | 2 | 3 | 4;
@@ -92,6 +92,8 @@ export interface SintoniaState {
 	spectrumId: string;
 	/** Alvo secreto (4–96). Nunca sai na visão de quem chuta antes de revelar. */
 	target: number;
+	/** Dica escrita pela guia (uma vez só). Enquanto é null, ninguém chuta e a guia ainda pode trocar o espectro. */
+	clue: string | null;
 	/** Chutes da rodada por id do lugar (inteiros 0–100). */
 	guesses: Record<string, number>;
 	result: SintoniaRoundResult | null;
@@ -102,6 +104,7 @@ export interface SintoniaState {
 }
 
 export type SintoniaAction =
+	| { type: 'clue'; text: string; turn: number }
 	| { type: 'guess'; value: number; turn: number }
 	| { type: 'skip'; turn: number }
 	| { type: 'reveal'; turn: number }
@@ -136,9 +139,11 @@ export interface SintoniaView {
 	isGuide: boolean;
 	/** Alvo da rodada: visível pra guia durante guessing, e pra todo mundo em revealed/end. */
 	target: number | null;
+	/** Dica da guia, pra todo mundo assim que ela manda (null antes disso e em end). */
+	clue: string | null;
 	/** Próprio chute enviado nesta rodada (null pra guia ou se ainda não mandou). */
 	myGuess: number | null;
-	/** A guia ainda pode trocar o espectro (ninguém chutou ainda). */
+	/** A guia ainda pode trocar o espectro (não mandou a dica). */
 	canSkip: boolean;
 	/** Só em revealed (ou null em guessing/end). */
 	result: SintoniaRoundResult | null;

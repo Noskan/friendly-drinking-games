@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createSintoniaModule } from '#lib/games/sintonia/module.ts';
+import { MAX_CLUE_LENGTH } from '#lib/games/sintonia/rules.ts';
 import type { SintoniaAction, SintoniaData, SintoniaState } from '#lib/games/sintonia/types.ts';
 import type { Viewer } from '#lib/sala/module.ts';
 import { createSeededRng } from '#lib/utils/seeded.ts';
@@ -32,6 +33,7 @@ function start(ids: string[], laps = 1, seed = 7): SintoniaState {
 }
 
 type Move =
+	| { type: 'clue'; text: string }
 	| { type: 'guess'; value: number }
 	| { type: 'skip' }
 	| { type: 'reveal' }
@@ -49,6 +51,9 @@ const refused = (s: SintoniaState, by: Viewer, move: Move) =>
 	assert.equal(mod.act(s, by, onTurn(s, move), ctx()).ok, false, JSON.stringify(move));
 
 const guessersOf = (s: SintoniaState) => s.players.filter((p) => !p.left && p.id !== s.guideId).map((p) => p.id);
+
+/** A guia manda a dica (sem ela ninguém chuta). */
+const withClue = (s: SintoniaState, text = 'Jack Sparrow') => act(s, guest(s.guideId), { type: 'clue', text });
 
 test('start: agenda 1 rodada por pessoa em cada volta e sorteia espectro e alvo', () => {
 	const s = start(['a', 'b', 'c'], 2);
@@ -68,7 +73,7 @@ test('start: agenda 1 rodada por pessoa em cada volta e sorteia espectro e alvo'
 test('view em guessing: só a guia vê o alvo; chutadores nunca recebem alvo nem chutes alheios', () => {
 	let s = start(['a', 'b', 'c']);
 	// Fixa um alvo único (77) para testar vazamento no JSON inteiro.
-	s = { ...s, target: 77 };
+	s = withClue({ ...s, target: 77 });
 	const [g1, g2] = guessersOf(s) as [string, string];
 	s = act(s, guest(g1), { type: 'guess', value: 63 });
 
@@ -76,7 +81,7 @@ test('view em guessing: só a guia vê o alvo; chutadores nunca recebem alvo nem
 	assert.equal(guideView.isGuide, true);
 	assert.equal(guideView.target, 77);
 	assert.equal(guideView.myGuess, null);
-	assert.equal(guideView.canSkip, false); // g1 já chutou
+	assert.equal(guideView.canSkip, false); // já mandou a dica
 	assert.equal(guideView.result, null);
 
 	const g2View = mod.view(s, guest(g2));
@@ -99,7 +104,7 @@ test('view em guessing: só a guia vê o alvo; chutadores nunca recebem alvo nem
 });
 
 test('guess: guia não chuta, cada chutador só chuta uma vez, último chute revela e soma pontos', () => {
-	let s = { ...start(['a', 'b', 'c']), target: 50 };
+	let s = withClue({ ...start(['a', 'b', 'c']), target: 50 });
 	const [g1, g2] = guessersOf(s) as [string, string];
 
 	refused(s, guest(s.guideId), { type: 'guess', value: 50 });
@@ -130,7 +135,7 @@ test('guess: guia não chuta, cada chutador só chuta uma vez, último chute rev
 	);
 });
 
-test('skip: só a guia, só enquanto ninguém chutou; troca espectro e sobe o turn', () => {
+test('skip: só a guia, só enquanto não mandou a dica; troca espectro e sobe o turn', () => {
 	let s = start(['a', 'b', 'c']);
 	const [g1] = guessersOf(s) as [string];
 	assert.equal(mod.view(s, guest(s.guideId)).canSkip, true);
@@ -146,8 +151,8 @@ test('skip: só a guia, só enquanto ninguém chutou; troca espectro e sobe o tu
 	assert.equal(s.turn, beforeTurn + 1);
 	assert.equal(s.round, 1);
 
-	// Depois que alguém chuta, nem a guia troca mais
-	s = act(s, guest(g1), { type: 'guess', value: 40 });
+	// Depois da dica, nem a guia troca mais
+	s = withClue(s);
 	assert.equal(mod.view(s, guest(s.guideId)).canSkip, false);
 	refused(s, guest(s.guideId), { type: 'skip' });
 });
@@ -157,12 +162,17 @@ test('ação com turn antigo é recusada (troca de espectro ou rodada anterior)'
 	const [g1] = guessersOf(s) as [string];
 	const staleTurn = s.turn;
 	s = act(s, guest(s.guideId), { type: 'skip' }, 11);
+	assert.equal(
+		mod.act(s, guest(s.guideId), { type: 'clue', text: 'dica velha', turn: staleTurn }, ctx()).ok,
+		false
+	);
+	s = withClue(s);
 	assert.equal(mod.act(s, guest(g1), { type: 'guess', value: 50, turn: staleTurn }, ctx()).ok, false);
 	assert.equal(mod.act(s, guest(g1), { type: 'guess', value: 50, turn: s.turn }, ctx()).ok, true);
 });
 
 test('reveal antecipado: só anfitrião; quem não chutou fica com 0 e guia usa média de quem chutou', () => {
-	let s = { ...start(['a', 'b', 'c']), target: 50 };
+	let s = withClue({ ...start(['a', 'b', 'c']), target: 50 });
 	const [g1, g2] = guessersOf(s) as [string, string];
 	s = act(s, guest(g1), { type: 'guess', value: 50 }); // 4 pts
 	refused(s, guest(g2), { type: 'reveal' });
@@ -185,6 +195,7 @@ test('next percorre todas as guias e encerra na última rodada', () => {
 		assert.equal(s.phase, 'guessing');
 		assert.equal(s.round, r);
 		seenGuides.push(s.guideId);
+		s = withClue(s);
 		for (const id of guessersOf(s)) {
 			s = act(s, guest(id), { type: 'guess', value: 50 });
 		}
@@ -199,7 +210,7 @@ test('next percorre todas as guias e encerra na última rodada', () => {
 });
 
 test('leave: chutador saindo revela se o resto já chutou e sai da fila de guias', () => {
-	let s = { ...start(['a', 'b', 'c']), target: 50 };
+	let s = withClue({ ...start(['a', 'b', 'c']), target: 50 });
 	const [g1, g2] = guessersOf(s) as [string, string];
 	s = act(s, guest(g1), { type: 'guess', value: 50 });
 	s = mod.leave(s, g2);
@@ -213,7 +224,7 @@ test('leave: chutador saindo revela se o resto já chutou e sai da fila de guias
 });
 
 test('leave: guia saindo durante guessing revela com guideLeft=true sem travar; menos de 2 ativos encerra', () => {
-	let s = { ...start(['a', 'b', 'c']), target: 50 };
+	let s = withClue({ ...start(['a', 'b', 'c']), target: 50 });
 	const [g1] = guessersOf(s) as [string];
 	s = act(s, guest(g1), { type: 'guess', value: 51 });
 	const departedGuide = s.guideId;
@@ -230,6 +241,68 @@ test('leave: guia saindo durante guessing revela com guideLeft=true sem travar; 
 	s = mod.leave(s, remaining[0]!.id);
 	assert.equal(s.phase, 'end');
 	assert.equal(mod.isOver(s), true);
+});
+
+test('clue: só a guia, uma vez só, texto limpo; vazio recusado; não sobe o turn', () => {
+	let s = start(['a', 'b', 'c']);
+	const [g1] = guessersOf(s) as [string];
+	assert.equal(s.clue, null);
+
+	refused(s, guest(g1), { type: 'clue', text: 'Jack Sparrow' });
+	refused(s, host(g1), { type: 'clue', text: 'Jack Sparrow' });
+	refused(s, guest('z'), { type: 'clue', text: 'Jack Sparrow' });
+	refused(s, guest(s.guideId), { type: 'clue', text: '   ' });
+
+	const beforeTurn = s.turn;
+	s = withClue(s, '  Jack   Sparrow ');
+	assert.equal(s.clue, 'Jack Sparrow');
+	assert.equal(s.turn, beforeTurn);
+
+	refused(s, guest(s.guideId), { type: 'clue', text: 'Outra dica' });
+	assert.equal(withClue(start(['a', 'b', 'c']), 'x'.repeat(200)).clue?.length, MAX_CLUE_LENGTH);
+});
+
+test('guess antes da dica é recusado; depois da dica vale', () => {
+	let s = start(['a', 'b', 'c']);
+	const [g1] = guessersOf(s) as [string];
+	refused(s, guest(g1), { type: 'guess', value: 50 });
+	s = withClue(s);
+	s = act(s, guest(g1), { type: 'guess', value: 50 });
+	assert.equal(s.guesses[g1], 50);
+});
+
+test('view.clue: todo mundo vê depois do envio, segue na revelação, some no fim e zera no espectro novo', () => {
+	let s = start(['a', 'b', 'c']);
+	const [g1, g2] = guessersOf(s) as [string, string];
+	assert.equal(mod.view(s, guest(g1)).clue, null);
+	assert.equal(mod.view(s, guest(s.guideId)).clue, null);
+
+	s = withClue(s, 'Jack Sparrow');
+	for (const viewer of [s.guideId, g1, g2, 'z']) {
+		assert.equal(mod.view(s, guest(viewer)).clue, 'Jack Sparrow', viewer);
+	}
+
+	s = act(s, guest(g1), { type: 'guess', value: 50 });
+	s = act(s, guest(g2), { type: 'guess', value: 50 });
+	assert.equal(s.phase, 'revealed');
+	assert.equal(mod.view(s, guest(g1)).clue, 'Jack Sparrow');
+
+	s = act(s, host('a'), { type: 'next' });
+	assert.equal(s.phase, 'guessing');
+	assert.equal(s.clue, null);
+	assert.equal(mod.view(s, guest(s.guideId)).clue, null);
+	assert.equal(mod.view(s, guest(s.guideId)).canSkip, true);
+
+	s = mod.finish(withClue(s));
+	assert.equal(mod.view(s, guest('a')).clue, null);
+});
+
+test('reveal antecipado sem dica: revela com todo mundo zerado', () => {
+	let s = start(['a', 'b', 'c']);
+	s = act(s, host('a'), { type: 'reveal' });
+	assert.equal(s.phase, 'revealed');
+	assert.equal(s.result?.guidePoints, 0);
+	assert.ok(s.result?.entries.every((e) => e.guess === null && e.points === 0));
 });
 
 test('finish encerra direto no placar atual; carry evita repetir espectro na partida seguinte', () => {
@@ -264,6 +337,11 @@ test('parseSettings / parseAction / parseCarry validam entradas da rede', () => 
 	}
 
 	assert.deepEqual(mod.parseAction({ type: 'guess', value: 50, turn: 1 }), { type: 'guess', value: 50, turn: 1 });
+	assert.deepEqual(mod.parseAction({ type: 'clue', text: 'Jack', turn: 1 }), {
+		type: 'clue',
+		text: 'Jack',
+		turn: 1
+	});
 	assert.deepEqual(mod.parseAction({ type: 'skip', turn: 1 }), { type: 'skip', turn: 1 });
 	assert.deepEqual(mod.parseAction({ type: 'reveal', turn: 2 }), { type: 'reveal', turn: 2 });
 	assert.deepEqual(mod.parseAction({ type: 'next', turn: 3 }), { type: 'next', turn: 3 });
@@ -275,6 +353,9 @@ test('parseSettings / parseAction / parseCarry validam entradas da rede', () => 
 		{ type: 'guess', value: '50', turn: 1 },
 		{ type: 'guess', value: NaN, turn: 1 },
 		{ type: 'guess', value: 50 },
+		{ type: 'clue', turn: 1 },
+		{ type: 'clue', text: 42, turn: 1 },
+		{ type: 'clue', text: 'Jack' },
 		{ type: 'skip' },
 		{ type: 'next', turn: 1.5 },
 		{ type: 'outro', turn: 1 }
