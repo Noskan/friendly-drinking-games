@@ -5,17 +5,17 @@
 	import type { PaletaModeId, Rgb8 } from './types.ts';
 
 	// Mural de uma rodada da sala: a cor (ou a figura pintada) de cada um em miniatura, da mais perto à mais
-	// longe. No resumo do fim, com a nota de cada um.
+	// longe, com a nota embaixo do nome.
 	interface Props {
 		mode: PaletaModeId;
 		item: unknown;
-		/** Na ordem da posição. `score` null não mostra nota. */
+		/** Na ordem da posição. */
 		entries: readonly {
 			id: string;
 			name: string;
 			guess: Rgb8;
 			position: number;
-			score: number | null;
+			score: number;
 			me: boolean;
 		}[];
 	}
@@ -37,9 +37,7 @@
 					<span class="position">{entry.position}º</span>
 				</div>
 				<p class="name">{entry.name}{#if entry.me}<span class="visually-hidden">&nbsp;(você)</span>{/if}</p>
-				{#if entry.score !== null}
-					<p class="score">{formatPoints(entry.score)}</p>
-				{/if}
+				<p class="score">{formatPoints(entry.score)}</p>
 			</li>
 		{/each}
 	</ol>

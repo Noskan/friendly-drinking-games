@@ -336,7 +336,7 @@ test('na mão: a última rodada só acaba a partida quando alguém passa', () =>
 	const waiting = mod.view(s, by('a'));
 	assert.equal(waiting.open, null);
 	assert.equal(waiting.totals, null);
-	assert.ok(waiting.closed.every((c) => c.results.every((r) => r.score === null)));
+	assert.ok(waiting.closed.every((c) => c.results.every((r) => r.score === scoreColors(c.target, r.guess))));
 
 	const over = act(s, 'a', next(2), 60000);
 	assert.equal(mod.isOver(over), true);
@@ -489,14 +489,16 @@ test('cor-alvo da rodada aberta: só no Clássico; as próximas rodadas nunca ap
 	}
 });
 
-test('nenhuma nota na visão durante a partida', () => {
+test('cada resultado traz a nota de todos já durante a partida', () => {
 	const s = lockAll(start(), 0, 12000);
-	const view = mod.view(s, by('a'));
-	assert.equal(view.totals, null);
-	assert.deepEqual(
-		view.closed[0]?.results.map((r) => r.score),
-		[null, null, null]
-	);
+	for (const viewer of ['a', 'z']) {
+		const view = mod.view(s, by(viewer));
+		assert.equal(view.totals, null);
+		const round = view.closed[0];
+		assert.ok(round);
+		assert.equal(round.results.length, 3);
+		for (const r of round.results) assert.equal(r.score, scoreColors(round.target, r.guess));
+	}
 });
 
 test('no fim, cada rodada traz a nota de todos, e elas somam o total', () => {

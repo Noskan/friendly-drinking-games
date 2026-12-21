@@ -93,14 +93,12 @@ export function createPaletaModule(figuras: PaletaFiguras): PaletaModule {
 		const closed = s.closed[index];
 		if (!round || !closed) return [];
 		const scores = Object.values(closed.scores);
-		const over = isOver(s);
 		const results = s.players.flatMap(({ id }) => {
 			const guess = closed.guesses[id];
 			const score = closed.scores[id];
 			if (!guess || score === undefined) return [];
 			const position = 1 + scores.filter((other) => other > score).length;
-			// Nota só com a partida acabada: até lá, o celular sabe a posição.
-			return [{ id, guess, position, score: over ? score : null }];
+			return [{ id, guess, position, score }];
 		});
 		return [
 			{
