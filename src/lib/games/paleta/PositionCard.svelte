@@ -1,26 +1,22 @@
 <script lang="ts">
 	import { formatPoints } from './text.ts';
 
-	// A posição de quem vê numa rodada da sala, por extenso. No resumo do fim, com a nota.
+	// A posição e a nota de quem vê numa rodada da sala.
 	interface Props {
 		position: number;
 		/** Quantas pessoas jogaram a rodada. */
 		total: number;
-		/** Nota da rodada; null durante a partida. */
-		score?: number | null;
+		/** Nota da rodada (0 a 1000). */
+		score: number;
 	}
 
-	let { position, total, score = null }: Props = $props();
+	let { position, total, score }: Props = $props();
 </script>
 
 <p class={['position-card', { first: position === 1 }]}>
 	<span class="place">{position}º</span>
-	{#if score === null}
-		<span>de {total} nessa rodada</span>
-	{:else}
-		<span>de {total}</span>
-		<span class="score"><strong>{formatPoints(score)}</strong> de 1.000</span>
-	{/if}
+	<span>de {total}</span>
+	<span class="score"><strong>{formatPoints(score)}</strong> de 1.000</span>
 </p>
 
 <style>

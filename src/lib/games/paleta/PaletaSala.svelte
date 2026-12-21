@@ -229,14 +229,8 @@
 	/** Vem outra rodada depois do resultado na tela (senão, vem o placar). */
 	const hasNext = $derived(view !== null && view.totals === null && view.closed.length < view.rounds);
 	const myResult = (round: PaletaSalaClosedView) => round.results.find((r) => r.id === view?.me) ?? null;
-	/** A nota já está na visão durante o último resultado; só o resumo mostra. */
-	const muralEntries = (round: PaletaSalaClosedView, scores: boolean) =>
-		round.results.map((r) => ({
-			...r,
-			score: scores ? r.score : null,
-			name: nameOf(r.id),
-			me: r.id === view?.me
-		}));
+	const muralEntries = (round: PaletaSalaClosedView) =>
+		round.results.map((r) => ({ ...r, name: nameOf(r.id), me: r.id === view?.me }));
 
 	const finalEntries = $derived<ScoreEntry[]>(
 		view?.totals?.map(({ id, score }) => ({ name: nameOf(id), score })) ?? []
@@ -324,14 +318,14 @@
 	{/if}
 {/snippet}
 
-{#snippet roundResult(round: PaletaSalaClosedView, scores: boolean)}
+{#snippet roundResult(round: PaletaSalaClosedView)}
 	{@const own = myResult(round)}
 	{#if view && own}
 		<ResultPair mode={view.mode} target={round.target} guess={own.guess} item={round.item} />
-		<PositionCard position={own.position} total={round.results.length} score={scores ? own.score : null} />
+		<PositionCard position={own.position} total={round.results.length} score={own.score} />
 	{/if}
 	{#if view}
-		<Mural mode={view.mode} item={round.item} entries={muralEntries(round, scores)} />
+		<Mural mode={view.mode} item={round.item} entries={muralEntries(round)} />
 	{/if}
 {/snippet}
 
@@ -424,7 +418,7 @@
 					{#if result.label}
 						<p class="round-label">{result.label}</p>
 					{/if}
-					{@render roundResult(result, false)}
+					{@render roundResult(result)}
 					{#if session.isHost && hasNext}
 						<Button block variant="white" onclick={finish}>Encerrar partida</Button>
 					{/if}
@@ -471,9 +465,7 @@
 											{#snippet trailing()}
 												<span class={['row-result', { stacked: round.label !== null }]}>
 													<span class="row-position">{own.position}º</span>
-													{#if own.score !== null}
-														<span class="row-score">{formatPoints(own.score)}</span>
-													{/if}
+													<span class="row-score">{formatPoints(own.score)}</span>
 												</span>
 											{/snippet}
 										</RoundRow>
@@ -492,7 +484,7 @@
 								{/if}
 							</div>
 							<div class="detail-body">
-								{@render roundResult(detail, true)}
+								{@render roundResult(detail)}
 							</div>
 						</RoundDialog>
 					{/if}
