@@ -1,5 +1,13 @@
 import type { Path } from '$app/types';
 import type { AccentColor } from '#lib/types.ts';
+import caoIcon from './cao/icon.webp';
+import chutometroIcon from './chutometro/icon.webp';
+import impostorIcon from './impostor/icon.webp';
+import meiaPalavraIcon from './meia-palavra/icon.webp';
+import paletaIcon from './paleta/icon.webp';
+import quizIcon from './quiz/icon.webp';
+import sePassouIcon from './se-passou/icon.webp';
+import sintoniaIcon from './sintonia/icon.webp';
 
 /** Metadados de um jogo, usados pela home e pela própria página do jogo. */
 export interface GameInfo {
@@ -8,7 +16,10 @@ export interface GameInfo {
 	name: string;
 	/** Uma frase curta exibida no card da home. */
 	description: string;
+	/** Ícone do card da home quando o jogo não tem `icon`. */
 	emoji: string;
+	/** Ícone do card da home: imagem importada de `<id>/icon.webp` (128×128, fundo transparente). */
+	icon?: string;
 	/** Cor do jogo: fundo do card na home, do título no cabeçalho e da tela de passar o celular. */
 	color: AccentColor;
 	minPlayers: number;
@@ -27,8 +38,9 @@ export const games = [
 		name: 'Se passou',
 		description: 'Cada um chuta mais alto que o anterior. Passou da conta, perdeu vida.',
 		emoji: '📈',
+		icon: sePassouIcon,
 		color: 'blue',
-		minPlayers: 3,
+		minPlayers: 2,
 		maxPlayers: 12,
 		route: 'se-passou/'
 	},
@@ -37,6 +49,7 @@ export const games = [
 		name: 'Impostor',
 		description: 'Todo mundo tem a mesma palavra. Menos um, que nem sabe disso.',
 		emoji: '🕵️',
+		icon: impostorIcon,
 		color: 'yellow',
 		minPlayers: 3,
 		maxPlayers: 12,
@@ -47,6 +60,7 @@ export const games = [
 		name: 'Paleta',
 		description: 'Refaça a cor de acordo com a categoria.',
 		emoji: '🎨',
+		icon: paletaIcon,
 		color: 'teal',
 		minPlayers: 1,
 		maxPlayers: 12,
@@ -57,6 +71,7 @@ export const games = [
 		name: 'Chutômetro',
 		description: 'Todo mundo chuta um número. Quem ficar mais longe perde vida.',
 		emoji: '🎯',
+		icon: chutometroIcon,
 		color: 'pink',
 		minPlayers: 2,
 		maxPlayers: 12,
@@ -67,8 +82,9 @@ export const games = [
 		name: 'Sintonia',
 		description: 'Um dá a dica num espectro, o resto tenta acertar o ponto.',
 		emoji: '📡',
+		icon: sintoniaIcon,
 		color: 'blue',
-		minPlayers: 3,
+		minPlayers: 2,
 		maxPlayers: 12,
 		route: 'sintonia/'
 	},
@@ -77,8 +93,9 @@ export const games = [
 		name: 'Caô',
 		description: 'Invente uma mentira convincente e tente descobrir qual opção é verdade.',
 		emoji: '🤥',
+		icon: caoIcon,
 		color: 'yellow',
-		minPlayers: 3,
+		minPlayers: 2,
 		maxPlayers: 12,
 		route: 'cao/'
 	},
@@ -87,6 +104,7 @@ export const games = [
 		name: 'Meia palavra',
 		description: 'A frase começa, você termina. Ditado, filme, meme e mais.',
 		emoji: '💬',
+		icon: meiaPalavraIcon,
 		color: 'teal',
 		minPlayers: 2,
 		maxPlayers: 12,
@@ -127,6 +145,7 @@ export const games = [
 		name: 'Quiz',
 		description: 'Perguntas de conhecimentos gerais. Vale tudo, menos jogar no Google.',
 		emoji: '🧠',
+		icon: quizIcon,
 		color: 'pink',
 		minPlayers: 2,
 		maxPlayers: 8,

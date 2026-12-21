@@ -102,7 +102,7 @@ export function createSintoniaModule(data: SintoniaData): SintoniaModule {
 
 	return {
 		id: 'sintonia',
-		minPlayers: 3,
+		minPlayers: 2,
 		maxPlayers: 12,
 
 		defaultSettings: () => ({ laps: DEFAULT_LAPS }),
