@@ -1,0 +1,452 @@
+{
+	"abra": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/63.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/63.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/63.svg",
+		"sha1": "dcc468100a9f8a7beeeca1a3d44972c535546264",
+		"timestamp": "2026-12-21T02:22:07.304Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"articuno": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/144.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/144.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/144.svg",
+		"sha1": "58584b8c0324ac88f421719e83cbf2c0daed2b23",
+		"timestamp": "2026-12-21T02:23:02.841Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"bellsprout": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/69.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/69.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/69.svg",
+		"sha1": "eed7bf09ec1de71d686b2a4f7b8725e31c329c61",
+		"timestamp": "2026-12-21T02:22:10.667Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"blastoise": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/9.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/9.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/9.svg",
+		"sha1": "790179481506ce7425d6d0e295287bb6a1787eee",
+		"timestamp": "2026-12-21T02:21:38.736Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"bulbasaur": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/1.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/1.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/1.svg",
+		"sha1": "f0d15e25300c30c55c95e7a290be5f2f4e79e513",
+		"timestamp": "2026-12-21T02:21:26.955Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"chansey": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/113.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/113.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/113.svg",
+		"sha1": "a2ba7eedfab729efa105210d02ddf52b95d7cad3",
+		"timestamp": "2026-12-21T02:22:30.878Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"charizard": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/6.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/6.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/6.svg",
+		"sha1": "af2fd1b6dfdd1f297139532f74797e91a1535afd",
+		"timestamp": "2026-12-21T02:21:33.667Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"charmander": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/4.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/4.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/4.svg",
+		"sha1": "3e9fdbab82a3d27c51b4645ea006601d82c64b7e",
+		"timestamp": "2026-12-21T02:21:30.311Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"charmeleon": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/5.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/5.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/5.svg",
+		"sha1": "ee06a370be6c2506a3045cbbb3780534abbf2185",
+		"timestamp": "2026-12-21T02:21:31.987Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"chikorita": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/152.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/152.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/152.svg",
+		"sha1": "ca16c22f7479b87606fae3213130fe9536f7d727",
+		"timestamp": "2026-12-21T02:23:14.646Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"clefairy": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/35.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/35.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/35.svg",
+		"sha1": "86f715ce8ceb699a9dfacdc68e54c7cd944f0f4e",
+		"timestamp": "2026-12-21T02:21:50.477Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"diglett": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/50.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/50.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/50.svg",
+		"sha1": "cbd511b395fa930a602ed902f8c26a7a1635f14c",
+		"timestamp": "2026-12-21T02:21:58.884Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"ditto": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/132.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/132.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/132.svg",
+		"sha1": "5a647d9d74aa041632b574277108fc081e1b016c",
+		"timestamp": "2026-12-21T02:22:51.092Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"dragonite": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/149.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/149.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/149.svg",
+		"sha1": "ab14108f17809b46e086fc20528a7ff117f1db17",
+		"timestamp": "2026-12-21T02:23:09.590Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"dratini": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/147.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/147.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/147.svg",
+		"sha1": "8f7f5799f0a6f5cfddc47c323d0dab6a7b3fc905",
+		"timestamp": "2026-12-21T02:23:07.914Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"eevee": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/133.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/133.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/133.svg",
+		"sha1": "3b7f58ddc8f35d81f5f41f444b3efc0212c216f2",
+		"timestamp": "2026-12-21T02:22:52.762Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"ekans": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/23.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/23.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/23.svg",
+		"sha1": "84f77b021a11e1e8c8b48aea9710adf15452687a",
+		"timestamp": "2026-12-21T02:21:43.770Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"espeon": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/196.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/196.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/196.svg",
+		"sha1": "65d93f2459faee001c11b4fe377b15313e462ab9",
+		"timestamp": "2026-12-21T02:23:23.045Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"flareon": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/136.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/136.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/136.svg",
+		"sha1": "dce5ec85349e43e5ecc2b85fb70861cd0fcb6850",
+		"timestamp": "2026-12-21T02:22:57.821Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"gengar": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/94.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/94.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/94.svg",
+		"sha1": "360074266c92840fe5fb3be8e2ad172555bc7fe9",
+		"timestamp": "2026-12-21T02:22:20.768Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"grimer": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/88.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/88.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/88.svg",
+		"sha1": "2b09d4f26953774502f0fd6394b5e1ade7b542b0",
+		"timestamp": "2026-12-21T02:22:17.396Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"growlithe": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/58.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/58.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/58.svg",
+		"sha1": "99144648de87d89422ba31059e0c7958028ff462",
+		"timestamp": "2026-12-21T02:22:03.923Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"gyarados": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/130.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/130.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/130.svg",
+		"sha1": "226fe3b0cb0117d568ea5229360ee611adaa9e90",
+		"timestamp": "2026-12-21T02:22:47.710Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"jigglypuff": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/39.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/39.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/39.svg",
+		"sha1": "44134c487b8d7fe921c85ace5618ffc86e588ffd",
+		"timestamp": "2026-12-21T02:21:53.825Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"jolteon": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/135.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/135.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/135.svg",
+		"sha1": "a09c2eba19704de8550daa6a3103108ccf7b72c6",
+		"timestamp": "2026-12-21T02:22:56.125Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"koffing": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/109.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/109.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/109.svg",
+		"sha1": "1c2799dac87921aba41d6ca659e1b7e9b8cb5e2e",
+		"timestamp": "2026-12-21T02:22:29.210Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"krabby": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/98.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/98.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/98.svg",
+		"sha1": "e0f5db67dc10cea8b7cec9bb09e94e82451f328f",
+		"timestamp": "2026-12-21T02:22:22.442Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"lapras": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/131.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/131.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/131.svg",
+		"sha1": "7b142d3d108dfa25ecfadec493f9165b8f1d4f0e",
+		"timestamp": "2026-12-21T02:22:49.392Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"lucario": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/448.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/448.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/448.svg",
+		"sha1": "30c4ad57ec0ba65c27c122e76b86df226de68618",
+		"timestamp": "2026-12-21T02:23:33.131Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"magikarp": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/129.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/129.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/129.svg",
+		"sha1": "d4b11ff5fe6a1dc81cf88682898600464f35246d",
+		"timestamp": "2026-12-21T02:22:46.033Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"marill": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/183.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/183.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/183.svg",
+		"sha1": "e5848ada65bcbc56709c626e27d84b7477019abf",
+		"timestamp": "2026-12-21T02:23:21.373Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"mewtwo": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/150.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/150.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/150.svg",
+		"sha1": "1ec0bcf1e7601794bd65a1f9b26af82533b44e81",
+		"timestamp": "2026-12-21T02:23:11.264Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"mudkip": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/258.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/258.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/258.svg",
+		"sha1": "33cd31de44b467910b3a8fc049055f6bc89cecf5",
+		"timestamp": "2026-12-21T02:23:29.762Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"oddish": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/43.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/43.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/43.svg",
+		"sha1": "7e28854832e07630cd92acdd736a9a5029363917",
+		"timestamp": "2026-12-21T02:21:57.212Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"pikachu": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/25.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/25.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/25.svg",
+		"sha1": "2e6c4006e4c005dc8375e46692069fa75a07494e",
+		"timestamp": "2026-12-21T02:21:45.445Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"poliwag": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/60.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/60.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/60.svg",
+		"sha1": "f4ee07f3a99a3306f9a421ca3bb35f18860a82a1",
+		"timestamp": "2026-12-21T02:22:05.608Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"psyduck": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/54.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/54.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/54.svg",
+		"sha1": "22818a35ff6d253e60b028a873fe2837dd8a5a51",
+		"timestamp": "2026-12-21T02:22:02.228Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"rattata": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/19.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/19.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/19.svg",
+		"sha1": "ef1aa1e7a7f63586b1aef4e1f36f1052208fc3de",
+		"timestamp": "2026-12-21T02:21:42.099Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"sandshrew": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/27.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/27.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/27.svg",
+		"sha1": "290e56a9216a267210e7fd6bd77638a61b388f28",
+		"timestamp": "2026-12-21T02:21:48.804Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"scyther": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/123.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/123.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/123.svg",
+		"sha1": "30ac3d1ebf61ff71cff2fe674eea4b40af05a2e1",
+		"timestamp": "2026-12-21T02:22:39.263Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"slowpoke": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/79.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/79.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/79.svg",
+		"sha1": "53a600c08515a142f26557839e2518c494df0497",
+		"timestamp": "2026-12-21T02:22:15.709Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"snorlax": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/143.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/143.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/143.svg",
+		"sha1": "04261efd5e30fea935e8c821ddf28e69543723fd",
+		"timestamp": "2026-12-21T02:23:01.162Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"squirtle": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/7.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/7.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/7.svg",
+		"sha1": "7056e33771b0d734555a896b1b0cbdc29622c701",
+		"timestamp": "2026-12-21T02:21:35.354Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"totodile": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/158.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/158.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/158.svg",
+		"sha1": "1b874ee330e0ced4ebe6f404c1af80b5eeefbd28",
+		"timestamp": "2026-12-21T02:23:18.006Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"treecko": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/252.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/252.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/252.svg",
+		"sha1": "c31e8e9050f030adf77ba12e758a8e444af11153",
+		"timestamp": "2026-12-21T02:23:26.404Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"vaporeon": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/134.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/134.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/134.svg",
+		"sha1": "52f6acfd9e9c901c91b102bc9fb1581d0f39aebc",
+		"timestamp": "2026-12-21T02:22:54.436Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"voltorb": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/100.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/100.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/100.svg",
+		"sha1": "a744a23a8db5f6d1f7212019a9145a80b080390e",
+		"timestamp": "2026-12-21T02:22:24.149Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"vulpix": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/37.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/37.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/37.svg",
+		"sha1": "4fbfa12b0d8b9ffb42098125683c756c9bd55826",
+		"timestamp": "2026-12-21T02:21:52.154Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"wobbuffet": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/202.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/202.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/202.svg",
+		"sha1": "4ddc4e499a25128eee5f4d973ee5ad5abaaafd68",
+		"timestamp": "2026-12-21T02:23:24.732Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	},
+	"zapdos": {
+		"file": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/145.svg",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/145.svg",
+		"pageUrl": "https://github.com/PokeAPI/sprites/blob/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/145.svg",
+		"sha1": "eb7722f9d8dee1a3f6026e7d20adfb66e409ba63",
+		"timestamp": "2026-12-21T02:23:04.535Z",
+		"license": "© The Pokémon Company",
+		"author": "Pokémon Dream World, via PokeAPI/sprites"
+	}
+}

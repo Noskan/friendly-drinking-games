@@ -23,10 +23,11 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-# Folhas de conferência (geradas por npm run escudos:processar, marcas:processar e bandeiras:processar)
+# Folhas de conferência (geradas por npm run <coleção>:processar)
 scripts/escudos/conferencia.html
 scripts/marcas/conferencia.html
 scripts/bandeiras/conferencia.html
+scripts/pokemon/conferencia.html
 
 # Mockups e estado das sessões de brainstorm (superpowers)
 .superpowers/

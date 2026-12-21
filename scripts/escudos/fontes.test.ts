@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { expandSource, validateSources } from './fontes.ts';
+import { expandSource, sourceOrigin, validateSources } from './fontes.ts';
 
 const ok = {
 	id: 'internacional',
@@ -18,6 +18,30 @@ test('arquivo sem .svg', () =>
 
 test('excluded com tons', () =>
 	assert.throws(() => validateSources([{ ...ok, excluded: 'só preto e branco' }])));
+
+const pikachu = {
+	id: 'pikachu',
+	name: 'Pikachu',
+	url: 'https://raw.githubusercontent.com/PokeAPI/sprites/abc123/sprites/pokemon/other/dream-world/25.svg',
+	tones: ['#FFE100', '#f9be00']
+};
+
+test('fonte por url, fora do Commons', () => {
+	const [source] = validateSources([pikachu]);
+	assert.equal(source?.file, undefined);
+	assert.equal(source && sourceOrigin(source), pikachu.url);
+	assert.deepEqual(source?.tones, ['#ffe100', '#f9be00']);
+	assert.equal(sourceOrigin(validateSources([ok])[0]!), ok.file);
+});
+
+test('file e url: um só, e url https terminada em .svg', () => {
+	assert.throws(() => validateSources([{ ...pikachu, file: ok.file }]), /pikachu: tem que ter file ou url/);
+	const { url: _url, ...semNada } = pikachu;
+	assert.throws(() => validateSources([semNada]), /pikachu: tem que ter file ou url/);
+	for (const url of ['http://example.org/a.svg', 'https://example.org/a.png', 'https://example.org/a.svg?x=1']) {
+		assert.throws(() => validateSources([{ ...pikachu, url }]), /pikachu: url/);
+	}
+});
 
 test('hex inválido', () => assert.throws(() => validateSources([{ ...ok, tones: ['vermelho'] }])));
 

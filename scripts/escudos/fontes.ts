@@ -10,13 +10,18 @@ export interface SourceVariant {
 	target?: string;
 }
 
-/** Uma entrada de `fontes.json`: qual arquivo do Commons é a figura e qual cor vira alvo. */
+/**
+ * Uma entrada de `fontes.json`: qual arquivo é a figura (no Commons, ou por endereço fora dele) e qual cor vira
+ * alvo. Tem `file` ou `url`, nunca os dois.
+ */
 export interface Source {
 	/** kebab-case; vira o nome do SVG e o prefixo dos ids. */
 	id: string;
 	name: string;
 	/** Título exato no Commons, com o prefixo "File:". */
-	file: string;
+	file?: string;
+	/** Endereço https de um SVG fora do Commons (Pokémon: repositório de sprites do PokeAPI). */
+	url?: string;
 	/** Hex do SVG normalizado que viram `currentColor`. Vazio até a curadoria ou se houver `variants`. */
 	tones: string[];
 	/** Gabarito, quando não for `tones[0]`. */
@@ -42,12 +47,20 @@ export function expandSource({ id, name, tones, target, variants }: Source): Sou
 	return variants.map((variant) => ({ ...variant, id: `${id}-${variant.id}`, name, group: id }));
 }
 
-/** O que o Commons diz do arquivo baixado. */
+/** De onde a fonte vem: o título no Commons ou o endereço. `meta.json` guarda isso em `file`. */
+export function sourceOrigin(source: Source): string {
+	const origin = source.file ?? source.url;
+	if (!origin) throw new Error(`fontes.json: ${source.id}: sem file nem url.`);
+	return origin;
+}
+
+/** O que se sabe do arquivo baixado (do Commons, ou da coleção quando veio por `url`). */
 export interface OriginalMeta {
+	/** Título no Commons ou, para fonte com `url`, o próprio endereço. */
 	file: string;
-	/** URL do SVG em upload.wikimedia.org. */
+	/** URL do SVG baixado. */
 	url: string;
-	/** Página do arquivo no Commons (licença e autoria). */
+	/** Página do arquivo (no Commons, com licença e autoria). */
 	pageUrl: string;
 	sha1: string;
 	timestamp: string;
@@ -60,6 +73,7 @@ export type OriginalsMeta = Record<string, OriginalMeta>;
 
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const COMMONS_SVG = /^File:.+\.svg$/;
+const HTTPS_SVG = /^https:\/\/[^\s?#]+\.svg$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -116,11 +130,16 @@ export function validateSources(data: unknown): Source[] {
 		if (seen.has(id)) fail('id duplicado.');
 		seen.add(id);
 
-		const { name, file, tones, target, variants, excluded } = entry;
+		const { name, file, url, tones, target, variants, excluded } = entry;
 		if (typeof name !== 'string' || name.trim() === '') fail('name vazio.');
-		if (typeof file !== 'string' || !COMMONS_SVG.test(file)) {
+		if ((file === undefined) === (url === undefined)) fail('tem que ter file ou url, um só.');
+		if (file !== undefined && (typeof file !== 'string' || !COMMONS_SVG.test(file))) {
 			fail('file tem que ser "File:<nome>.svg".');
 		}
+		if (url !== undefined && (typeof url !== 'string' || !HTTPS_SVG.test(url))) {
+			fail('url tem que ser "https://….svg".');
+		}
+		const origin = file === undefined ? { url: url as string } : { file: file as string };
 		if (variants !== undefined) {
 			if (tones !== undefined || target !== undefined || excluded !== undefined) {
 				fail('variants não pode vir com tones, target nem excluded.');
@@ -128,7 +147,7 @@ export function validateSources(data: unknown): Source[] {
 			return {
 				id,
 				name: name as string,
-				file: file as string,
+				...origin,
 				tones: [],
 				variants: parseVariants(variants, fail)
 			};
@@ -138,7 +157,7 @@ export function validateSources(data: unknown): Source[] {
 		const source: Source = {
 			id,
 			name: name as string,
-			file: file as string,
+			...origin,
 			tones: normalizedTones
 		};
 		if (target !== undefined) source.target = parseTarget(target, fail);

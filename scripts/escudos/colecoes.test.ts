@@ -12,9 +12,17 @@ test('cada coleção tem a própria curadoria e a própria saída', () => {
 	assert.match(marcas.outDir.pathname, /\/src\/lib\/games\/paleta\/marcas\/$/);
 	assert.match(bandeiras.dataDir.pathname, /\/scripts\/bandeiras\/$/);
 	assert.match(bandeiras.outDir.pathname, /\/src\/lib\/games\/paleta\/bandeiras\/$/);
+	const pokemon = getCollection('pokemon');
+	assert.match(pokemon.dataDir.pathname, /\/scripts\/pokemon\/$/);
+	assert.match(pokemon.outDir.pathname, /\/src\/lib\/games\/paleta\/pokemon\/$/);
+});
+
+test('só a coleção baixada por url tem crédito próprio', () => {
+	assert.ok(getCollection('pokemon').credit);
+	assert.equal(getCollection('escudos').credit, undefined);
 });
 
 test('coleção faltando ou desconhecida', () => {
-	assert.throws(() => getCollection(undefined), /escudos, marcas ou bandeiras/);
+	assert.throws(() => getCollection(undefined), /escudos, marcas, bandeiras ou pokemon/);
 	assert.throws(() => getCollection('carros'), /veio: carros/);
 });
