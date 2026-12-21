@@ -6,6 +6,7 @@
 	import SalaAnfitriaoFora from './SalaAnfitriaoFora.svelte';
 	import SalaAviso from './SalaAviso.svelte';
 	import SalaMembros from './SalaMembros.svelte';
+	import SalaTrocarJogo from './SalaTrocarJogo.svelte';
 
 	interface Props {
 		session: SalaSession<unknown>;
@@ -44,6 +45,7 @@
 		{:else}
 			<p class="lead">Esperando {session.hostName} começar.</p>
 		{/if}
+		<SalaTrocarJogo {session} />
 	</section>
 {/if}
 

@@ -9,19 +9,21 @@ import {
 	roomSnapshot,
 	serializeRoom,
 	syncPresence,
+	type RoomModules,
 	type RoomResult,
 	type RoomState
 } from '#lib/sala/room.ts';
-import { fakeModule, type FakeState } from './fakeModule.ts';
+import { fakeModule, otherFakeModule, type FakeState } from './fakeModule.ts';
 
+const fakeModules: RoomModules = { chutometro: fakeModule, cao: otherFakeModule };
 const ctx = () => ({ rng: createSeededRng(1), now: 1000 });
 
 function send(state: RoomState, clientId: string, msg: ClientMessage): RoomResult {
-	return reduceRoom(state, { type: 'message', clientId, msg }, fakeModule, ctx());
+	return reduceRoom(state, { type: 'message', clientId, msg }, fakeModules, ctx());
 }
 
 function presence(state: RoomState, clientId: string, type: 'connect' | 'disconnect'): RoomState {
-	return reduceRoom(state, { type, clientId }, fakeModule, ctx()).state;
+	return reduceRoom(state, { type, clientId }, fakeModules, ctx()).state;
 }
 
 const join = (name: string, reclaim = false): ClientMessage => ({ t: 'join', name, reclaim });
@@ -58,6 +60,7 @@ test('createRoom: espera, criador guardado até entrar, sem membros', () => {
 		members: [],
 		game: null,
 		carry: undefined,
+		carries: {},
 		settings: { n: 0 },
 		lastActivity: 500
 	});
@@ -130,14 +133,14 @@ test('lápide: quem perdeu o lugar desconectado recebe o aviso ao voltar, uma ve
 	]);
 	room = removed.state;
 
-	const back = reduceRoom(room, { type: 'connect', clientId: 'c2' }, fakeModule, ctx());
+	const back = reduceRoom(room, { type: 'connect', clientId: 'c2' }, fakeModules, ctx());
 	assert.deepEqual(back.replaced, ['c2']);
 	assert.deepEqual(back.state.gone, [{ clientId: 'c3', code: 'removed' }]);
-	const caio = reduceRoom(back.state, { type: 'connect', clientId: 'c3' }, fakeModule, ctx());
+	const caio = reduceRoom(back.state, { type: 'connect', clientId: 'c3' }, fakeModules, ctx());
 	assert.deepEqual(caio.kicked, ['c3']);
 	assert.deepEqual(caio.state.gone, []);
 	// Depois do aviso, o mesmo aparelho entra de novo como recém-chegado.
-	const again = reduceRoom(caio.state, { type: 'connect', clientId: 'c3' }, fakeModule, ctx());
+	const again = reduceRoom(caio.state, { type: 'connect', clientId: 'c3' }, fakeModules, ctx());
 	assert.deepEqual(again.kicked, []);
 	assert.equal(send(again.state, 'c3', join('Caio')).state.members.length, 3);
 });
@@ -337,6 +340,63 @@ test('parseRoom(serializeRoom(s)) devolve o mesmo estado; v diferente, lixo e nu
 	assert.equal(parseRoom(JSON.stringify({ ...lobby, gone: [{ clientId: 1 }] })), null);
 	assert.equal(parseRoom(JSON.stringify({ ...lobby, creator: 3 })), null);
 	assert.equal(parseRoom(JSON.stringify({ ...lobby, members: 'x' })), null);
+	assert.equal(parseRoom(JSON.stringify({ ...lobby, carries: 'x' })), null);
 	assert.equal(parseRoom('lixo'), null);
 	assert.equal(parseRoom(null), null);
+});
+
+test('switch: só anfitrião fora da partida; mantém membros, limpa waiting e reseta settings', () => {
+	let room = send(roomWith('Ana', 'Beto'), 'c1', { t: 'settings', settings: { n: 5 } }).state;
+	// Não anfitrião e mesmo jogo são recusados
+	assert.equal(send(room, 'c2', { t: 'switch', gameId: 'cao' }).error, 'invalid');
+	assert.equal(send(room, 'c1', { t: 'switch', gameId: 'chutometro' }).error, 'invalid');
+	// Jogo não registrado nos módulos -> invalid
+	assert.equal(send(room, 'c1', { t: 'switch', gameId: 'paleta' }).error, 'invalid');
+
+	// Durante partida não troca
+	room = send(room, 'c1', { t: 'start' }).state;
+	room = send(room, 'c3', join('Caio')).state; // waiting: true
+	assert.equal(room.members[2]?.waiting, true);
+	assert.equal(send(room, 'c1', { t: 'switch', gameId: 'cao' }).error, 'invalid');
+
+	// Encerra a partida (stage = ended) e troca para 'cao'
+	room = send(room, 'c1', { t: 'finish' }).state;
+	assert.equal(room.stage, 'ended');
+	const switched = send(room, 'c1', { t: 'switch', gameId: 'cao' });
+	assert.equal(switched.error, undefined);
+	assert.equal(switched.state.gameId, 'cao');
+	assert.equal(switched.state.stage, 'lobby');
+	assert.equal(switched.state.game, null);
+	assert.deepEqual(switched.state.settings, { n: 99 });
+	assert.equal(switched.state.members.length, 3);
+	assert.equal(switched.state.members.every((m) => !m.waiting), true);
+	assert.equal(switched.state.hostId, room.hostId);
+});
+
+test('switch: guarda e restaura o carry de cada jogo quando a sala volta pro jogo anterior', () => {
+	let room = roomWith('Ana', 'Beto', 'Caio');
+	// Joga chutometro (carry = { played: 3 })
+	room = send(room, 'c1', { t: 'start' }).state;
+	room = send(room, 'c1', { t: 'game', action: { type: 'end' } }).state;
+	assert.deepEqual(room.carry, { played: 3 });
+
+	// Troca para cao -> carry limpo, chutometro guardado em carries
+	room = send(room, 'c1', { t: 'switch', gameId: 'cao' }).state;
+	assert.equal(room.carry, undefined);
+	assert.deepEqual(room.carries, { chutometro: { played: 3 } });
+
+	// Joga cao e encerra (carry = { played: 3 })
+	room = send(room, 'c1', { t: 'start' }).state;
+	room = send(room, 'c1', { t: 'finish' }).state;
+	assert.deepEqual(room.carry, { played: 3 });
+
+	// Volta para chutometro -> restaura o carry do chutometro e guarda o do cao
+	room = send(room, 'c1', { t: 'switch', gameId: 'chutometro' }).state;
+	assert.deepEqual(room.carry, { played: 3 });
+	assert.deepEqual(room.carries, { chutometro: { played: 3 }, cao: { played: 3 } });
+	assert.deepEqual(parseRoom(serializeRoom(room)), room);
+
+	// Nova partida no chutometro recebe o carry restaurado
+	room = send(room, 'c1', { t: 'start' }).state;
+	assert.deepEqual(game(room).carryIn, { played: 3 });
 });

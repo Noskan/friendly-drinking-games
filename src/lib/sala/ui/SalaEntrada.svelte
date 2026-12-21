@@ -71,9 +71,17 @@
 {:else if session.screen === 'conectando'}
 	<section class="flow">
 		<p class="lead" role="status">
-			{session.client?.status === 'reconnecting' ? 'Sem conexão. Tentando de novo…' : 'Entrando na sala…'}
+			{#if session.switching}
+				Trocando de jogo…
+			{:else if session.client?.status === 'reconnecting'}
+				Sem conexão. Tentando de novo…
+			{:else}
+				Entrando na sala…
+			{/if}
 		</p>
-		<Button block variant="white" onclick={() => session.goHome()}>Voltar</Button>
+		{#if !session.switching}
+			<Button block variant="white" onclick={() => session.goHome()}>Voltar</Button>
+		{/if}
 	</section>
 {:else if session.screen === 'erro' && session.fatal}
 	<section class="flow">

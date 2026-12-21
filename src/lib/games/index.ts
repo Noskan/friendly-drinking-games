@@ -93,6 +93,16 @@ export const games = [
 		route: 'meia-palavra/'
 	},
 	{
+		id: 'quem-da-roda',
+		name: 'Quem da roda?',
+		description: 'Todo mundo aponta alguém em segredo. Quem votar fora da maioria perde vida.',
+		emoji: '🫵',
+		color: 'yellow',
+		minPlayers: 3,
+		maxPlayers: 12,
+		route: 'quem-da-roda/'
+	},
+	{
 		id: 'quiz',
 		name: 'Quiz',
 		description: 'Perguntas de conhecimentos gerais. Vale tudo, menos jogar no Google.',
@@ -100,8 +110,7 @@ export const games = [
 		color: 'pink',
 		minPlayers: 2,
 		maxPlayers: 8,
-		route: 'quiz/',
-		maintenance: true
+		route: 'quiz/'
 	}
 ] as const satisfies readonly GameInfo[];
 

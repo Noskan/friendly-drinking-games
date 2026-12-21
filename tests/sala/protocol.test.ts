@@ -31,6 +31,12 @@ test('remove leva o id do lugar', () => {
 	assert.deepEqual(parseClientMessage('{"t":"remove","memberId":"c2"}'), { t: 'remove', memberId: 'c2' });
 });
 
+test('switch leva um gameId de sala válido', () => {
+	assert.deepEqual(parseClientMessage('{"t":"switch","gameId":"cao"}'), { t: 'switch', gameId: 'cao' });
+	assert.equal(parseClientMessage('{"t":"switch","gameId":"quiz"}'), null);
+	assert.equal(parseClientMessage('{"t":"switch"}'), null);
+});
+
 test('game/settings/carry repassam o conteúdo sem validar (é com o módulo)', () => {
 	assert.deepEqual(parseClientMessage('{"t":"game","action":{"type":"guess","value":3}}'), {
 		t: 'game',
@@ -63,6 +69,7 @@ test('isRoomGameId', () => {
 	assert.equal(isRoomGameId('sintonia'), true);
 	assert.equal(isRoomGameId('cao'), true);
 	assert.equal(isRoomGameId('meia-palavra'), true);
+	assert.equal(isRoomGameId('quem-da-roda'), true);
 	assert.equal(isRoomGameId('quiz'), false);
 	assert.equal(isRoomGameId(3), false);
 });

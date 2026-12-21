@@ -14,6 +14,7 @@
 	import SalaEntrada from '#lib/sala/ui/SalaEntrada.svelte';
 	import SalaEspera from '#lib/sala/ui/SalaEspera.svelte';
 	import SalaMembros from '#lib/sala/ui/SalaMembros.svelte';
+	import SalaTrocarJogo from '#lib/sala/ui/SalaTrocarJogo.svelte';
 	import type { ScoreEntry } from '#lib/types.ts';
 	import { screenIn, screenOut, settleTaps } from '#lib/utils/motion.ts';
 	import { getMode } from './catalog.ts';
@@ -445,6 +446,7 @@
 						<div class="actions">
 							{@render startButton('Jogar de novo')}
 							<Button block variant="white" onclick={() => (editing = true)}>Trocar modo ou tempos</Button>
+							<SalaTrocarJogo {session} />
 						</div>
 					{:else}
 						<p class="lead">Esperando {session.hostName} começar outra.</p>

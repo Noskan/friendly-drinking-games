@@ -47,3 +47,10 @@ export const fakeModule: GameModule<FakeState, FakeAction, FakeView, FakeCarry, 
 	isOver: (state) => state.over,
 	carry: (state) => ({ played: state.players.length })
 };
+
+export const otherFakeModule: GameModule<FakeState, FakeAction, FakeView, FakeCarry, FakeSettings> = {
+	...fakeModule,
+	id: 'cao',
+	minPlayers: 3,
+	defaultSettings: () => ({ n: 99 })
+};

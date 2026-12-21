@@ -100,8 +100,7 @@ export class Sala extends Server<Env> {
 	async #apply(event: RoomEvent, from?: Connection) {
 		const room = this.#room;
 		if (!room) return;
-		const module = MODULES[room.gameId];
-		const result = reduceRoom(room, event, module, { rng: Math.random, now: Date.now() });
+		const result = reduceRoom(room, event, MODULES, { rng: Math.random, now: Date.now() });
 		this.#room = result.state;
 		await this.ctx.storage.put(STORAGE_KEY, serializeRoom(result.state));
 		await this.ctx.storage.setAlarm(result.state.lastActivity + IDLE_MS);
@@ -111,10 +110,11 @@ export class Sala extends Server<Env> {
 			if (result.kicked.includes(conn.id)) this.#end(conn, 'removed');
 			else if (result.replaced.includes(conn.id)) this.#end(conn, 'replaced');
 		}
+		const activeModule = MODULES[result.state.gameId];
 		const now = Date.now();
 		for (const conn of this.getConnections()) {
 			if (conn.readyState !== WebSocket.OPEN) continue;
-			this.#send(conn, { t: 'state', state: roomSnapshot(result.state, conn.id, module, now) });
+			this.#send(conn, { t: 'state', state: roomSnapshot(result.state, conn.id, activeModule, now) });
 		}
 	}
 

@@ -1,7 +1,9 @@
 // Sessão de uma página com uma sala: conexão, criar/entrar, nome, erros, avisos, link no hash, compartilhar
 // e tela acesa. Comum a todo jogo de sala; a página só decide as telas da partida (`screen === 'jogo' | 'fim'`).
 // Só do site (usa runes, `$app` e o navegador): o servidor nunca importa este arquivo.
-import { replaceState } from '$app/navigation';
+import { goto, replaceState } from '$app/navigation';
+import { resolve } from '$app/paths';
+import { getGame } from '#lib/games/index.ts';
 import { keepScreenOn } from '#lib/utils/wakeLock.ts';
 import { SalaClient } from './client.svelte.ts';
 import { generateRoomCode, normalizeRoomCode } from './code.ts';
@@ -52,6 +54,7 @@ const local = () => localStorage;
 
 /** Crie durante a inicialização do componente: o construtor liga a tela acesa com `$effect`. */
 export class SalaSession<View> {
+	readonly gameId: RoomGameId;
 	readonly minPlayers: number;
 
 	client = $state<SalaClient<View> | null>(null);
@@ -68,23 +71,27 @@ export class SalaSession<View> {
 
 	/** Nome confirmado e ainda não visto na sala: na reconexão, o `join` vai de novo. */
 	#joinName = $state<string | null>(null);
-	/** Criando a sala (o primeiro `join` leva também o `carry` inicial). */
-	#creating = false;
+	/** Última combinação sala:jogo para a qual o `initialCarry` do anfitrião já foi enviado. */
+	#carrySentFor: string | null = null;
 	#copiedTimer: ReturnType<typeof setTimeout> | undefined;
-	readonly #gameId: RoomGameId;
 	readonly #route: string;
 	readonly #initialCarry?: () => unknown;
 
-	snapshot = $derived(this.client?.snapshot ?? null);
-	view = $derived(this.client?.game ?? null);
-	me = $derived(this.client?.me ?? null);
-	host = $derived(this.client?.host ?? null);
-	isHost = $derived(this.client?.isHost ?? false);
+	#rawSnapshot = $derived(this.client?.snapshot ?? null);
+	/** A sala está em outro jogo: os campos ficam vazios enquanto a página redireciona. */
+	switching = $derived.by(() => this.#rawSnapshot !== null && this.#rawSnapshot.gameId !== this.gameId);
+
+	snapshot = $derived(this.switching ? null : this.#rawSnapshot);
+	view = $derived(this.switching ? null : (this.client?.game ?? null));
+	me = $derived(this.switching ? null : (this.client?.me ?? null));
+	host = $derived(this.switching ? null : (this.client?.host ?? null));
+	isHost = $derived(!this.switching && (this.client?.isHost ?? false));
 	hostName = $derived(this.host?.name ?? 'quem criou');
 	inRoom = $derived(this.client !== null && this.client.status !== 'closed');
 
 	screen: SalaScreen = $derived.by(() => {
 		if (this.fatal) return 'erro';
+		if (this.switching) return 'conectando';
 		if (!this.client) return this.localScreen;
 		if (!this.snapshot) return 'conectando';
 		if (!this.me) return this.#joinName !== null ? 'conectando' : 'nome';
@@ -95,8 +102,8 @@ export class SalaSession<View> {
 	});
 
 	constructor(options: SalaSessionOptions) {
+		this.gameId = options.gameId;
 		this.minPlayers = options.minPlayers;
-		this.#gameId = options.gameId;
 		this.#route = options.route;
 		this.#initialCarry = options.initialCarry;
 
@@ -104,6 +111,29 @@ export class SalaSession<View> {
 		$effect(() => {
 			if (!this.inRoom) return;
 			return keepScreenOn();
+		});
+
+		// A sala mudou (ou já estava) em outro jogo: fecha sem sair da sala e vai para a rota certa.
+		let navigated = false;
+		$effect(() => {
+			const raw = this.#rawSnapshot;
+			if (!raw || raw.gameId === this.gameId || navigated) return;
+			navigated = true;
+			const target = `${resolve(getGame(raw.gameId).route)}#${raw.code}`;
+			this.client?.close();
+			void goto(target, { replaceState: true });
+		});
+
+		// Envia o histórico local do anfitrião ao abrir ou trocar para um jogo que usa `initialCarry`.
+		$effect(() => {
+			const snap = this.snapshot;
+			if (!snap || !this.isHost || snap.stage !== 'lobby' || !this.#initialCarry) return;
+			if (this.client?.status !== 'open') return;
+			const key = `${snap.code}:${this.gameId}`;
+			if (this.#carrySentFor === key) return;
+			this.#carrySentFor = key;
+			const carry = this.#initialCarry();
+			if (carry !== null && carry !== undefined) this.client.send({ t: 'carry', carry });
 		});
 	}
 
@@ -129,17 +159,12 @@ export class SalaSession<View> {
 		const next: SalaClient<View> = new SalaClient<View>({
 			code,
 			clientId: loadClientId(local),
-			create: create ? this.#gameId : undefined,
+			create: create ? this.gameId : undefined,
 			onopen: () => {
 				// Já tinha lugar: o snapshot novo confirma (ou a sala avisa que o lugar foi perdido).
 				if (next.me) this.#joinName = null;
 				if (this.#joinName === null || next.me) return;
 				next.send({ t: 'join', name: this.#joinName, reclaim: false });
-				if (this.#creating) {
-					const carry = this.#initialCarry?.();
-					if (carry !== null && carry !== undefined) next.send({ t: 'carry', carry });
-					this.#creating = false;
-				}
 			},
 			onerror: (error) => this.#handleError(next, error)
 		});
@@ -152,7 +177,7 @@ export class SalaSession<View> {
 		this.fatal = null;
 		this.notice = null;
 		this.#joinName = null;
-		this.#creating = false;
+		this.#carrySentFor = null;
 		this.localScreen = 'inicio';
 		this.#setHash(null);
 	}
@@ -179,7 +204,6 @@ export class SalaSession<View> {
 		saveName(local, name);
 		this.#joinName = name;
 		if (!this.client) {
-			this.#creating = true;
 			this.connect(generateRoomCode(), true);
 		} else {
 			this.client.send({ t: 'join', name, reclaim: false });
@@ -211,6 +235,17 @@ export class SalaSession<View> {
 
 	sendRoom(msg: ClientMessage): boolean {
 		return this.client?.send(msg) ?? false;
+	}
+
+	/** Troca o jogo da sala mantendo todas as pessoas conectadas (só anfitrião, fora da partida). */
+	switchGame(gameId: RoomGameId): boolean {
+		if (!this.client || gameId === this.gameId) return false;
+		this.notice = null;
+		if (!this.client.send({ t: 'switch', gameId })) {
+			this.notice = 'Sem conexão. Tente de novo quando voltar.';
+			return false;
+		}
+		return true;
 	}
 
 	/** Ação do jogo. Sem conexão, devolve false e avisa na tela. */
@@ -278,7 +313,6 @@ export class SalaSession<View> {
 		switch (error) {
 			case 'taken':
 				// Código sorteado já em uso: outro, sem a pessoa perceber.
-				this.#creating = true;
 				this.connect(generateRoomCode(), true);
 				return;
 			case 'not-found':
