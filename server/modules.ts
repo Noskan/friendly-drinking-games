@@ -8,6 +8,7 @@ import { PALETA_FIGURAS } from '#lib/games/paleta/catalog.ts';
 import { createPaletaModule } from '#lib/games/paleta/module.ts';
 import { meiaPalavraData } from '#lib/games/meia-palavra/logic.ts';
 import { createMeiaPalavraModule } from '#lib/games/meia-palavra/module.ts';
+import { createRelampagoModule } from '#lib/games/relampago/module.ts';
 import { sePassouData } from '#lib/games/se-passou/logic.ts';
 import { sintoniaData } from '#lib/games/sintonia/logic.ts';
 import { createSintoniaModule } from '#lib/games/sintonia/module.ts';
@@ -23,5 +24,6 @@ export const MODULES: Record<RoomGameId, AnyGameModule> = {
 	sintonia: createSintoniaModule(sintoniaData),
 	cao: createCaoModule(caoData),
 	'meia-palavra': createMeiaPalavraModule(meiaPalavraData),
-	'vai-na-onda': createVaiNaOndaModule(vaiNaOndaData)
+	'vai-na-onda': createVaiNaOndaModule(vaiNaOndaData),
+	relampago: createRelampagoModule()
 };
