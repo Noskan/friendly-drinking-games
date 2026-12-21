@@ -1,6 +1,18 @@
 // Relógio do Meia palavra, no padrão do Paleta: o servidor não tem despertador, então o estado guarda a hora
 // em que a frase apareceu, e os celulares calculam o prazo pela hora do servidor e avisam quando ele passa.
-import type { MeiaPalavraView } from './types.ts';
+// O Vai na onda usa o mesmo relógio: as funções aceitam qualquer visão com a forma de `WritingRoundView`.
+
+/** O que o relógio precisa da visão de uma rodada de escrita (Meia palavra, Vai na onda). */
+export interface WritingRoundView {
+	phase: string;
+	startedAt: number;
+	turn: number;
+	openedAt: number;
+	answerMs: number;
+	revealedAt: number | null;
+	me: string | null;
+	players: readonly { id: string; left: boolean; sent: boolean }[];
+}
 
 /** Depois do prazo, o servidor espera isso pelas respostas automáticas em trânsito antes de aceitar `close`. */
 export const CLOSE_GRACE_MS = 1500;
@@ -16,7 +28,7 @@ export function deadlineOf({ openedAt, answerMs }: { openedAt: number; answerMs:
 	return openedAt + answerMs;
 }
 
-export function remainingMs(view: MeiaPalavraView, now: number): number {
+export function remainingMs(view: WritingRoundView, now: number): number {
 	return Math.min(view.answerMs, Math.max(0, deadlineOf(view) - now));
 }
 
@@ -32,9 +44,9 @@ export const NOTHING_SENT: AnswerSent = { key: '', answered: false, closeAt: -In
 
 export type AnswerDuty = { type: 'answer' } | { type: 'close' };
 
-const keyOf = (view: MeiaPalavraView): string => `${view.startedAt}-${view.turn}`;
+const keyOf = (view: WritingRoundView): string => `${view.startedAt}-${view.turn}`;
 
-const sentFor = (view: MeiaPalavraView, sent: AnswerSent): AnswerSent =>
+const sentFor = (view: WritingRoundView, sent: AnswerSent): AnswerSent =>
 	sent.key === keyOf(view) ? sent : { ...NOTHING_SENT, key: keyOf(view) };
 
 /**
@@ -42,7 +54,7 @@ const sentFor = (view: MeiaPalavraView, sent: AnswerSent): AnswerSent =>
  * que restam enviaram ou o prazo (com folga) passou. Só quem joga manda.
  */
 export function answerDuty(
-	view: MeiaPalavraView,
+	view: WritingRoundView,
 	now: number,
 	hasDraft: boolean,
 	sentBefore: AnswerSent
@@ -61,7 +73,7 @@ export function answerDuty(
 }
 
 /** O registro depois de mandar `duty` em `now`. */
-export function recordSent(view: MeiaPalavraView, now: number, sent: AnswerSent, duty: AnswerDuty): AnswerSent {
+export function recordSent(view: WritingRoundView, now: number, sent: AnswerSent, duty: AnswerDuty): AnswerSent {
 	const base = sentFor(view, sent);
 	return duty.type === 'answer' ? { ...base, answered: true } : { ...base, closeAt: now };
 }
@@ -71,7 +83,7 @@ export function recordSent(view: MeiaPalavraView, now: number, sent: AnswerSent,
  * estiver sem conexão e depois da espera (o servidor confere a espera, mas não sabe quem está conectado).
  */
 export function canPass(
-	view: MeiaPalavraView,
+	view: WritingRoundView,
 	now: number,
 	{ isHost, hostConnected }: { isHost: boolean; hostConnected: boolean }
 ): boolean {

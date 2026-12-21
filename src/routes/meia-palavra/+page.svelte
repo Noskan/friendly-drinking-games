@@ -8,7 +8,7 @@
 	import GameHeader from '#lib/components/GameHeader.svelte';
 	import TimerBar from '#lib/components/TimerBar.svelte';
 	import { getGame } from '#lib/games/index.ts';
-	import OptionPicker from '#lib/games/meia-palavra/OptionPicker.svelte';
+	import OptionPicker from '#lib/components/OptionPicker.svelte';
 	import RoundList from '#lib/games/meia-palavra/RoundList.svelte';
 	import {
 		cleanAnswer,
