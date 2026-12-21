@@ -31,9 +31,15 @@ export const MAX_LAPS = 3;
 export const DEFAULT_LAPS = 1;
 
 export const MAX_POLE_LENGTH = 28;
+export const MAX_CLUE_LENGTH = 60;
 
 export function clampGuess(value: number): number {
 	return Math.min(MAX_VALUE, Math.max(MIN_VALUE, Math.round(value)));
+}
+
+/** Dica da guia como vai pra tela: um espaço entre palavras, sem sobra nas pontas, até o limite. */
+export function cleanClue(raw: string): string {
+	return raw.replace(/\s+/g, ' ').trim().slice(0, MAX_CLUE_LENGTH).trim();
 }
 
 export function randomTarget(rng: Rng): number {
