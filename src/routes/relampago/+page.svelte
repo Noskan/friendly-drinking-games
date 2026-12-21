@@ -183,7 +183,8 @@
 
 <div class="stage">
 	{#key screenKey}
-		<div class="screen" in:screenIn out:screenOut {@attach settleTaps}>
+		<!-- A prova conta toques desde o primeiro quadro: nela, a tela nova não ignora toques. -->
+		<div class="screen" in:screenIn out:screenOut {@attach step !== 'prova' && settleTaps}>
 			{#if screen === 'inicio' || screen === 'codigo' || screen === 'nome' || screen === 'conectando' || screen === 'erro'}
 				<SalaEntrada {session}>
 					{#snippet intro()}
