@@ -11,6 +11,7 @@ import PaletaPreview from './paleta/Preview.svelte';
 import QuizPreview from './quiz/Preview.svelte';
 import SePassouPreview from './se-passou/Preview.svelte';
 import SintoniaPreview from './sintonia/Preview.svelte';
+import VaiNaOndaPreview from './vai-na-onda/Preview.svelte';
 
 export const previews: Record<GameId, Component<PreviewProps>> = {
 	quiz: QuizPreview,
@@ -20,5 +21,6 @@ export const previews: Record<GameId, Component<PreviewProps>> = {
 	chutometro: ChutometroPreview,
 	sintonia: SintoniaPreview,
 	cao: CaoPreview,
-	'meia-palavra': MeiaPalavraPreview
+	'meia-palavra': MeiaPalavraPreview,
+	'vai-na-onda': VaiNaOndaPreview
 };

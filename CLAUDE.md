@@ -24,7 +24,7 @@ npm run check    # svelte-check (tipos + diagnósticos Svelte)
 npm run build    # gera build/
 npm run preview  # serve build/ localmente
 
-npm run sala:test     # testes da sala e dos módulos do Chutômetro, do Impostor, do Paleta, do Sintonia, do Caô e do Meia palavra (node --test)
+npm run sala:test     # testes da sala e dos módulos do Chutômetro, do Impostor, do Paleta, do Sintonia, do Caô, do Meia palavra e do Vai na onda (node --test)
 npm run server:dev    # servidor de salas local (wrangler dev, porta 8787, aceita a rede de casa)
 npm run server:check  # tipos do servidor (tsc com server/tsconfig.json)
 npm run server:types  # regenera server/worker-configuration.d.ts depois de mudar wrangler.jsonc
@@ -93,7 +93,8 @@ src/
       PassDevice.svelte       # tela "passe o celular para <nome>"
       FinalScoreboard.svelte  # ranking final + jogar de novo
       ColorSlider.svelte      # barra deslizante acessível (cores e rodadas do Paleta)
-      TimerBar.svelte         # barra de tempo com os segundos (Paleta e Meia palavra)
+      TimerBar.svelte         # barra de tempo com os segundos (Paleta, Meia palavra e Vai na onda)
+      OptionPicker.svelte     # escolha em botões (rodadas, tempo do Meia palavra e do Vai na onda)
       Lives.svelte            # vidas em copinhos (assets/shot.webp), apagados quando perdidas; ou copinho + número no placar
     utils/
       random.ts               # shuffle, randomInt, tipo Rng
@@ -104,7 +105,7 @@ src/
       previewClock.svelte.ts  # relógio das prévias (rAF, pausa com a aba escondida, parado com movimento reduzido)
       storage.ts              # localStorage/sessionStorage tolerante (modo privado, cota)
       format.ts               # números, datas e segundos em pt-BR
-      text.ts                 # normalizeText(): texto sem acento, maiúscula nem pontuação, para comparar respostas
+      text.ts                 # normalizeText() (sem acento, maiúscula nem pontuação) e editDistance(), para comparar respostas
       wakeLock.ts             # keepScreenOn(): tela acesa (Paleta e salas)
     home/
       GameCard.svelte         # card de jogo da home: Vitrine (≥ 40rem) e Sanfona (celular) na mesma marcação
@@ -190,10 +191,18 @@ src/
         match.ts              # correção: perdoa acento, artigo, forma falada e erro de digitação
         rules.ts              # opções da partida, pontos (2 + 1 do primeiro) e validação
         logic.ts              # validação em build do data.json
-        timeline.ts           # prazo pela hora do servidor e o que o celular manda sozinho
+        timeline.ts           # prazo pela hora do servidor e o que o celular manda sozinho (WritingRoundView: o Vai na
+                              #   onda usa o mesmo relógio)
         module.ts             # createMeiaPalavraModule(data): GameModule usado pelo servidor
-        OptionPicker.svelte   # escolha em botões (rodadas, tempo)
         RoundList.svelte      # respostas e pontos da revelação, com Aceitar/Recusar do anfitrião
+      vai-na-onda/            # jogo de sala: cada um escreve o que acha que a maioria vai escrever; 1 ponto por igual
+        types.ts              # categorias, perguntas, estado, ações e visão
+        data.json             # categorias-pergunta ("Uma fruta vermelha") em 8 temas
+        group.ts              # quais respostas contam como a mesma (artigo, plural, erro de digitação)
+        rules.ts              # opções da partida, pontos por grupo e validação
+        logic.ts              # validação em build do data.json
+        module.ts             # createVaiNaOndaModule(data): GameModule usado pelo servidor (relógio do Meia palavra)
+        GroupList.svelte      # grupos da revelação, com Juntar/Separar da anfitriã
   routes/
     +layout.ts                # prerender + trailingSlash
     +layout.svelte            # importa app.css, contêiner da página
@@ -206,6 +215,7 @@ src/
     sintonia/+page.svelte     # página do Sintonia (sala no servidor)
     cao/+page.svelte          # página do Caô (sala no servidor)
     meia-palavra/+page.svelte # página do Meia palavra (sala no servidor)
+    vai-na-onda/+page.svelte  # página do Vai na onda (sala no servidor)
 server/                       # Worker do servidor de salas
   index.ts                    # confere origem e código, entrega a conexão ao Durable Object
   sala.ts                     # Durable Object Sala: guarda o estado, chama room.ts, manda snapshots
@@ -216,7 +226,7 @@ scripts/sala/smoke.ts         # teste de ponta a ponta do servidor
 static/
   .nojekyll                   # GitHub Pages não processa com Jekyll
 tests/previews/               # roteiros das prévias e conteúdo conferido contra cada data.json (node --test)
-tests/sala/, tests/chutometro/, tests/impostor/, tests/sintonia/, tests/cao/, tests/meia-palavra/  # sala e módulos
+tests/sala/, tests/chutometro/, tests/impostor/, tests/sintonia/, tests/cao/, tests/meia-palavra/, tests/vai-na-onda/  # sala e módulos
                               #   de jogo (npm run sala:test, com tests/utils/ e tests/paleta/module.test.ts)
 .github/workflows/deploy.yml  # servidor (Cloudflare) e depois site (Pages) a cada push na main
 ```
