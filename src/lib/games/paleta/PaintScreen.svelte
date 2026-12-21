@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Button from '#lib/components/Button.svelte';
+	import Card from '#lib/components/Card.svelte';
 	import ColorSlider from '#lib/components/ColorSlider.svelte';
 	import { HUE_TRACK, hsvToRgb8, rgb8ToCss } from './color.ts';
 	import { SWATCHES } from './swatches.ts';
@@ -14,8 +15,10 @@
 		label: string | null;
 		guess: Hsv;
 		locked: boolean;
-		/** Texto do botão depois de travar. */
+		/** Texto do botão depois de travar (ou do card, se o palpite já foi enviado). */
 		lockText: string;
+		/** Palpite enviado: no lugar do botão, um card verde com `lockText`. */
+		confirmed?: boolean;
 		onguess: (hsv: Hsv) => void;
 		onlock: () => void;
 		/** Em cima: barra de tempo ou dica. */
@@ -24,7 +27,8 @@
 		below?: Snippet;
 	}
 
-	let { mode, item, label, guess, locked, lockText, onguess, onlock, top, below }: Props = $props();
+	let { mode, item, label, guess, locked, lockText, confirmed = false, onguess, onlock, top, below }: Props =
+		$props();
 
 	const Swatch = $derived(SWATCHES[mode]);
 
@@ -93,7 +97,15 @@
 			/>
 		</div>
 	</div>
-	<Button block disabled={locked} onclick={onlock}>{locked ? lockText : 'Travar'}</Button>
+	{#if confirmed}
+		<div class="confirmed" role="status">
+			<Card color="teal" padding="md">
+				<p class="confirmed-text">{lockText}</p>
+			</Card>
+		</div>
+	{:else}
+		<Button block disabled={locked} onclick={onlock}>{locked ? lockText : 'Travar'}</Button>
+	{/if}
 	{@render below?.()}
 </section>
 
@@ -139,6 +151,17 @@
 	.slider-label {
 		font-size: var(--text-sm);
 		font-weight: 500;
+	}
+
+	/* Mesma altura do botão que ele substitui: a prévia não pula quando trava. */
+	.confirmed {
+		display: grid;
+		min-height: var(--tap-size);
+	}
+
+	.confirmed-text {
+		font-weight: 700;
+		text-align: center;
 	}
 
 	/* Celular baixo (ex.: iPhone SE com as barras do navegador): ajuste inteiro na tela, sem rolar. */

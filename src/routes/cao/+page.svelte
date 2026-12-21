@@ -248,7 +248,7 @@
 		<h3 id="progress-title">{title} ({activePlayers.length - missing.length}/{activePlayers.length})</h3>
 		<ul class="rows">
 			{#each activePlayers as player (player.id)}
-				<li class="row">
+				<li class={['row', { sent: player.done }]}>
 					<span class="status" aria-hidden="true">{player.done ? '✓' : '…'}</span>
 					<span class="name">{player.name}</span>
 					<span class="visually-hidden">{player.done ? doneLabel : pendingLabel}</span>
@@ -744,6 +744,11 @@
 		background: var(--white);
 		border: var(--border);
 		border-radius: var(--radius);
+	}
+
+	/* Já mandou: verde, para quem falta (branco) saltar aos olhos. */
+	.row.sent {
+		background: var(--teal);
 	}
 
 	.name {

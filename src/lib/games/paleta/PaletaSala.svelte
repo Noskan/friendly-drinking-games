@@ -403,7 +403,8 @@
 					label={open.label}
 					{guess}
 					locked={locked || revealing}
-					lockText={revealing ? 'Revelando…' : 'Travada. Esperando o resto.'}
+					confirmed={locked}
+					lockText={revealing ? 'Revelando…' : 'Travada! Esperando a galera.'}
 					onguess={paint}
 					onlock={lock}
 				>

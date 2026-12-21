@@ -317,7 +317,7 @@
 								</li>
 							{/if}
 							{#each activeGuessers as player (player.id)}
-								<li class="row">
+								<li class={['row', { sent: player.sent }]}>
 									<span class="status" aria-hidden="true">{player.sent ? '✓' : '…'}</span>
 									<span class="name">{player.name}</span>
 									<span class="visually-hidden">{player.sent ? 'já chutou' : 'ainda não chutou'}</span>
@@ -550,6 +550,11 @@
 		background: var(--white);
 		border: var(--border);
 		border-radius: var(--radius);
+	}
+
+	/* Já chutou: verde, para quem falta (branco) saltar aos olhos. */
+	.row.sent {
+		background: var(--teal);
 	}
 
 	.name {

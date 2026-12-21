@@ -349,6 +349,8 @@ Neo-brutalismo claro e colorido: blocos de cor chapada, bordas pretas grossas e 
 
 Significado fixo das cores: `--teal` = acerto, `--orange` = erro/aviso, `--yellow` = destaque/primeiro lugar, `--pink` = ação principal.
 
+Palpite, voto ou resposta enviados ficam verdes em todo jogo: um `Card color="teal"` toma o lugar do botão de confirmar ("Chute travado! Agora é esperar a galera.") e quem já mandou aparece em `--teal` na lista. A escolha antes de confirmar fica em `--yellow`.
+
 ### Home
 
 Um `GameCard` por jogo, mesma marcação nos dois layouts, trocados por CSS em `40rem`. **Vitrine** (≥ 40rem): grade de 3 colunas, o card inteiro é o link e a prévia roda no hover ou no foco (em tela larga sem mouse, enquanto visível); parada, mostra o quadro final. **Sanfona** (< 40rem): um jogo por linha, um aberto por vez (começa no primeiro), tocar no aberto fecha e todos fechados vale; aberto mostra prévia, descrição e "Jogar".
