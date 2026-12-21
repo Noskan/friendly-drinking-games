@@ -159,8 +159,8 @@ export interface PaletaSalaResult {
 	guess: Rgb8;
 	/** 1 = mais perto da cor certa; empate divide a posição (1, 1, 3). */
 	position: number;
-	/** Nota da rodada (0 a 1000): null até a partida acabar. */
-	score: number | null;
+	/** Nota da rodada (0 a 1000). */
+	score: number;
 }
 
 export interface PaletaSalaClosedView {
