@@ -41,13 +41,15 @@ Rode `npm run check` e `npm run build` antes de dar uma tarefa por concluída.
 Testes de funções puras rodam direto no Node 24 (`node --test`, sem dependência): `npm run paleta:test`
 (`tests/paleta/`), `npm run previews:test` (`tests/previews/`, roteiros das prévias da home) e
 `npm run escudos:test` (`scripts/escudos/`). Ficam fora de `src/` porque o
-`svelte-check` não tem os tipos do Node. Figuras do Paleta (SVGs do Wikimedia Commons), mesmo código para as
-três coleções: `npm run escudos:baixar` e `escudos:processar` (fonte em `scripts/escudos/fontes.json`);
-`npm run marcas:baixar` e `marcas:processar` (fonte em `scripts/marcas/fontes.json`); `npm run bandeiras:baixar` e
-`bandeiras:processar` (fonte em `scripts/bandeiras/fontes.json`). Em `fontes.json`, `tones` são os hex do SVG que
-viram a região vazada e `target` é o gabarito, quando a cor do arquivo não é a oficial. Nas bandeiras, `variants`
-entra no lugar de `tones`: cada cor vira uma figura (`brasil-verde`) do mesmo `group`, e a partida sorteia o país e
-depois a cor.
+`svelte-check` não tem os tipos do Node. Figuras do Paleta, mesmo código para as quatro coleções:
+`npm run <coleção>:baixar` e `<coleção>:processar`, com `escudos`, `marcas`, `bandeiras` ou `pokemon` (fonte em
+`scripts/<coleção>/fontes.json`). Cada fonte tem `file` (título no Wikimedia Commons, que informa licença e autoria)
+ou `url` (SVG fora do Commons, com licença e autoria em `credit`, na coleção em `scripts/escudos/colecoes.ts`): os
+Pokémon vêm da arte do Dream World no repositório PokeAPI/sprites, com o endereço preso num commit. Em `fontes.json`,
+`tones` são os hex do SVG que viram a região vazada (nos Pokémon, o tom do corpo e o da sombra) e `target` é o
+gabarito, quando a cor do arquivo não é a oficial (nos Pokémon, a arte oficial quando a do Dream World erra a matiz).
+Nas bandeiras, `variants` entra no lugar de `tones`: cada cor vira uma figura (`brasil-verde`) do mesmo `group`, e a
+partida sorteia o país e depois a cor.
 
 ## Regras obrigatórias
 
@@ -129,8 +131,9 @@ src/
         data.json             # perguntas
         logic.ts              # funções puras + validação do data.json
         game.svelte.ts        # classe QuizGame com o estado da partida (runes)
-      paleta/                 # modos Clássico (só sorteia cores), Brasileirão Série A (escudos), Marcas (logos)
-                              #   e Bandeiras (uma cor sorteada por país); joga em sala (cada um no seu celular) ou sozinho
+      paleta/                 # modos Clássico (só sorteia cores), Brasileirão Série A (escudos), Marcas (logos),
+                              #   Bandeiras (uma cor sorteada por país) e Pokémon; joga em sala (cada um no seu
+                              #   celular) ou sozinho
         types.ts              # cores, modos, estado/ações/visão da sala
         color.ts              # HSV/RGB/Lab, ΔE2000 e nota (0–1000)
         modes.ts              # modos (sorteio, tempos, limite de rodadas): createModes(figuras), sem JSON
@@ -156,6 +159,7 @@ src/
         escudos/              # gerado por escudos:processar (não editar à mão): SVGs + escudos.json
         marcas/               # gerado por marcas:processar (não editar à mão): SVGs + marcas.json
         bandeiras/            # gerado por bandeiras:processar (não editar à mão): SVGs + bandeiras.json
+        pokemon/              # gerado por pokemon:processar (não editar à mão): SVGs + pokemon.json
       chutometro/             # jogo de sala; perguntas do Se passou
         types.ts              # estado, ações e visão
         rules.ts              # quem perde, leitura do chute, régua, placar

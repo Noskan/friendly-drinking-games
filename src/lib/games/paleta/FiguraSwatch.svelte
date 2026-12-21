@@ -40,7 +40,7 @@
 	import type { SwatchProps } from './swatches.ts';
 	import { viewBoxRatio } from './viewBox.ts';
 
-	// Modos de figura (escudos, marcas e bandeiras): o SVG inline, com a região vazada (`currentColor`)
+	// Modos de figura (escudos, marcas, bandeiras e Pokémon): o SVG inline, com a região vazada (`currentColor`)
 	// pintada pela cor recebida.
 	let { color, item, size, children }: SwatchProps = $props();
 

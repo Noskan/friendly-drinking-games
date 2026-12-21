@@ -100,15 +100,21 @@ test('grupos: toda cor pode sair, e cada grupo tem a mesma chance', () => {
 	for (const [name, count] of names) assert.ok(count > 800 && count < 1200, `${name}: ${count} de 3000`);
 });
 
-test('createModes: Clássico, Brasileirão, Marcas e Bandeiras, nessa ordem, com as listas dadas', () => {
-	const modes = createModes({ escudos: LIST, marcas: LIST.slice(0, 2), bandeiras: FLAGS });
+test('createModes: Clássico, Brasileirão, Marcas, Bandeiras e Pokémon, nessa ordem, com as listas dadas', () => {
+	const modes = createModes({
+		escudos: LIST,
+		marcas: LIST.slice(0, 2),
+		bandeiras: FLAGS,
+		pokemon: LIST.slice(0, 1)
+	});
 	assert.deepEqual(
 		modes.map((m) => m.id),
-		['classico', 'brasileirao', 'marcas', 'bandeiras']
+		['classico', 'brasileirao', 'marcas', 'bandeiras', 'pokemon']
 	);
 	assert.equal(findMode(modes, 'brasileirao')?.maxRounds, 3);
 	assert.equal(findMode(modes, 'marcas')?.maxRounds, 2);
 	assert.equal(findMode(modes, 'bandeiras')?.maxRounds, 3);
+	assert.equal(findMode(modes, 'pokemon')?.maxRounds, 1);
 	assert.equal(findMode(modes, 'xadrez' as never), undefined);
 });
 
@@ -151,7 +157,18 @@ test('catálogo: 50 países, e o nome não entrega a cor', () => {
 	for (const { id, name, group } of bandeiras) assert.equal(slug(name), group, id);
 });
 
-test('catálogo: Clássico com memorização de 5s e os quatro modos registrados', () => {
+test('catálogo: Pokémon sem memorização, 50 Pokémon diferentes, até 10 por partida', () => {
+	const mode = getMode('pokemon');
+	assert.equal(mode.maxRounds, 10);
+	assert.equal(mode.timings.showMs, 0);
+	assert.equal(mode.name, 'Pokémon');
+	assert.equal(new Set(PALETA_FIGURAS.pokemon.map((p) => p.name)).size, 50);
+	const { rounds } = mode.draw(10, createSeededRng(9));
+	assert.equal(new Set(rounds.map((r) => r.label)).size, 10);
+	assert.ok(rounds.every((r) => (r.item as FiguraItem).collection === 'pokemon'));
+});
+
+test('catálogo: Clássico com memorização de 5s e os cinco modos registrados', () => {
 	assert.deepEqual(getMode('classico').timings, { countMs: 4000, showMs: 5000 });
-	assert.equal(MODES.length, 4);
+	assert.equal(MODES.length, 5);
 });

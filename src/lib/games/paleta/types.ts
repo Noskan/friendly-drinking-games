@@ -21,8 +21,11 @@ export type Lab = readonly [number, number, number];
 /** Cor do card de resultado conforme a nota. */
 export type ScoreTier = 'teal' | 'yellow' | 'orange';
 
-/** Modos do Paleta. `brasileirao` (escudos da Série A), `marcas` (logos) e `bandeiras` são modos de figura. */
-export type PaletaModeId = 'classico' | 'brasileirao' | 'marcas' | 'bandeiras';
+/**
+ * Modos do Paleta. `brasileirao` (escudos da Série A), `marcas` (logos), `bandeiras` e `pokemon` são modos de
+ * figura.
+ */
+export type PaletaModeId = 'classico' | 'brasileirao' | 'marcas' | 'bandeiras' | 'pokemon';
 
 /** Uma rodada sorteada pelo modo. */
 export interface PaletaRound {

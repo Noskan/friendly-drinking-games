@@ -30,6 +30,11 @@ const FIGURAS: PaletaFiguras = {
 		{ id: 'norte-verde', name: 'Norte', group: 'norte', target: '#108040' },
 		{ id: 'sul-azul', name: 'Sul', group: 'sul', target: '#2050d0' },
 		{ id: 'leste-vermelho', name: 'Leste', group: 'leste', target: '#d01020' }
+	],
+	pokemon: [
+		{ id: 'pika', name: 'Pika', target: '#ffe100' },
+		{ id: 'chu', name: 'Chu', target: '#ef8200' },
+		{ id: 'mon', name: 'Mon', target: '#3396cd' }
 	]
 };
 
@@ -215,6 +220,18 @@ test('start em Bandeiras: um país por rodada, e a visão aberta não entrega a 
 	const open = mod.view(s, by('a')).open;
 	assert.equal(open?.target, null);
 	assert.equal(open?.label, s.plan[0]?.label);
+});
+
+test('start em Pokémon: a sala aceita o modo e cada rodada aponta para a coleção pokemon', () => {
+	assert.deepEqual(mod.parseSettings({ ...CLASSIC, mode: 'pokemon' }), { ...CLASSIC, mode: 'pokemon' });
+	const s = start({ ...CLASSIC, mode: 'pokemon' });
+	assert.equal(s.showMs, 0);
+	assert.deepEqual(s.plan.map((r) => r.label).sort(), ['Chu', 'Mon', 'Pika']);
+	for (const round of s.plan) {
+		const figura = FIGURAS.pokemon.find((f) => f.name === round.label);
+		assert.deepEqual(round.item, { collection: 'pokemon', id: figura?.id });
+	}
+	assert.equal(mod.view(s, by('a')).open?.target, null);
 });
 
 test('lock vale a partir de 1s antes do pintar e guarda a cor como a nota compara', () => {
