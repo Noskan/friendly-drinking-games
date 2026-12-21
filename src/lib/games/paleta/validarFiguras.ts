@@ -1,5 +1,5 @@
 /** Coleções de figuras: cada uma é uma pasta com os SVGs e um `<coleção>.json`. */
-export const FIGURA_COLLECTIONS = ['escudos', 'marcas', 'bandeiras'] as const;
+export const FIGURA_COLLECTIONS = ['escudos', 'marcas', 'bandeiras', 'pokemon'] as const;
 
 export type FiguraCollection = (typeof FIGURA_COLLECTIONS)[number];
 
@@ -7,11 +7,11 @@ export function isFiguraCollection(value: unknown): value is FiguraCollection {
 	return FIGURA_COLLECTIONS.some((collection) => collection === value);
 }
 
-/** De onde veio a figura (Wikimedia Commons). */
+/** De onde veio a figura (Wikimedia Commons, ou o endereço do SVG fora dele). */
 export interface FiguraSource {
-	/** Título do arquivo no Commons, com "File:". */
+	/** Título do arquivo no Commons, com "File:", ou o endereço do SVG. */
 	file: string;
-	/** Página do arquivo no Commons, com licença e autoria. */
+	/** Página do arquivo (no Commons, com licença e autoria). */
 	url: string;
 	license: string;
 	author: string;

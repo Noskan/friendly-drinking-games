@@ -51,6 +51,7 @@ export interface PaletaFiguras {
 	escudos: readonly FiguraEntry[];
 	marcas: readonly FiguraEntry[];
 	bandeiras: readonly FiguraEntry[];
+	pokemon: readonly FiguraEntry[];
 }
 
 interface FigurasModeOptions {
@@ -74,7 +75,7 @@ function groupFiguras(figuras: readonly FiguraEntry[]): FiguraEntry[][] {
 }
 
 /**
- * Modo de figura (escudos, marcas, bandeiras): cada rodada é uma figura da lista e a cor-alvo é a da região
+ * Modo de figura (escudos, marcas, bandeiras, Pokémon): cada rodada é uma figura da lista e a cor-alvo é a da região
  * vazada. O sorteio é por grupo, sem repetir, e depois por uma figura dele: um país sai uma vez por partida,
  * com a mesma chance tendo uma cor ou três.
  * Não tem memorização: o jogador pinta de cabeça.
@@ -98,7 +99,10 @@ export function createFigurasMode({ collection, figuras, ...info }: FigurasModeO
 	};
 }
 
-/** Todos os modos, na ordem da tela de escolha: Clássico, Brasileirão (escudos da Série A), Marcas e Bandeiras. */
+/**
+ * Todos os modos, na ordem da tela de escolha: Clássico, Brasileirão (escudos da Série A), Marcas, Bandeiras e
+ * Pokémon.
+ */
 export function createModes(figuras: PaletaFiguras): readonly PaletaModeLogic[] {
 	return [
 		classicMode,
@@ -122,6 +126,13 @@ export function createModes(figuras: PaletaFiguras): readonly PaletaModeLogic[] 
 			blurb: 'Pinte a cor que falta na bandeira, de cabeça.',
 			collection: 'bandeiras',
 			figuras: figuras.bandeiras
+		}),
+		createFigurasMode({
+			id: 'pokemon',
+			name: 'Pokémon',
+			blurb: 'Pinte o Pokémon com a cor certa, de cabeça.',
+			collection: 'pokemon',
+			figuras: figuras.pokemon
 		})
 	];
 }

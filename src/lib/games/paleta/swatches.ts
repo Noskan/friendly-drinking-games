@@ -23,14 +23,16 @@ export const SWATCHES = {
 	classico: ClassicSwatch,
 	brasileirao: FiguraSwatch,
 	marcas: FiguraSwatch,
-	bandeiras: FiguraSwatch
+	bandeiras: FiguraSwatch,
+	pokemon: FiguraSwatch
 } satisfies Record<PaletaModeId, Component<SwatchProps>>;
 
 /** Modos que baixam o desenho de cada rodada: começa assim que se sabe o que vem. */
 const PRELOADERS: Partial<Record<PaletaModeId, (items: readonly unknown[]) => void>> = {
 	brasileirao: preloadFiguras,
 	marcas: preloadFiguras,
-	bandeiras: preloadFiguras
+	bandeiras: preloadFiguras,
+	pokemon: preloadFiguras
 };
 
 export function preloadItems(mode: PaletaModeId, items: readonly unknown[]): void {

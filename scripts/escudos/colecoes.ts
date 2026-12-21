@@ -1,4 +1,5 @@
 import type { FiguraCollection } from '../../src/lib/games/paleta/validarFiguras.ts';
+import type { UrlCredit } from './endereco.ts';
 
 /** Onde ficam a curadoria e a saída de uma coleção de figuras. */
 export interface Collection {
@@ -9,6 +10,8 @@ export interface Collection {
 	dataDir: URL;
 	/** Pasta do jogo que recebe os SVGs e `<name>.json`. */
 	outDir: URL;
+	/** Licença e autoria das fontes com `url` (o Commons informa as dos seus arquivos). */
+	credit?: UrlCredit;
 }
 
 const gameDir = new URL('../../src/lib/games/paleta/', import.meta.url);
@@ -31,6 +34,16 @@ const COLLECTIONS: readonly Collection[] = [
 		title: 'Bandeiras',
 		dataDir: new URL('../bandeiras/', import.meta.url),
 		outDir: new URL('bandeiras/', gameDir)
+	},
+	{
+		name: 'pokemon',
+		title: 'Pokémon',
+		dataDir: new URL('../pokemon/', import.meta.url),
+		outDir: new URL('pokemon/', gameDir),
+		credit: {
+			license: '© The Pokémon Company',
+			author: 'Pokémon Dream World, via PokeAPI/sprites'
+		}
 	}
 ];
 

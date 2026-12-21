@@ -1,0 +1,457 @@
+[
+	{
+		"id": "bulbasaur",
+		"name": "Bulbasaur",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/1.svg",
+		"tones": [
+			"#7cbeb3",
+			"#68a198"
+		]
+	},
+	{
+		"id": "charmander",
+		"name": "Charmander",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/4.svg",
+		"tones": [
+			"#ef8200",
+			"#cf7100"
+		]
+	},
+	{
+		"id": "charmeleon",
+		"name": "Charmeleon",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/5.svg",
+		"tones": [
+			"#e73820",
+			"#c82e19"
+		]
+	},
+	{
+		"id": "charizard",
+		"name": "Charizard",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/6.svg",
+		"tones": [
+			"#f29600",
+			"#d18200"
+		]
+	},
+	{
+		"id": "squirtle",
+		"name": "Squirtle",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/7.svg",
+		"tones": [
+			"#84cabf",
+			"#72b0a6"
+		],
+		"target": "#8fc4d1"
+	},
+	{
+		"id": "blastoise",
+		"name": "Blastoise",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/9.svg",
+		"tones": [
+			"#3396cd",
+			"#2880ae"
+		]
+	},
+	{
+		"id": "rattata",
+		"name": "Rattata",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/19.svg",
+		"tones": [
+			"#914897",
+			"#7f3c83"
+		]
+	},
+	{
+		"id": "ekans",
+		"name": "Ekans",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/23.svg",
+		"tones": [
+			"#796bae",
+			"#695c97"
+		],
+		"target": "#b285ad"
+	},
+	{
+		"id": "pikachu",
+		"name": "Pikachu",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/25.svg",
+		"tones": [
+			"#ffe100",
+			"#f9be00"
+		]
+	},
+	{
+		"id": "sandshrew",
+		"name": "Sandshrew",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/27.svg",
+		"tones": [
+			"#dcc200",
+			"#b49f00"
+		]
+	},
+	{
+		"id": "clefairy",
+		"name": "Clefairy",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/35.svg",
+		"tones": [
+			"#f9dad9",
+			"#d7bdbc"
+		]
+	},
+	{
+		"id": "vulpix",
+		"name": "Vulpix",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/37.svg",
+		"tones": [
+			"#ef8200",
+			"#cf7100",
+			"#ef834a",
+			"#ce723f"
+		]
+	},
+	{
+		"id": "jigglypuff",
+		"name": "Jigglypuff",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/39.svg",
+		"tones": [
+			"#f6c8dd",
+			"#d5adbf"
+		]
+	},
+	{
+		"id": "oddish",
+		"name": "Oddish",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/43.svg",
+		"tones": [
+			"#767cba",
+			"#666ba1"
+		]
+	},
+	{
+		"id": "diglett",
+		"name": "Diglett",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/50.svg",
+		"tones": [
+			"#865b15",
+			"#6a4504"
+		]
+	},
+	{
+		"id": "psyduck",
+		"name": "Psyduck",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/54.svg",
+		"tones": [
+			"#f9be00",
+			"#d7a400"
+		]
+	},
+	{
+		"id": "growlithe",
+		"name": "Growlithe",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/58.svg",
+		"tones": [
+			"#db4f03",
+			"#b94100"
+		]
+	},
+	{
+		"id": "poliwag",
+		"name": "Poliwag",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/60.svg",
+		"tones": [
+			"#5892bf",
+			"#46799e"
+		]
+	},
+	{
+		"id": "abra",
+		"name": "Abra",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/63.svg",
+		"tones": [
+			"#edc300",
+			"#c6a400"
+		]
+	},
+	{
+		"id": "bellsprout",
+		"name": "Bellsprout",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/69.svg",
+		"tones": [
+			"#a7d081",
+			"#90b571"
+		]
+	},
+	{
+		"id": "slowpoke",
+		"name": "Slowpoke",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/79.svg",
+		"tones": [
+			"#ed8599",
+			"#ce7486"
+		]
+	},
+	{
+		"id": "grimer",
+		"name": "Grimer",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/88.svg",
+		"tones": [
+			"#8b92c7",
+			"#797fad"
+		]
+	},
+	{
+		"id": "gengar",
+		"name": "Gengar",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/94.svg",
+		"tones": [
+			"#664497",
+			"#593984"
+		]
+	},
+	{
+		"id": "krabby",
+		"name": "Krabby",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/98.svg",
+		"tones": [
+			"#ef8337",
+			"#ce712e"
+		]
+	},
+	{
+		"id": "voltorb",
+		"name": "Voltorb",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/100.svg",
+		"tones": [
+			"#e50044",
+			"#c6003a"
+		]
+	},
+	{
+		"id": "koffing",
+		"name": "Koffing",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/109.svg",
+		"tones": [
+			"#796bae",
+			"#695c97"
+		]
+	},
+	{
+		"id": "chansey",
+		"name": "Chansey",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/113.svg",
+		"tones": [
+			"#f6c8d6",
+			"#d5adba"
+		]
+	},
+	{
+		"id": "scyther",
+		"name": "Scyther",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/123.svg",
+		"tones": [
+			"#6cba5a",
+			"#5da24d"
+		]
+	},
+	{
+		"id": "magikarp",
+		"name": "Magikarp",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/129.svg",
+		"tones": [
+			"#e95532",
+			"#ca4829"
+		]
+	},
+	{
+		"id": "gyarados",
+		"name": "Gyarados",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/130.svg",
+		"tones": [
+			"#00b8ee",
+			"#00a0cf"
+		]
+	},
+	{
+		"id": "lapras",
+		"name": "Lapras",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/131.svg",
+		"tones": [
+			"#59bdec",
+			"#4ca4cd"
+		]
+	},
+	{
+		"id": "ditto",
+		"name": "Ditto",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/132.svg",
+		"tones": [
+			"#e097bf",
+			"#c283a6"
+		],
+		"target": "#c5b2d7"
+	},
+	{
+		"id": "eevee",
+		"name": "Eevee",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/133.svg",
+		"tones": [
+			"#ba5400",
+			"#933f00"
+		]
+	},
+	{
+		"id": "vaporeon",
+		"name": "Vaporeon",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/134.svg",
+		"tones": [
+			"#5dc1cf",
+			"#50a8b4"
+		]
+	},
+	{
+		"id": "jolteon",
+		"name": "Jolteon",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/135.svg",
+		"tones": [
+			"#fccf00",
+			"#dab300"
+		]
+	},
+	{
+		"id": "flareon",
+		"name": "Flareon",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/136.svg",
+		"tones": [
+			"#e95520",
+			"#ca4819"
+		]
+	},
+	{
+		"id": "snorlax",
+		"name": "Snorlax",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/143.svg",
+		"tones": [
+			"#006a6b",
+			"#005454"
+		]
+	},
+	{
+		"id": "articuno",
+		"name": "Articuno",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/144.svg",
+		"tones": [
+			"#7fccec",
+			"#6db2cd"
+		]
+	},
+	{
+		"id": "zapdos",
+		"name": "Zapdos",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/145.svg",
+		"tones": [
+			"#ffe100",
+			"#dcc200"
+		]
+	},
+	{
+		"id": "dratini",
+		"name": "Dratini",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/147.svg",
+		"tones": [
+			"#88a3d4",
+			"#778db8"
+		]
+	},
+	{
+		"id": "dragonite",
+		"name": "Dragonite",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/149.svg",
+		"tones": [
+			"#f9be00",
+			"#d7a400"
+		]
+	},
+	{
+		"id": "mewtwo",
+		"name": "Mewtwo",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/150.svg",
+		"tones": [
+			"#9b7fa6",
+			"#836b8d"
+		]
+	},
+	{
+		"id": "chikorita",
+		"name": "Chikorita",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/152.svg",
+		"tones": [
+			"#d6e6ae",
+			"#b9c897"
+		]
+	},
+	{
+		"id": "totodile",
+		"name": "Totodile",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/158.svg",
+		"tones": [
+			"#59c2e1",
+			"#4da9c3"
+		]
+	},
+	{
+		"id": "marill",
+		"name": "Marill",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/183.svg",
+		"tones": [
+			"#00aeeb",
+			"#0098cd"
+		]
+	},
+	{
+		"id": "espeon",
+		"name": "Espeon",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/196.svg",
+		"tones": [
+			"#d0bad9",
+			"#b4a1bc"
+		]
+	},
+	{
+		"id": "wobbuffet",
+		"name": "Wobbuffet",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/202.svg",
+		"tones": [
+			"#00b7de",
+			"#00a0c2"
+		]
+	},
+	{
+		"id": "treecko",
+		"name": "Treecko",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/252.svg",
+		"tones": [
+			"#8bc56c",
+			"#78ab5e"
+		]
+	},
+	{
+		"id": "mudkip",
+		"name": "Mudkip",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/258.svg",
+		"tones": [
+			"#00aeeb",
+			"#0098cd"
+		]
+	},
+	{
+		"id": "lucario",
+		"name": "Lucario",
+		"url": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/dream-world/448.svg",
+		"tones": [
+			"#00a4e3",
+			"#008fc5"
+		]
+	}
+]
