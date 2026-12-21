@@ -103,6 +103,26 @@ export const games = [
 		route: 'quem-da-roda/'
 	},
 	{
+		id: 'vai-na-onda',
+		name: 'Vai na onda',
+		description: 'Escreva o que a galera vai escrever. Pensou igual, pontua.',
+		emoji: '🌊',
+		color: 'blue',
+		minPlayers: 3,
+		maxPlayers: 12,
+		route: 'vai-na-onda/'
+	},
+	{
+		id: 'relampago',
+		name: 'Relâmpago',
+		description: 'Provas de reflexo de poucos segundos. O mais lento perde um copinho.',
+		emoji: '⚡',
+		color: 'yellow',
+		minPlayers: 2,
+		maxPlayers: 12,
+		route: 'relampago/'
+	},
+	{
 		id: 'quiz',
 		name: 'Quiz',
 		description: 'Perguntas de conhecimentos gerais. Vale tudo, menos jogar no Google.',

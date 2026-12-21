@@ -10,9 +10,12 @@ import { PALETA_FIGURAS } from '#lib/games/paleta/catalog.ts';
 import { createPaletaModule } from '#lib/games/paleta/module.ts';
 import { quemDaRodaData } from '#lib/games/quem-da-roda/logic.ts';
 import { createQuemDaRodaModule } from '#lib/games/quem-da-roda/module.ts';
+import { createRelampagoModule } from '#lib/games/relampago/module.ts';
 import { sePassouData } from '#lib/games/se-passou/logic.ts';
 import { sintoniaData } from '#lib/games/sintonia/logic.ts';
 import { createSintoniaModule } from '#lib/games/sintonia/module.ts';
+import { vaiNaOndaData } from '#lib/games/vai-na-onda/logic.ts';
+import { createVaiNaOndaModule } from '#lib/games/vai-na-onda/module.ts';
 import type { AnyGameModule } from '#lib/sala/module.ts';
 import type { RoomGameId } from '#lib/sala/protocol.ts';
 
@@ -23,5 +26,7 @@ export const MODULES: Record<RoomGameId, AnyGameModule> = {
 	sintonia: createSintoniaModule(sintoniaData),
 	cao: createCaoModule(caoData),
 	'meia-palavra': createMeiaPalavraModule(meiaPalavraData),
-	'quem-da-roda': createQuemDaRodaModule(quemDaRodaData)
+	'quem-da-roda': createQuemDaRodaModule(quemDaRodaData),
+	'vai-na-onda': createVaiNaOndaModule(vaiNaOndaData),
+	relampago: createRelampagoModule()
 };

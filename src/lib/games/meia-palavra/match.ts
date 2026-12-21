@@ -1,6 +1,6 @@
 // Correção do Meia palavra: comparação aproximada entre o que a pessoa digitou e as respostas da frase.
 // Puro, roda no servidor e nos testes. Quando erra, é por rigor: o anfitrião pode aceitar na revelação.
-import { normalizeText } from '#lib/utils/text.ts';
+import { editDistance, normalizeText } from '#lib/utils/text.ts';
 import type { MeiaPalavraPhrase } from './types.ts';
 
 const ARTICLES: ReadonlySet<string> = new Set(['o', 'a', 'os', 'as', 'um', 'uma', 'uns', 'umas']);
@@ -29,26 +29,6 @@ function tolerance(length: number): number {
 	return length <= 4 ? 0 : Math.min(3, Math.max(1, Math.floor(length / 6)));
 }
 
-/** Letras a trocar, pôr, tirar ou inverter (duas vizinhas) para ir de `a` a `b`. */
-function distance(a: string, b: string): number {
-	let beforeLast: number[] = [];
-	let last = Array.from({ length: b.length + 1 }, (_, j) => j);
-	for (let i = 1; i <= a.length; i++) {
-		const row = [i];
-		for (let j = 1; j <= b.length; j++) {
-			const swap = last[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1);
-			let best = Math.min(last[j]! + 1, row[j - 1]! + 1, swap);
-			if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-				best = Math.min(best, beforeLast[j - 2]! + 1);
-			}
-			row.push(best);
-		}
-		beforeLast = last;
-		last = row;
-	}
-	return last[b.length]!;
-}
-
 /** O digitado e, se a pessoa repetiu o começo da frase (inteiro ou as últimas palavras), o que vem depois. */
 function readings(typed: readonly string[], start: readonly string[]): string[] {
 	const options = [core(typed)];
@@ -72,7 +52,7 @@ export function matchesAnswer(
 		if (target === '') return false;
 		const limit = tolerance(target.length);
 		return options.some(
-			(option) => Math.abs(option.length - target.length) <= limit && distance(option, target) <= limit
+			(option) => Math.abs(option.length - target.length) <= limit && editDistance(option, target) <= limit
 		);
 	});
 }
