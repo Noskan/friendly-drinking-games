@@ -56,6 +56,17 @@
 	};
 </script>
 
+<!-- Ícone do jogo: a imagem do registro ou, sem ela, o emoji. Decorativo: o nome vem logo ao lado. -->
+{#snippet icon()}
+	<span class="icon" aria-hidden="true">
+		{#if game.icon}
+			<img src={game.icon} alt="" width="128" height="128" />
+		{:else}
+			{game.emoji}
+		{/if}
+	</span>
+{/snippet}
+
 <li
 	class={['game', game.color, { open, maintenance }]}
 	style:--i={index}
@@ -74,15 +85,15 @@
 		disabled={maintenance}
 		onclick={ontoggle}
 	>
-		<span class="emoji" aria-hidden="true">{game.emoji}</span>
+		{@render icon()}
 		<span class="toggle-name">{game.name}</span>
 		<span class="toggle-chip"><Chip>{formatPlayerRange(game)}</Chip></span>
 		<span class="chevron" aria-hidden="true"></span>
 	</button>
 
-	<!-- Vitrine: emoji e pessoas no topo do card. -->
+	<!-- Vitrine: ícone e pessoas no topo do card. -->
 	<div class="head">
-		<span class="emoji" aria-hidden="true">{game.emoji}</span>
+		{@render icon()}
 		<Chip>{formatPlayerRange(game)}</Chip>
 	</div>
 
@@ -178,7 +189,7 @@
 		pointer-events: none;
 	}
 
-	.emoji {
+	.icon {
 		display: grid;
 		flex-shrink: 0;
 		place-items: center;
@@ -187,6 +198,13 @@
 		border-radius: var(--radius);
 		line-height: 1;
 		transition: transform 320ms var(--ease-spring);
+	}
+
+	/* A imagem vem cortada rente ao desenho; a folga até a borda é daqui. */
+	.icon img {
+		width: 78%;
+		height: 78%;
+		object-fit: contain;
 	}
 
 	/* Telinha da prévia; a cena usa em e acompanha o font-size daqui. */
@@ -247,7 +265,7 @@
 			display: none;
 		}
 
-		/* A linha do jogo: emoji, nome, pessoas e a seta. */
+		/* A linha do jogo: ícone, nome, pessoas e a seta. */
 		.toggle {
 			display: grid;
 			grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -284,7 +302,7 @@
 			outline-offset: 3px;
 		}
 
-		.emoji {
+		.icon {
 			width: 2.5rem;
 			height: 2.5rem;
 			font-size: 1.25rem;
@@ -355,13 +373,13 @@
 		.toggle {
 			grid-template-columns: auto minmax(0, 1fr) auto;
 			grid-template-areas:
-				'emoji name chevron'
-				'emoji chip chevron';
+				'icon name chevron'
+				'icon chip chevron';
 			row-gap: var(--space-1);
 		}
 
-		.toggle .emoji {
-			grid-area: emoji;
+		.toggle .icon {
+			grid-area: icon;
 		}
 
 		.toggle-name {
@@ -460,7 +478,7 @@
 			gap: var(--space-3);
 		}
 
-		.emoji {
+		.icon {
 			width: 3rem;
 			height: 3rem;
 			font-size: 1.5rem;
@@ -529,7 +547,7 @@
 			transform: translate(-2px, -2px);
 		}
 
-		.game:not(.maintenance):hover .emoji {
+		.game:not(.maintenance):hover .icon {
 			transform: rotate(-12deg) scale(1.12);
 		}
 

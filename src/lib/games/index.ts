@@ -5,9 +5,12 @@ import chutometroIcon from './chutometro/icon.webp';
 import impostorIcon from './impostor/icon.webp';
 import meiaPalavraIcon from './meia-palavra/icon.webp';
 import paletaIcon from './paleta/icon.webp';
+import quemDaRodaIcon from './quem-da-roda/icon.webp';
 import quizIcon from './quiz/icon.webp';
+import relampagoIcon from './relampago/icon.webp';
 import sePassouIcon from './se-passou/icon.webp';
 import sintoniaIcon from './sintonia/icon.webp';
+import vaiNaOndaIcon from './vai-na-onda/icon.webp';
 
 /** Metadados de um jogo, usados pela home e pela própria página do jogo. */
 export interface GameInfo {
@@ -115,6 +118,7 @@ export const games = [
 		name: 'Quem da roda?',
 		description: 'Todo mundo aponta alguém em segredo. Quem votar fora da maioria perde vida.',
 		emoji: '🫵',
+		icon: quemDaRodaIcon,
 		color: 'yellow',
 		minPlayers: 3,
 		maxPlayers: 12,
@@ -125,6 +129,7 @@ export const games = [
 		name: 'Vai na onda',
 		description: 'Escreva o que a galera vai escrever. Pensou igual, pontua.',
 		emoji: '🌊',
+		icon: vaiNaOndaIcon,
 		color: 'blue',
 		minPlayers: 3,
 		maxPlayers: 12,
@@ -135,6 +140,7 @@ export const games = [
 		name: 'Relâmpago',
 		description: 'Provas de reflexo de poucos segundos. O mais lento perde um copinho.',
 		emoji: '⚡',
+		icon: relampagoIcon,
 		color: 'yellow',
 		minPlayers: 2,
 		maxPlayers: 12,
