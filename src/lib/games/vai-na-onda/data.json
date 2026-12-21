@@ -1,0 +1,1046 @@
+{
+	"categories": [
+		{
+			"id": "comida",
+			"name": "Comida",
+			"color": "lime"
+		},
+		{
+			"id": "casa",
+			"name": "Casa",
+			"color": "tan"
+		},
+		{
+			"id": "bichos",
+			"name": "Bichos",
+			"color": "cyan"
+		},
+		{
+			"id": "brasil",
+			"name": "Brasil",
+			"color": "teal"
+		},
+		{
+			"id": "famosos",
+			"name": "Famosos",
+			"color": "lilac"
+		},
+		{
+			"id": "role",
+			"name": "Rolê",
+			"color": "pink"
+		},
+		{
+			"id": "vida-adulta",
+			"name": "Vida adulta",
+			"color": "blue"
+		},
+		{
+			"id": "infancia",
+			"name": "Infância",
+			"color": "lime"
+		}
+	],
+	"prompts": [
+		{
+			"id": "fruta-vermelha",
+			"category": "comida",
+			"text": "Uma fruta vermelha"
+		},
+		{
+			"id": "sabor-de-pizza",
+			"category": "comida",
+			"text": "Um sabor de pizza"
+		},
+		{
+			"id": "sabor-de-sorvete",
+			"category": "comida",
+			"text": "Um sabor de sorvete"
+		},
+		{
+			"id": "comida-de-festa-junina",
+			"category": "comida",
+			"text": "Uma comida de festa junina"
+		},
+		{
+			"id": "salgado-de-festa",
+			"category": "comida",
+			"text": "Um salgado de festa"
+		},
+		{
+			"id": "cafe-da-manha",
+			"category": "comida",
+			"text": "Algo que não pode faltar no café da manhã"
+		},
+		{
+			"id": "tempero",
+			"category": "comida",
+			"text": "Um tempero que tem em toda cozinha"
+		},
+		{
+			"id": "doce-brasileiro",
+			"category": "comida",
+			"text": "Um doce brasileiro"
+		},
+		{
+			"id": "fruta-amarela",
+			"category": "comida",
+			"text": "Uma fruta amarela"
+		},
+		{
+			"id": "legume-que-crianca-odeia",
+			"category": "comida",
+			"text": "Um legume que criança odeia"
+		},
+		{
+			"id": "comida-de-ressaca",
+			"category": "comida",
+			"text": "Uma comida pra curar ressaca"
+		},
+		{
+			"id": "recheio-de-pastel",
+			"category": "comida",
+			"text": "Um recheio de pastel"
+		},
+		{
+			"id": "prato-feito",
+			"category": "comida",
+			"text": "Algo que vai no prato feito"
+		},
+		{
+			"id": "molho-do-lanche",
+			"category": "comida",
+			"text": "Um molho pra pôr no lanche"
+		},
+		{
+			"id": "almoco-de-domingo",
+			"category": "comida",
+			"text": "Uma comida de almoço de domingo"
+		},
+		{
+			"id": "comida-de-praia",
+			"category": "comida",
+			"text": "Uma comida que se compra na praia"
+		},
+		{
+			"id": "sabor-de-salgadinho",
+			"category": "comida",
+			"text": "Um sabor de salgadinho de pacote"
+		},
+		{
+			"id": "comida-italiana",
+			"category": "comida",
+			"text": "Uma comida italiana"
+		},
+		{
+			"id": "comida-japonesa",
+			"category": "comida",
+			"text": "Uma comida japonesa"
+		},
+		{
+			"id": "doce-de-chocolate",
+			"category": "comida",
+			"text": "Um doce de chocolate"
+		},
+		{
+			"id": "sabor-de-suco",
+			"category": "comida",
+			"text": "Um sabor de suco"
+		},
+		{
+			"id": "fruta-da-vitamina",
+			"category": "comida",
+			"text": "Uma fruta que vai na vitamina"
+		},
+		{
+			"id": "comida-de-cinema",
+			"category": "comida",
+			"text": "Uma comida de cinema"
+		},
+		{
+			"id": "comida-de-natal",
+			"category": "comida",
+			"text": "Uma comida de Natal"
+		},
+		{
+			"id": "tipo-de-pao",
+			"category": "comida",
+			"text": "Um tipo de pão"
+		},
+		{
+			"id": "geladeira-de-todo-mundo",
+			"category": "casa",
+			"text": "Algo que tem na geladeira de todo mundo"
+		},
+		{
+			"id": "utensilio-de-cozinha",
+			"category": "casa",
+			"text": "Um utensílio de cozinha"
+		},
+		{
+			"id": "comodo-da-casa",
+			"category": "casa",
+			"text": "Um cômodo da casa"
+		},
+		{
+			"id": "movel-da-sala",
+			"category": "casa",
+			"text": "Um móvel da sala"
+		},
+		{
+			"id": "coisa-do-banheiro",
+			"category": "casa",
+			"text": "Algo que fica no banheiro"
+		},
+		{
+			"id": "produto-de-limpeza",
+			"category": "casa",
+			"text": "Um produto de limpeza"
+		},
+		{
+			"id": "eletrodomestico",
+			"category": "casa",
+			"text": "Um eletrodoméstico"
+		},
+		{
+			"id": "some-em-casa",
+			"category": "casa",
+			"text": "Algo que some em casa toda hora"
+		},
+		{
+			"id": "gaveta-da-bagunca",
+			"category": "casa",
+			"text": "Algo da gaveta da bagunça"
+		},
+		{
+			"id": "planta-de-apartamento",
+			"category": "casa",
+			"text": "Uma planta de apartamento"
+		},
+		{
+			"id": "cor-de-parede",
+			"category": "casa",
+			"text": "Uma cor de parede"
+		},
+		{
+			"id": "barulho-do-vizinho",
+			"category": "casa",
+			"text": "Um barulho que vem do vizinho"
+		},
+		{
+			"id": "tarefa-de-casa",
+			"category": "casa",
+			"text": "Uma tarefa de casa que ninguém quer fazer"
+		},
+		{
+			"id": "porta-da-geladeira",
+			"category": "casa",
+			"text": "Algo que fica grudado na geladeira"
+		},
+		{
+			"id": "mesa-de-cabeceira",
+			"category": "casa",
+			"text": "Algo na mesa de cabeceira"
+		},
+		{
+			"id": "ferramenta",
+			"category": "casa",
+			"text": "Uma ferramenta"
+		},
+		{
+			"id": "remedio-de-casa",
+			"category": "casa",
+			"text": "Um remédio que tem em casa"
+		},
+		{
+			"id": "vive-quebrando",
+			"category": "casa",
+			"text": "Algo que vive quebrando em casa"
+		},
+		{
+			"id": "roupa-de-ficar-em-casa",
+			"category": "casa",
+			"text": "Uma roupa de ficar em casa"
+		},
+		{
+			"id": "coisa-da-cama",
+			"category": "casa",
+			"text": "Algo que vai na cama"
+		},
+		{
+			"id": "bicho-sem-convite",
+			"category": "casa",
+			"text": "Um bicho que aparece em casa sem ser convidado"
+		},
+		{
+			"id": "area-de-servico",
+			"category": "casa",
+			"text": "Algo da área de serviço"
+		},
+		{
+			"id": "entrada-de-casa",
+			"category": "casa",
+			"text": "Algo que fica na entrada de casa"
+		},
+		{
+			"id": "enfeite-de-natal",
+			"category": "casa",
+			"text": "Um enfeite de Natal"
+		},
+		{
+			"id": "guarda-e-nunca-usa",
+			"category": "casa",
+			"text": "Algo que todo mundo guarda e nunca usa"
+		},
+		{
+			"id": "nome-de-cachorro",
+			"category": "bichos",
+			"text": "Um nome de cachorro"
+		},
+		{
+			"id": "nome-de-gato",
+			"category": "bichos",
+			"text": "Um nome de gato"
+		},
+		{
+			"id": "bicho-da-fazenda",
+			"category": "bichos",
+			"text": "Um bicho da fazenda"
+		},
+		{
+			"id": "bicho-da-savana",
+			"category": "bichos",
+			"text": "Um bicho da savana africana"
+		},
+		{
+			"id": "bicho-do-mar",
+			"category": "bichos",
+			"text": "Um bicho do mar"
+		},
+		{
+			"id": "bicho-que-voa",
+			"category": "bichos",
+			"text": "Um bicho que voa"
+		},
+		{
+			"id": "bicho-perigoso",
+			"category": "bichos",
+			"text": "Um bicho perigoso"
+		},
+		{
+			"id": "bicho-fofo",
+			"category": "bichos",
+			"text": "Um bicho fofo"
+		},
+		{
+			"id": "bicho-nojento",
+			"category": "bichos",
+			"text": "Um bicho nojento"
+		},
+		{
+			"id": "bicho-de-estimacao",
+			"category": "bichos",
+			"text": "Um bicho de estimação"
+		},
+		{
+			"id": "raca-de-cachorro",
+			"category": "bichos",
+			"text": "Uma raça de cachorro"
+		},
+		{
+			"id": "passaro-brasileiro",
+			"category": "bichos",
+			"text": "Um pássaro brasileiro"
+		},
+		{
+			"id": "bicho-lento",
+			"category": "bichos",
+			"text": "Um bicho lento"
+		},
+		{
+			"id": "bicho-rapido",
+			"category": "bichos",
+			"text": "Um bicho rápido"
+		},
+		{
+			"id": "bicho-enorme",
+			"category": "bichos",
+			"text": "Um bicho enorme"
+		},
+		{
+			"id": "inseto",
+			"category": "bichos",
+			"text": "Um inseto"
+		},
+		{
+			"id": "bicho-da-amazonia",
+			"category": "bichos",
+			"text": "Um bicho da Amazônia"
+		},
+		{
+			"id": "bicho-do-gelo",
+			"category": "bichos",
+			"text": "Um bicho que vive no gelo"
+		},
+		{
+			"id": "bicho-que-pica",
+			"category": "bichos",
+			"text": "Um bicho que pica"
+		},
+		{
+			"id": "bicho-listrado",
+			"category": "bichos",
+			"text": "Um bicho listrado"
+		},
+		{
+			"id": "bicho-com-chifre",
+			"category": "bichos",
+			"text": "Um bicho com chifre"
+		},
+		{
+			"id": "bicho-que-pula",
+			"category": "bichos",
+			"text": "Um bicho que pula"
+		},
+		{
+			"id": "bicho-noturno",
+			"category": "bichos",
+			"text": "Um bicho que sai à noite"
+		},
+		{
+			"id": "bicho-do-zoologico",
+			"category": "bichos",
+			"text": "Um bicho que todo zoológico tem"
+		},
+		{
+			"id": "peixe",
+			"category": "bichos",
+			"text": "Um peixe"
+		},
+		{
+			"id": "estado-do-nordeste",
+			"category": "brasil",
+			"text": "Um estado do Nordeste"
+		},
+		{
+			"id": "praia-famosa",
+			"category": "brasil",
+			"text": "Uma praia famosa do Brasil"
+		},
+		{
+			"id": "cidade-turistica",
+			"category": "brasil",
+			"text": "Uma cidade turística do Brasil"
+		},
+		{
+			"id": "time-de-futebol",
+			"category": "brasil",
+			"text": "Um time de futebol do Brasil"
+		},
+		{
+			"id": "comida-tipica",
+			"category": "brasil",
+			"text": "Uma comida típica do Brasil"
+		},
+		{
+			"id": "festa-popular",
+			"category": "brasil",
+			"text": "Uma festa popular brasileira"
+		},
+		{
+			"id": "marca-brasileira",
+			"category": "brasil",
+			"text": "Uma marca brasileira"
+		},
+		{
+			"id": "giria",
+			"category": "brasil",
+			"text": "Uma gíria brasileira"
+		},
+		{
+			"id": "ponto-turistico-do-rio",
+			"category": "brasil",
+			"text": "Um ponto turístico do Rio"
+		},
+		{
+			"id": "capital",
+			"category": "brasil",
+			"text": "Uma capital brasileira"
+		},
+		{
+			"id": "bebida-brasileira",
+			"category": "brasil",
+			"text": "Uma bebida brasileira"
+		},
+		{
+			"id": "estilo-de-musica",
+			"category": "brasil",
+			"text": "Um estilo de música brasileiro"
+		},
+		{
+			"id": "esporte-popular",
+			"category": "brasil",
+			"text": "Um esporte popular no Brasil, sem ser futebol"
+		},
+		{
+			"id": "rio-brasileiro",
+			"category": "brasil",
+			"text": "Um rio brasileiro"
+		},
+		{
+			"id": "feriado",
+			"category": "brasil",
+			"text": "Um feriado nacional"
+		},
+		{
+			"id": "lenda-do-folclore",
+			"category": "brasil",
+			"text": "Uma lenda do folclore"
+		},
+		{
+			"id": "sotaque",
+			"category": "brasil",
+			"text": "Um sotaque brasileiro"
+		},
+		{
+			"id": "padaria",
+			"category": "brasil",
+			"text": "Algo que se compra na padaria"
+		},
+		{
+			"id": "coisa-de-praia",
+			"category": "brasil",
+			"text": "Algo que todo brasileiro leva pra praia"
+		},
+		{
+			"id": "estado-do-sul",
+			"category": "brasil",
+			"text": "Um estado do Sul"
+		},
+		{
+			"id": "danca-brasileira",
+			"category": "brasil",
+			"text": "Uma dança brasileira"
+		},
+		{
+			"id": "instrumento-de-samba",
+			"category": "brasil",
+			"text": "Um instrumento de samba"
+		},
+		{
+			"id": "lugar-de-carnaval",
+			"category": "brasil",
+			"text": "Um lugar pra passar o Carnaval"
+		},
+		{
+			"id": "fruta-brasileira",
+			"category": "brasil",
+			"text": "Uma fruta brasileira"
+		},
+		{
+			"id": "novela",
+			"category": "brasil",
+			"text": "Uma novela brasileira"
+		},
+		{
+			"id": "jogador-de-futebol",
+			"category": "famosos",
+			"text": "Um jogador de futebol brasileiro"
+		},
+		{
+			"id": "cantora-brasileira",
+			"category": "famosos",
+			"text": "Uma cantora brasileira"
+		},
+		{
+			"id": "cantor-sertanejo",
+			"category": "famosos",
+			"text": "Um cantor sertanejo"
+		},
+		{
+			"id": "apresentador-de-tv",
+			"category": "famosos",
+			"text": "Um apresentador de TV"
+		},
+		{
+			"id": "ator-brasileiro",
+			"category": "famosos",
+			"text": "Um ator brasileiro"
+		},
+		{
+			"id": "atriz-brasileira",
+			"category": "famosos",
+			"text": "Uma atriz brasileira"
+		},
+		{
+			"id": "humorista",
+			"category": "famosos",
+			"text": "Um humorista brasileiro"
+		},
+		{
+			"id": "piloto-de-formula-1",
+			"category": "famosos",
+			"text": "Um piloto de Fórmula 1"
+		},
+		{
+			"id": "super-heroi",
+			"category": "famosos",
+			"text": "Um super-herói"
+		},
+		{
+			"id": "vilao-de-filme",
+			"category": "famosos",
+			"text": "Um vilão de filme"
+		},
+		{
+			"id": "princesa-de-desenho",
+			"category": "famosos",
+			"text": "Uma princesa de desenho animado"
+		},
+		{
+			"id": "cantor-internacional",
+			"category": "famosos",
+			"text": "Um cantor internacional"
+		},
+		{
+			"id": "banda-brasileira",
+			"category": "famosos",
+			"text": "Uma banda brasileira"
+		},
+		{
+			"id": "reality-show",
+			"category": "famosos",
+			"text": "Um reality show"
+		},
+		{
+			"id": "filme-de-terror",
+			"category": "famosos",
+			"text": "Um filme de terror"
+		},
+		{
+			"id": "serie-famosa",
+			"category": "famosos",
+			"text": "Uma série famosa"
+		},
+		{
+			"id": "atleta-brasileiro",
+			"category": "famosos",
+			"text": "Um atleta brasileiro que não joga futebol"
+		},
+		{
+			"id": "mago-famoso",
+			"category": "famosos",
+			"text": "Um mago famoso"
+		},
+		{
+			"id": "realeza",
+			"category": "famosos",
+			"text": "Alguém famoso da realeza"
+		},
+		{
+			"id": "cientista-famoso",
+			"category": "famosos",
+			"text": "Um cientista famoso"
+		},
+		{
+			"id": "pintor-famoso",
+			"category": "famosos",
+			"text": "Um pintor famoso"
+		},
+		{
+			"id": "influenciador",
+			"category": "famosos",
+			"text": "Um influenciador brasileiro"
+		},
+		{
+			"id": "dupla-sertaneja",
+			"category": "famosos",
+			"text": "Uma dupla sertaneja"
+		},
+		{
+			"id": "detetive-famoso",
+			"category": "famosos",
+			"text": "Um detetive famoso"
+		},
+		{
+			"id": "presidente-dos-eua",
+			"category": "famosos",
+			"text": "Um presidente dos Estados Unidos"
+		},
+		{
+			"id": "bebida-de-festa",
+			"category": "role",
+			"text": "Uma bebida de festa"
+		},
+		{
+			"id": "musica-de-casamento",
+			"category": "role",
+			"text": "Uma música que toca em todo casamento"
+		},
+		{
+			"id": "coisa-do-churrasco",
+			"category": "role",
+			"text": "Algo que não pode faltar no churrasco"
+		},
+		{
+			"id": "jogo-de-bar",
+			"category": "role",
+			"text": "Um jogo de mesa de bar"
+		},
+		{
+			"id": "desculpa-pra-ir-embora",
+			"category": "role",
+			"text": "Uma desculpa pra ir embora da festa cedo"
+		},
+		{
+			"id": "primeiro-encontro",
+			"category": "role",
+			"text": "Um lugar pro primeiro encontro"
+		},
+		{
+			"id": "tira-gosto",
+			"category": "role",
+			"text": "Um tira-gosto de boteco"
+		},
+		{
+			"id": "marca-de-cerveja",
+			"category": "role",
+			"text": "Uma marca de cerveja"
+		},
+		{
+			"id": "drink",
+			"category": "role",
+			"text": "Um drink"
+		},
+		{
+			"id": "perde-na-balada",
+			"category": "role",
+			"text": "Algo que se perde na balada"
+		},
+		{
+			"id": "musica-de-karaoke",
+			"category": "role",
+			"text": "Uma música de karaokê"
+		},
+		{
+			"id": "jogo-de-tabuleiro",
+			"category": "role",
+			"text": "Um jogo de tabuleiro"
+		},
+		{
+			"id": "programa-de-domingo",
+			"category": "role",
+			"text": "Um programa de domingo"
+		},
+		{
+			"id": "fantasia-de-carnaval",
+			"category": "role",
+			"text": "Uma fantasia de Carnaval"
+		},
+		{
+			"id": "mala-de-viagem",
+			"category": "role",
+			"text": "Algo que não pode faltar na mala"
+		},
+		{
+			"id": "viagem-dos-sonhos",
+			"category": "role",
+			"text": "Um destino de viagem dos sonhos"
+		},
+		{
+			"id": "esporte-de-fim-de-semana",
+			"category": "role",
+			"text": "Um esporte de fim de semana"
+		},
+		{
+			"id": "jogo-de-baralho",
+			"category": "role",
+			"text": "Um jogo de baralho"
+		},
+		{
+			"id": "lanche-da-madrugada",
+			"category": "role",
+			"text": "Um lanche da madrugada depois da festa"
+		},
+		{
+			"id": "festa-de-aniversario",
+			"category": "role",
+			"text": "Algo que tem em toda festa de aniversário"
+		},
+		{
+			"id": "tipo-de-festa",
+			"category": "role",
+			"text": "Um tipo de festa"
+		},
+		{
+			"id": "role-barato",
+			"category": "role",
+			"text": "Um rolê barato"
+		},
+		{
+			"id": "acampamento",
+			"category": "role",
+			"text": "Algo pra levar num acampamento"
+		},
+		{
+			"id": "brincadeira-de-festa",
+			"category": "role",
+			"text": "Uma brincadeira de festa"
+		},
+		{
+			"id": "videogame",
+			"category": "role",
+			"text": "Um jogo de videogame"
+		},
+		{
+			"id": "desculpa-pra-faltar",
+			"category": "vida-adulta",
+			"text": "Uma desculpa pra faltar no trabalho"
+		},
+		{
+			"id": "conta-do-mes",
+			"category": "vida-adulta",
+			"text": "Uma conta que chega todo mês"
+		},
+		{
+			"id": "app-de-celular",
+			"category": "vida-adulta",
+			"text": "Um app que todo mundo tem no celular"
+		},
+		{
+			"id": "perde-toda-hora",
+			"category": "vida-adulta",
+			"text": "Algo que a gente perde toda hora"
+		},
+		{
+			"id": "bolsa-ou-mochila",
+			"category": "vida-adulta",
+			"text": "Algo que tem em toda bolsa ou mochila"
+		},
+		{
+			"id": "frase-de-reuniao",
+			"category": "vida-adulta",
+			"text": "Uma frase que se ouve em toda reunião"
+		},
+		{
+			"id": "desculpa-pro-atraso",
+			"category": "vida-adulta",
+			"text": "Uma desculpa pra chegar atrasado"
+		},
+		{
+			"id": "da-preguica",
+			"category": "vida-adulta",
+			"text": "Algo que dá preguiça de fazer"
+		},
+		{
+			"id": "meio-de-transporte",
+			"category": "vida-adulta",
+			"text": "Um meio de transporte"
+		},
+		{
+			"id": "profissao",
+			"category": "vida-adulta",
+			"text": "Uma profissão"
+		},
+		{
+			"id": "lista-de-mercado",
+			"category": "vida-adulta",
+			"text": "Algo que vai em toda lista de mercado"
+		},
+		{
+			"id": "rede-social",
+			"category": "vida-adulta",
+			"text": "Uma rede social"
+		},
+		{
+			"id": "senha-facil",
+			"category": "vida-adulta",
+			"text": "Uma senha fácil de adivinhar"
+		},
+		{
+			"id": "lugar-com-fila",
+			"category": "vida-adulta",
+			"text": "Um lugar com fila"
+		},
+		{
+			"id": "segunda-feira",
+			"category": "vida-adulta",
+			"text": "Algo que combina com segunda-feira"
+		},
+		{
+			"id": "sonho-de-consumo",
+			"category": "vida-adulta",
+			"text": "Um sonho de consumo"
+		},
+		{
+			"id": "no-onibus",
+			"category": "vida-adulta",
+			"text": "Algo que se faz no ônibus"
+		},
+		{
+			"id": "assunto-de-elevador",
+			"category": "vida-adulta",
+			"text": "Um assunto de elevador"
+		},
+		{
+			"id": "dor-depois-dos-30",
+			"category": "vida-adulta",
+			"text": "Uma dor que aparece depois dos 30"
+		},
+		{
+			"id": "escritorio",
+			"category": "vida-adulta",
+			"text": "Algo que tem em todo escritório"
+		},
+		{
+			"id": "marca-de-celular",
+			"category": "vida-adulta",
+			"text": "Uma marca de celular"
+		},
+		{
+			"id": "app-de-entrega",
+			"category": "vida-adulta",
+			"text": "Um app de entrega"
+		},
+		{
+			"id": "hobby-de-adulto",
+			"category": "vida-adulta",
+			"text": "Um hobby de adulto"
+		},
+		{
+			"id": "aparelho-de-academia",
+			"category": "vida-adulta",
+			"text": "Um aparelho de academia"
+		},
+		{
+			"id": "grupo-de-whatsapp",
+			"category": "vida-adulta",
+			"text": "Um grupo de WhatsApp que todo mundo tem"
+		},
+		{
+			"id": "desenho-dos-anos-90",
+			"category": "infancia",
+			"text": "Um desenho animado dos anos 90"
+		},
+		{
+			"id": "doce-de-festa-infantil",
+			"category": "infancia",
+			"text": "Um doce de festa de criança"
+		},
+		{
+			"id": "brincadeira-de-rua",
+			"category": "infancia",
+			"text": "Uma brincadeira de rua"
+		},
+		{
+			"id": "brinquedo",
+			"category": "infancia",
+			"text": "Um brinquedo"
+		},
+		{
+			"id": "material-escolar",
+			"category": "infancia",
+			"text": "Um material escolar"
+		},
+		{
+			"id": "lanche-da-escola",
+			"category": "infancia",
+			"text": "Um lanche da escola"
+		},
+		{
+			"id": "personagem-de-gibi",
+			"category": "infancia",
+			"text": "Um personagem de gibi"
+		},
+		{
+			"id": "videogame-antigo",
+			"category": "infancia",
+			"text": "Um videogame antigo"
+		},
+		{
+			"id": "materia-da-escola",
+			"category": "infancia",
+			"text": "Uma matéria da escola"
+		},
+		{
+			"id": "programa-infantil",
+			"category": "infancia",
+			"text": "Um programa infantil de TV"
+		},
+		{
+			"id": "musica-infantil",
+			"category": "infancia",
+			"text": "Uma música infantil"
+		},
+		{
+			"id": "brincadeira-junina",
+			"category": "infancia",
+			"text": "Uma brincadeira de festa junina"
+		},
+		{
+			"id": "superpoder",
+			"category": "infancia",
+			"text": "Um superpoder que toda criança queria"
+		},
+		{
+			"id": "quando-crescer",
+			"category": "infancia",
+			"text": "O que toda criança quer ser quando crescer"
+		},
+		{
+			"id": "frase-de-mae",
+			"category": "infancia",
+			"text": "Uma frase que toda mãe fala"
+		},
+		{
+			"id": "castigo",
+			"category": "infancia",
+			"text": "Um castigo de criança"
+		},
+		{
+			"id": "jogo-de-celular-antigo",
+			"category": "infancia",
+			"text": "Um jogo de celular antigo"
+		},
+		{
+			"id": "bicho-de-pelucia",
+			"category": "infancia",
+			"text": "Um bicho de pelúcia"
+		},
+		{
+			"id": "cantiga-de-roda",
+			"category": "infancia",
+			"text": "Uma cantiga de roda"
+		},
+		{
+			"id": "conto-de-fadas",
+			"category": "infancia",
+			"text": "Um conto de fadas"
+		},
+		{
+			"id": "bala",
+			"category": "infancia",
+			"text": "Uma bala famosa"
+		},
+		{
+			"id": "medo-de-crianca",
+			"category": "infancia",
+			"text": "Um medo de criança"
+		},
+		{
+			"id": "colecao",
+			"category": "infancia",
+			"text": "Algo que criança coleciona"
+		},
+		{
+			"id": "filme-de-animacao",
+			"category": "infancia",
+			"text": "Um filme de animação"
+		},
+		{
+			"id": "comida-de-vo",
+			"category": "infancia",
+			"text": "Uma comida de vó"
+		}
+	]
+}
